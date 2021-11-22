@@ -1,0 +1,109 @@
+syntax="proto3";
+
+package cs;
+
+//群聊信息
+message CSGroupInfo {
+    // 群聊通信ID
+    uint32 chatID = 1;
+    // 群聊名称
+    string groupName = 2;
+    // 群成员列表
+    repeated uint32 groupPeople = 3;
+}
+
+// CS_QUERY_GROUP_LIST_REQ 查询群聊列表请求
+message CSQueryGroupListReq {
+    
+}
+
+// CS_QUERY_GROUP_LIST_RES 查询群聊列表结果
+message CSQueryGroupListRes {
+    //错误码
+    uint32 error = 1;
+    //群聊列表
+    repeated CSGroupInfo groupList = 2;
+}
+
+// CS_INVITE_GROUP_REQ 邀请入群请求
+message CSInviteGroupReq {
+    // 目标用户的通讯ID
+    uint32 userChatID = 1;
+    // 邀请加入的群聊ID
+    uint32 groupChatID = 2;
+}
+
+// CS_INVITE_GROUP_RES 邀请入群结果
+message CSInviteGroupRes {
+    // 错误码
+    uint32 error = 1;
+    // 应答结果( true : 接受，false : 拒绝 )
+    uint32 result = 2;
+}
+
+// CS_CREATE_GREOUP_REQ 创建群聊请求
+message CSCreateGroupReq {
+    // 群聊名称
+    string groupName = 1;
+    // 邀请加入的群成员
+    repeated uint32 chatIDlist = 2;
+}
+
+// CS_CREATE_GREOUP_REQ 创建群聊结果
+message CSCreateGroupRes {
+    //错误码
+    uint32 error = 1;
+    //群聊通信ID
+    uint32 chatID = 2;
+}
+
+// CS_INVITE_GROUP_NODIFY 邀请入群通知
+message CSInviteGroupNodify {
+    //邀请人的通信ID
+    uint32 chatID = 1;
+    //邀请加入的群聊名称
+    uint32 groupName = 2;
+    // 临时请求ID
+    uint32 tempReqID = 3;
+}
+
+// CS_RESPOND_INVITE_GROUP_REQ 邀请入群回应请求
+message CSResponInviteGroupReq {
+    // 临时请求ID
+    uint32 tempReqID = 1;
+    // 应答结果 ( true : 接受，false : 拒绝 )
+    uint32 result = 2;
+}
+
+// CS_KICK_GROUP_REQ 踢出群聊请求
+message CSKickGroupReq {
+    //群聊通信ID
+    uint32 groupChatID = 1;
+    //用户名
+    string username = 2;
+}
+
+// CS_KICK_GROUP_RES 踢出群聊结果
+message CSKickGroupRes {
+    //错误码
+    uint32 error = 1;
+}
+
+// CS_UPDATE_GREOUP_NODIFY 更新群聊信息通知
+message CSUpdateGroupNodify {
+    CSGroupInfo groupInfo = 1;
+}
+
+// CS_SET_GROUP_ADMIN_REQ 设置管理员请求
+message CSSetGroupAdminReq {
+    //群聊通信ID
+    uint32 chatID = 1;
+    // 需要设置的管理员的用户名
+    string username = 2;
+}
+
+// CS_SET_GROUP_ADMIN_RES 设置管理员请求结果
+message CSSetGroupAdminReS {
+    // 错误码
+    uint32 error = 1;
+}

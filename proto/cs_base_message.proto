@@ -1,0 +1,19 @@
+syntax="proto3";
+
+package cs;
+
+message CSHead {
+    //协议ID
+    uint32 seqID = 1;
+    //消息ID
+    uint32 megID = 2;
+    //加密类型
+    uint32 encryptType = 3;
+}
+
+message CSPkg {
+    //协议头
+    CSHead head = 1;
+    //数据域
+    bytes data = 2;
+}

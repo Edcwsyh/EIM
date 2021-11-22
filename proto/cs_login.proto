@@ -1,0 +1,45 @@
+syntax="proto3";
+
+package cs;
+
+//用户信息
+message CSUserInfo {
+    //用户名
+    string username = 1;
+    //密码
+    string password = 2;
+}
+
+// CS_REGISTER_REQ 注册请求
+message CSRegisterReq {
+    //用户注册信息
+    CSUserInfo userInfo = 1;
+}
+
+// CS_REGISTER_RES 注册返回结果
+message CSRegisterRes {
+    //错误码
+    uint32 error = 1;
+}
+
+// CS_LOGIN_REQ 登录请求
+message CSLoginReq {
+    //用户登录信息
+    CSUserInfo userInfo = 1;
+}
+
+// CS_LOGIN_RES 登录请求结果
+message CSLoginRes {
+    //错误码
+    uint32 error = 1;
+}
+
+// CS_LOGOUT_REQ 登出请求
+message CSLogoutReq {
+
+}
+
+// CS_LOGOUT_RES 登出请求结果
+message CSLogoutRes {
+    uint32 error = 1;
+}

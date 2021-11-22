@@ -1,0 +1,49 @@
+syntax="proto3";
+
+package cs;
+
+// 客户端请求段 : 1000 -- 1999
+// 客户端请求结果段 : 2000 --- 2999
+// 服务器通知段 : 3000 --- 3999
+enum CSMessageID {
+    CS_RESERVED_FIELD = 0; //保留字段
+
+    // 客户端请求
+    CS_REGISTER_REQ         = 1000; // 注册请求
+    CS_LOGIN_REQ            = 1001; //登录请求
+    CS_LOGOUT_REQ           = 1002; //登出结果
+    CS_QUERY_FRIEND_REQ     = 1003; //获取好友列表请求
+    CS_ADD_FRIREND_REQ      = 1004; //添加好友请求
+    CS_RESPOND_ADD_REQ      = 1005; //添加好友回复
+    CS_DELETE_FRIEND_REQ    = 1006; //删除好友请求
+    CS_INVITE_GROUP_REQ     = 1007; //邀请入群请求
+    CS_CREATE_GREOUP_REQ    = 1008; //创建群聊请求
+    CS_KICK_GROUP_REQ       = 1009; //踢出群聊请求
+    CS_SET_GROUP_ADMIN_REQ  = 1010; //设置管理员请求
+    CS_QUERY_GROUP_LIST_REQ = 1011; //查询群聊列表请求
+    CS_SEND_CHAT_INFO_REQ   = 1012; //发送聊天消息请求
+    CS_QUERY_CHAT_INFO_REQ  = 1013; //查询聊天记录请求
+
+    //服务器回包
+    CS_REGISTER_RES         = 2000; //注册结果
+    CS_LOGIN_RES            = 2001; //登录结果
+    CS_LOGOUT_RES           = 2002; //登出结果
+    CS_QUERY_FRIEND_RES     = 2003; //获取好友列表结果
+    CS_ADD_FRIREND_RES      = 2004; //添加好友请求结果
+    CS_RESPOND_ADD_RES      = 2005; //添加好友回复结果
+    CS_DELETE_FRIEND_RES    = 2006; //删除好友请求结果
+    CS_INVITE_GROUP_RES     = 2007; //邀请入群请求结果
+    CS_CREATE_GREOUP_RES    = 2008; //创建群聊请求结果
+    CS_KICK_GROUP_RES       = 2009; //踢出群聊请求结果
+    CS_SET_GROUP_ADMIN_RES  = 2010; //设置管理员请求结果
+    CS_QUERY_GROUP_LIST_RES = 2011; //查询群聊列表请求结果
+    CS_SEND_CHAT_INFO_RES   = 2012; //发送聊天消息请求结果
+    CS_QUERY_CHAT_INFO_RES  = 2013; //查询聊天记录请求结果
+    
+    //服务器通知
+    CS_UPDATE_FRIEND_NODIFY = 3000; //更新好友信息通知
+    CS_ADD_FRIEND_NODIFY    = 3001; //添加好友通知
+    CS_INVITE_GROUP_NODIFY  = 3002; //邀请入群通知
+    CS_UPDATE_GREOUP_NODIFY = 3003; //更新群聊信息通知
+    CS_CHAT_INFO_NODIFY     = 3004; //聊天消息通知
+}

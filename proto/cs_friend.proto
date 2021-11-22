@@ -1,0 +1,92 @@
+syntax="proto3";
+
+package cs;
+
+//好友信息
+message CSFriendInfo {
+    enum UserState {
+        USER_STATE_UNKNOW = 0; //未知状态
+        USER_STATE_ONLINE = 1; //在线
+        USER_STATE_OFFINE = 2; //离线
+    }
+    //用户通信ID, 非好友不发下该值
+    uint32 chatID = 1 ;
+    //用户名
+    string username = 2;
+    // 当前状态
+    UserState state = 3;
+}
+
+// CS_QUERY_FRIEND_REQ 获取好友列表请求
+message CSQueryFriendReq {
+
+}
+
+// CS_QUERY_FRIEND_RES 获取好友列表结果
+message CSQueryFriendRes {
+    //错误码
+    uint32 error = 1;
+    //用户好友列表
+    repeated CSFriendInfo friendList = 2;
+}
+
+// CS_UPDATE_FRIEND_NODIFY 更新好友信息通知
+message CSUpdateFriendNodify {
+    //新的好友信息
+    CSFriendInfo firendInfo = 1;
+}
+
+// CS_ADD_FRIREND_REQ 添加好友请求
+message CSAddFriendReq {
+    //添加目标用户名
+    string username = 1;
+    //验证信息
+    string verifyInfo = 2;
+}
+
+// CS_ADD_FRIEND_RES 添加好友结果
+message CSAddFriendRes {
+    //错误码
+    uint32 error = 1;
+    // 对方应答结果( true : 接受，false : 拒绝 )
+    uint32 result = 2;
+    // 对方的通信ID ( 若对方拒绝添加好友则不返回该值 )
+    uint32 chatID = 3;
+}
+
+// CS_ADD_FRIEND_NODIFY 添加好友通知
+message CSAddFriendNodify {
+    // 请求者的基本消息
+    CSFriendInfo userInfo = 1;
+    // 临时请求ID
+    uint32 tempReqID = 2;
+    //验证信息
+    string verifyInfo = 3;
+}
+
+// CS_RESPOND_ADD_REQ 回应好友添加请求
+message CSResponAddReq {
+    // 临时请求ID
+    uint32 tempReqID = 1;
+    // 应答结果 ( true : 接受，false : 拒绝 )
+    uint32 result = 2;
+}
+
+// CS_RESPOND_ADD_REQ 回应好友添加结果
+message CSResponAddRes {
+    // 错误码
+    uint32 error = 1;
+    // 对方通信ID ( 若拒绝则不返回 )
+    uint32 chatID = 2;
+}
+
+// CS_DELETE_FRIEND_REQ 删除好友请求
+message CSDeleteFriendReq {
+    //要被删除用户的聊天ID
+    uint32 chatID = 1;
+}
+
+// CS_DELETE_FRIEND_RES 删除好友结果
+message CSDeleteFriendRes {
+    uint32 error = 1;
+}

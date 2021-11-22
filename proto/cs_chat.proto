@@ -1,0 +1,65 @@
+syntax="proto3";
+
+package cs;
+
+//聊天消息内容
+message CSChatContent{
+    //消息类型
+    enum ContentType {
+        TYPE_UNKNOW = 0; //消息类型-未知
+        TYPE_TEXT = 1; //消息类型-文本
+    }
+    //消息类型( 目前只支持文本 )
+    ContentType type = 1;
+    //消息数据
+    bytes data  = 2;
+}
+
+//聊天消息
+message CSChatInfo {
+    // 消息内容
+    CSChatContent chatContent = 1;
+    // 消息发送者
+    string username = 2;
+    // 消息发送时间( 时间戳 )
+    uint32 sendTime = 3;
+}
+
+// CS_SEND_CHAT_INFO_REQ 发送聊天消息请求
+message CSSendChatInfoReq {
+    // 若指定chatID则表示发送在线消息
+    // 指定username则表示发送离线消息
+    // 聊天通信ID
+    uint32 chatID = 1;
+    // 聊天目标用户名 ( 若指定通信ID则无需指定此字段 )
+    string username = 2;
+    //消息内容
+    CSChatContent chatInfo = 3;
+}
+
+// CS_SEND_CHAT_INFO_RES 发送聊天消息结果
+message CSSendChatInfoReS {
+    //错误码
+    uint32 error = 1;
+}
+
+// CS_CHAT_INFO_NODIFY 聊天消息通知
+message CSChatInfoNodify {
+    CSChatInfo chatInfo = 1;
+}
+
+// CS_QUERY_CHAT_INFO_REQ 查询聊天记录请求
+message CSQueryChatInfoReq {
+    //聊天的通信ID
+    uint32 chatID = 1;
+    //记录数量
+    uint32 recordNum = 2;
+}
+
+// CS_QUERY_CHAT_INFO_RES 查询聊天记录请求结果
+message CSQueryChatInfoRes {
+    //错误码
+    uint32 error = 1;
+    //聊天记录列表
+    repeated CSChatInfo chatInfo = 2;
+}
