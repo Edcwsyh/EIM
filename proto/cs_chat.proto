@@ -10,7 +10,7 @@ message CSChatContent{
         CONTENT_TYPE_TEXT = 1; //消息类型-文本
     }
     //消息类型( 目前只支持文本 )
-    ContentType type = 1;
+    uint32 type = 1;
     //消息数据
     bytes data  = 2;
 }
@@ -19,7 +19,7 @@ message CSChatContent{
 message CSChatInfo {
     // 消息内容
     CSChatContent chatContent = 1;
-    // 消息目标账户
+    // 消息发送者
     uint64 account = 2;
     // 消息发送时间( 时间戳 )
     uint64 sendTime = 3;
