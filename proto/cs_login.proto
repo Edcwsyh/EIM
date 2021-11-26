@@ -2,10 +2,10 @@ syntax="proto3";
 
 package cs;
 
-//用户信息
+//用户登录信息
 message CSUserInfo {
-    //用户名
-    string username = 1;
+    //账号
+    uint32 username = 1;
     //密码
     string password = 2;
 }

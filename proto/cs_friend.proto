@@ -9,17 +9,26 @@ message CSFriendInfo {
         USER_STATE_ONLINE = 1; //在线
         USER_STATE_OFFINE = 2; //离线
     }
-    //用户通信ID, 非好友不发下该值
-    uint32 chatID = 1 ;
+    enum UserGender {
+        USER_GENDER_UNKNOW = 0; //未知性别
+        USER_GENDER_BOY = 1; //男;
+        USER_GENDER_GIRL = 2; //女;
+    }
+    //账号
+    uint32 account = 1 ;
     //用户名
     string username = 2;
     // 当前状态
     UserState state = 3;
+    // 性别
+    UserGender gender = 4;
+    // 生日
+    uint64 birthday = 5;
 }
 
 // CS_QUERY_FRIEND_REQ 获取好友列表请求
 message CSQueryFriendReq {
-
+    
 }
 
 // CS_QUERY_FRIEND_RES 获取好友列表结果
@@ -38,8 +47,8 @@ message CSUpdateFriendNodify {
 
 // CS_ADD_FRIREND_REQ 添加好友请求
 message CSAddFriendReq {
-    //添加目标用户名
-    string username = 1;
+    //添加目标账号
+    uint32 account = 1;
     //验证信息
     string verifyInfo = 2;
 }
@@ -50,8 +59,8 @@ message CSAddFriendRes {
     uint32 error = 1;
     // 对方应答结果( true : 接受，false : 拒绝 )
     uint32 result = 2;
-    // 对方的通信ID ( 若对方拒绝添加好友则不返回该值 )
-    uint32 chatID = 3;
+    // 对方的信息
+    CSFriendInfo userInfo = 3;
 }
 
 // CS_ADD_FRIEND_NODIFY 添加好友通知
@@ -76,14 +85,14 @@ message CSResponAddReq {
 message CSResponAddRes {
     // 错误码
     uint32 error = 1;
-    // 对方通信ID ( 若拒绝则不返回 )
-    uint32 chatID = 2;
+    // 对方的信息
+    CSFriendInfo userInfo = 2;
 }
 
 // CS_DELETE_FRIEND_REQ 删除好友请求
 message CSDeleteFriendReq {
-    //要被删除用户的聊天ID
-    uint32 chatID = 1;
+    //要被删除用户账号
+    uint32 account = 1;
 }
 
 // CS_DELETE_FRIEND_RES 删除好友结果

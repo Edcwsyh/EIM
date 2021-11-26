@@ -6,8 +6,8 @@ package cs;
 message CSChatContent{
     //消息类型
     enum ContentType {
-        TYPE_UNKNOW = 0; //消息类型-未知
-        TYPE_TEXT = 1; //消息类型-文本
+        CONTENT_TYPE_UNKNOW = 0; //消息类型-未知
+        CONTENT_TYPE_TEXT = 1; //消息类型-文本
     }
     //消息类型( 目前只支持文本 )
     ContentType type = 1;
@@ -19,22 +19,20 @@ message CSChatContent{
 message CSChatInfo {
     // 消息内容
     CSChatContent chatContent = 1;
-    // 消息发送者
-    string username = 2;
+    // 消息目标账户
+    uint64 account = 2;
     // 消息发送时间( 时间戳 )
-    uint32 sendTime = 3;
+    uint64 sendTime = 3;
 }
 
 // CS_SEND_CHAT_INFO_REQ 发送聊天消息请求
 message CSSendChatInfoReq {
-    // 若指定chatID则表示发送在线消息
-    // 指定username则表示发送离线消息
-    // 聊天通信ID
-    uint32 chatID = 1;
-    // 聊天目标用户名 ( 若指定通信ID则无需指定此字段 )
-    string username = 2;
+    // 对方账号
+    uint64 account = 1;
     //消息内容
-    CSChatContent chatInfo = 3;
+    CSChatContent chatInfo = 2;
+    //消息发送时间
+    uint64 sendTime = 3;
 }
 
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
@@ -50,8 +48,8 @@ message CSChatInfoNodify {
 
 // CS_QUERY_CHAT_INFO_REQ 查询聊天记录请求
 message CSQueryChatInfoReq {
-    //聊天的通信ID
-    uint32 chatID = 1;
+    // 要查询的账户
+    uint64 account = 1;
     //记录数量
     uint32 recordNum = 2;
 }
