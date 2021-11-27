@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cwctype>
 #include <string>
 #include <utility>
 
@@ -21,13 +22,11 @@ namespace EIMStruct{
 struct ChatContent {
     //单条消息的内容限制
     static constexpr uint16_t MAX_CONTENT_LENGTH = 256;
-    //
-    typedef std::array<uint8_t, MAX_CONTENT_LENGTH> Data;
 
     //消息类型
     uint8_t m_type;
     //消息数据
-    Data m_data;
+    std::string m_data;
 };
 
 class ChatInfo{
@@ -49,7 +48,7 @@ public:
     ChatInfo() = default;
     ~ChatInfo() = default;
 
-    ChatInfo( std::wstring& chatText, uint32_t account, uint64_t sendTime );
+    ChatInfo( std::string& chatText, uint32_t account, uint64_t sendTime );
 
     ChatContent& get_content() noexcept { return m_chatContent; };
     uint32_t get_account() const noexcept { return m_account; };
@@ -78,7 +77,7 @@ inline cs::CSChatInfo ChatInfo::to_protobuf() const {
         //TODO 抛异常 : protobuf错误
     }
     pChatContent->set_type( m_chatContent.m_type );
-    pChatContent->set_data( m_chatContent.m_data.data(), ChatContent::MAX_CONTENT_LENGTH );
+    pChatContent->set_data( m_chatContent.m_data );
     return std::move( chatInfo );
 }
 

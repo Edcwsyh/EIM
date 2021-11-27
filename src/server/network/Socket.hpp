@@ -49,6 +49,9 @@ inline int write( SOCKET socket, const char* obj, int size ) {
 namespace Edc {
 
 class Socket {
+//Constant
+public:
+    constexpr static int SOCKET_EMPTY = -1;
 //Type
 public:
     #if defined( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
@@ -111,11 +114,11 @@ public:
      * @param bufSize 缓冲区大小
      * @param fd 文件描述符
      */
-    Socket() : m_fd( -1 ), m_type( -1 ) { memset( &m_address, 0, sizeof( sockaddr ) ); };
+    Socket() : m_fd( SOCKET_EMPTY ), m_type( SOCKET_EMPTY ) { memset( &m_address, 0, sizeof( sockaddr ) ); };
     Socket(const int port, const in_addr_t ipAddress = INADDR_ANY, const int protocol = AF_INET, int sockType = SOCK_STREAM );
     Socket(const char* ipAddress, const int port, const int protocol = AF_INET, int sockType = SOCK_STREAM );
     Socket(const std::string& ipAddress, const int port, const int protocol = AF_INET, int socketType = SOCK_STREAM );
-    explicit Socket(const Socket& socket) noexcept;
+    explicit Socket(const Socket& socket) = delete;
     Socket(Socket&& socket) noexcept;
     Socket( socket_type& fd, sockaddr& address, int sockType = SOCK_STREAM ) noexcept;
     Socket( socket_type& fd, sockaddr* address, int sockType = SOCK_STREAM ) noexcept;
@@ -129,6 +132,7 @@ public:
      * @return 
      */
     Socket& operator=( Socket&& socket ) noexcept;
+    Socket& operator=( Socket& socket ) = delete;
     //绑定IP地址
     void bind() const;
     //发起一个连接
@@ -228,7 +232,7 @@ inline void Socket::connect() const {
 }
 
 inline Socket Socket::accept() const {
-    socket_type fd = -1;
+    socket_type fd = SOCKET_EMPTY;
     socklen_t addressSize = sizeof( sockaddr );
     sockaddr address;
     if ( ( fd = ::accept( m_fd, &address, &addressSize ) ) == -1 ) {
@@ -238,10 +242,10 @@ inline Socket Socket::accept() const {
 }
 
 inline Socket Socket::accept_s() const {
-    if ( m_fd == -1 ) {
+    if ( m_fd == SOCKET_EMPTY ) {
         SOCKET_THROW_EXCEPT();
     }
-    socket_type fd = -1;
+    socket_type fd = SOCKET_EMPTY;
     socklen_t addressSize = sizeof( sockaddr );
     sockaddr address;
     if ( ( fd = ::accept( m_fd, &address, &addressSize ) ) == -1 ) {
@@ -251,6 +255,9 @@ inline Socket Socket::accept_s() const {
 }
 
 inline Socket& Socket::operator=( Socket&& socket ) noexcept {
+    if ( SOCKET_EMPTY != m_fd ) {
+        close();
+    }
     m_fd = socket.m_fd;
     m_address = socket.m_address;
     m_type = socket.m_type;

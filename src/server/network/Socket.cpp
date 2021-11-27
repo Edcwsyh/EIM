@@ -61,11 +61,11 @@ Socket::Socket( const std::string& ipAddress, int port, int protocol, int sockTy
     }
 }
 
-Socket::Socket( const Socket& socket ) noexcept {
-    m_fd = socket.m_fd;
-    m_address = socket.m_address;
-    m_type = socket.m_type;
-}
+//Socket::Socket( const Socket& socket ) noexcept {
+//    m_fd = socket.m_fd;
+//    m_address = socket.m_address;
+//    m_type = socket.m_type;
+//}
 
 Socket::Socket( Socket&& socket ) noexcept {
     m_fd = socket.m_fd;
