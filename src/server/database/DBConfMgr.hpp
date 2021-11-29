@@ -49,10 +49,10 @@ public:
 
     void read( std::string_view config );
 
-    std::string_view get_database() const noexcept { return m_info[POS_DATABASE]; }
-    std::string_view get_host() const noexcept { return m_info[POS_HOST]; }
-    std::string_view get_username() const noexcept { return m_info[POS_USERNAME]; }
-    std::string_view get_password() const noexcept { return m_info[POS_PASSWORD]; }
+    const char* get_database() const noexcept { return m_info[POS_DATABASE].c_str(); }
+    const char* get_host() const noexcept { return m_info[POS_HOST].c_str(); }
+    const char* get_username() const noexcept { return m_info[POS_USERNAME].c_str(); }
+    const char* get_password() const noexcept { return m_info[POS_PASSWORD].c_str(); }
     uint32_t get_port() const noexcept { return m_port; }
 
 //Static Member Function

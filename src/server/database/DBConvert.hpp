@@ -8,36 +8,50 @@
 #ifndef __DBCONVERT_EDC__
 #define __DBCONVERT_EDC__
 
-#include "User.hpp"
-#include "ChatInfo.hpp"
+#include "DBConfMgr.hpp"
+#include <ChatInfo.hpp>
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
+#include <string_view>
 #include <vector>
 
-namespace {
+namespace EIMStruct {
+    class User;
+    class ChatInfo;
+}
+
+namespace database{
+
+class User;
 
 class DBConvert{
+//SQL statements
+private:
+    constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户
 //Member Variables
 private:
-    mysqlpp::Connection connector;
+    std::string m_configFile;
+    mysqlpp::Connection m_connector;
+    DBConfMgr m_dbConfMgr;
     
 //Static Member Variables
 private:
+    constexpr static std::string_view FILE_CONFIGURE = "config";
     
 //Member Function
 private:
-    DBConvert();
+    DBConvert( std::string_view confFile );
 public:
+    DBConvert() = delete;
     ~DBConvert();
 
     DBConvert& operator=( DBConvert& ) = delete;
     DBConvert& operator=( DBConvert&& ) = delete;
 
-    DBConvert& get_instance() noexcept;
-    const DBConvert& get_instance() const noexcept;
+    DBConvert& instance() noexcept;
 
     //获取所有用户数据
-    std::vector<EIMStruct::User>& get_all_user() const;
+    std::vector<EIMStruct::User> get_all_user();
     
     /**
      * @description get_chat_info 获取聊天数据
@@ -51,6 +65,12 @@ public:
 public:
     
 };
+
+inline DBConvert& DBConvert::instance() noexcept {
+    // C++11后保证 static是线程安全的
+    static DBConvert dbConvert( FILE_CONFIGURE );
+    return dbConvert;
+}
 
 }
 #endif

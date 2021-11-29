@@ -2,12 +2,21 @@ syntax="proto3";
 
 package cs;
 
+// 群成员权限
+enum CSGroupPermission {
+    PERMISSION_UNKNOW = 0; //未知权限
+    PERMISSION_ADMIN = 1; //管理员权限
+    PERMISSION_NORMAL = 2; //普通成员权限
+}
+
 //群成员信息
 message CSGroupMemberInfo {
     //账号
     uint32 account = 1;
     // 用户名
     string username = 2;
+    // 用户权限
+    uint32 permission = 3;
 }
 
 //群聊信息

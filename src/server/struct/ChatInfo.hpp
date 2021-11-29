@@ -8,6 +8,7 @@
 #ifndef __CHATINFO_EDC__
 #define __CHATINFO_EDC__
 
+#include "EIMException.hpp"
 #include "cs_chat.pb.h"
 #include <algorithm>
 #include <array>
@@ -72,9 +73,8 @@ inline cs::CSChatInfo ChatInfo::to_protobuf() const {
     chatInfo.set_account( m_account );
     chatInfo.set_sendtime( m_sendTime );
     cs::CSChatContent* pChatContent = chatInfo.mutable_chatcontent();
-    if ( nullptr == pChatContent )
-    {
-        //TODO 抛异常 : protobuf错误
+    if ( nullptr == pChatContent ) {
+        EIMLogException( "protobuf", "Failed to build the protocol" );
     }
     pChatContent->set_type( m_chatContent.m_type );
     pChatContent->set_data( m_chatContent.m_data );

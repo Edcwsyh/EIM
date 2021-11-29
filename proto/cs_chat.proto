@@ -2,13 +2,19 @@ syntax="proto3";
 
 package cs;
 
+enum ContentType {
+    CONTENT_TYPE_UNKNOW = 0; //消息类型-未知
+    CONTENT_TYPE_TEXT = 1; //消息类型-文本
+}
+
+enum ChannelType {
+    CHANNEL_TYPE_UNKNOW = 0; //消息通道-未知
+    CHANNEL_TYPE_PRIVATE = 1; //消息通道-私聊
+    CHANNEL_TYPE_GROUP = 2; //消息通道-群聊
+}
+
 //聊天消息内容
 message CSChatContent{
-    //消息类型
-    enum ContentType {
-        CONTENT_TYPE_UNKNOW = 0; //消息类型-未知
-        CONTENT_TYPE_TEXT = 1; //消息类型-文本
-    }
     //消息类型( 目前只支持文本 )
     uint32 type = 1;
     //消息数据
@@ -29,10 +35,10 @@ message CSChatInfo {
 message CSSendChatInfoReq {
     // 对方账号
     uint64 account = 1;
+    // 消息通道(私聊/群聊)
+    uint32 channel = 2;
     //消息内容
-    CSChatContent chatInfo = 2;
-    //消息发送时间
-    uint64 sendTime = 3;
+    CSChatContent chatInfo = 3;
 }
 
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
@@ -43,15 +49,20 @@ message CSSendChatInfoReS {
 
 // CS_CHAT_INFO_NODIFY 聊天消息通知
 message CSChatInfoNodify {
-    CSChatInfo chatInfo = 1;
+    //消息通道
+    uint32 channel = 1;
+    //聊天信息
+    CSChatInfo chatInfo = 2;
 }
 
 // CS_QUERY_CHAT_INFO_REQ 查询聊天记录请求
 message CSQueryChatInfoReq {
     // 要查询的账户
     uint64 account = 1;
-    //记录数量
-    uint32 recordNum = 2;
+    // 消息通道
+    uint32 channel = 2;
+    // 记录数量
+    uint32 recordNum = 3;
 }
 
 // CS_QUERY_CHAT_INFO_RES 查询聊天记录请求结果

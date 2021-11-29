@@ -19,9 +19,9 @@ message CSFriendInfo {
     //用户名
     string username = 2;
     // 当前状态
-    UserState state = 3;
+    uint32 state = 3;
     // 性别
-    UserGender gender = 4;
+    uint32 gender = 4;
     // 生日
     uint64 birthday = 5;
 }
