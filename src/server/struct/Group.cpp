@@ -6,11 +6,11 @@
 */
 
 #include "Group.hpp"
+#include <cs_group.pb.h>
 
 namespace EIMStruct {
 
-inline cs::CSGroupInfo Group::to_protobuf() const {
-    cs::CSGroupInfo groupInfo;
+void Group::to_protobuf( cs::CSGroupInfo& groupInfo ) const {
     groupInfo.set_account( m_account );
     groupInfo.set_groupname( m_name );
     //处理管理员
@@ -31,7 +31,6 @@ inline cs::CSGroupInfo Group::to_protobuf() const {
             EIMLogException( "protobuf", "Failed to build the protocol" );
         }
     }
-    return std::move( groupInfo );
 }
 
 }

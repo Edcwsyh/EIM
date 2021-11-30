@@ -9,7 +9,6 @@
 #define __DBCONVERT_EDC__
 
 #include "DBConfMgr.hpp"
-#include <ChatInfo.hpp>
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
 #include <string_view>
@@ -17,7 +16,7 @@
 
 namespace EIMStruct {
     class User;
-    class ChatInfo;
+    class Group;
 }
 
 namespace database{
@@ -28,6 +27,8 @@ class DBConvert{
 //SQL statements
 private:
     constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户
+    constexpr static std::string_view SQL_QUERY_ALL_GROUP = "select * from Group"; //查询所有群组
+    constexpr static std::string_view SQL_QUERY_USER_DATA = "select * from UserData where ID = %u"; //查询用户数据
 //Member Variables
 private:
     std::string m_configFile;

@@ -8,7 +8,6 @@
 #ifndef __GROUP_EDC__
 #define __GROUP_EDC__
 
-#include "User.hpp"
 #include "cs_group.pb.h"
 #include <EIMException.hpp>
 #include <algorithm>
@@ -21,6 +20,8 @@
 #include <vector>
 
 namespace EIMStruct{
+
+class User;
 
 class Group{
 //Member Variables
@@ -60,10 +61,17 @@ public:
     void set_member_list( std::unordered_set<uint32_t>&& memberList ) { m_memberList = std::move( memberList ); };
 
     cs::CSGroupInfo to_protobuf() const;
+    void to_protobuf( cs::CSGroupInfo& groupInfo ) const;
 //Static Member Function
 public:
     
 };
+
+inline cs::CSGroupInfo Group::to_protobuf() const {
+    cs::CSGroupInfo groupInfo;
+    to_protobuf( groupInfo );
+    return std::move( groupInfo );
+}
 
 }
 #endif

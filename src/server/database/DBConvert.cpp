@@ -7,7 +7,6 @@
 
 #include "DBConvert.hpp"
 #include "User.hpp"
-#include "ChatInfo.hpp"
 #include "EIMException.hpp"
 #include <algorithm>
 #include <exception>

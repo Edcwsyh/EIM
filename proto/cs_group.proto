@@ -108,7 +108,13 @@ message CSKickGroupRes {
 
 // CS_UPDATE_GREOUP_NODIFY 更新群聊信息通知
 message CSUpdateGroupNodify {
-    CSGroupInfo groupInfo = 1;
+    // 更新的成员列表
+    repeated CSGroupMemberInfo updateList = 1;
+    // 新增的成员列表
+    repeated CSGroupMemberInfo newList = 2;
+    // 被移除的成员列表
+    repeated uint32            deleteList = 3;
+    
 }
 
 // CS_SET_GROUP_ADMIN_REQ 设置管理员请求
