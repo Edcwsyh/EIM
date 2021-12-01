@@ -6,6 +6,8 @@
 */
 
 #include <iostream>
+#include <sys/socket.h>
+#include "NetworkException.hpp"
 #include "Socket.hpp"
 
 namespace Edc{
@@ -15,49 +17,69 @@ namespace Edc{
 #elif defined ( WIN32 )
     LPWSADATA Socket::m_windowsConf = nullptr;
 #endif
-
-#ifndef SOCKET_THROW_EXCEPT
-#define SOCKET_THROW_EXCEPT() SocketException::throw_socket( __FILE__, __LINE__ )
-#endif
     
-Socket::Socket(int port, const in_addr_t ipAddress,  int protocol, int sockType ) {
+Socket::Socket(int port, const in_addr_t ipAddress,  int protocol, int sockType ) 
+    : m_fd(-1), m_type( sockType ) 
+{
     memset( &m_address, 0, sizeof( sockaddr ) );
     sockaddr_in *address = ( sockaddr_in* )&m_address;
     address->sin_family = protocol;
     address->sin_addr.s_addr = htonl( ipAddress );
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
+            protocol, sockType );
     }
 }
 
-Socket::Socket(const char* ipAddress, int port, int protocol, int sockType )  {
+Socket::Socket(const char* ipAddress, int port, int protocol, int sockType )  
+    : m_fd(-1), m_type( sockType ) 
+{
     memset( &m_address, 0, sizeof( sockaddr ) );
     sockaddr_in *address = ( sockaddr_in* )&m_address;
     address->sin_family = protocol;
     switch ( inet_pton( protocol, ipAddress, &address->sin_addr ) )  {
-        case -1 : SOCKET_THROW_EXCEPT();break;
-        case 0 : SocketException::throw_socket( __FILE__, __LINE__ , "Invalid ip address");break;
+        case -1 : 
+            m_error = errno;
+            throw EDC_NetworkException( "The IP address translation failed" );
+            break;
+        case 0 :  
+            m_error = errno;
+            throw EDC_NetworkException( "The IP address is invalid, ip address : %s", ipAddress );
+            break;
         default: break;
     }
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
+            protocol, sockType );
     }
 }
 
-Socket::Socket( const std::string& ipAddress, int port, int protocol, int sockType ) {
+Socket::Socket( const std::string& ipAddress, int port, int protocol, int sockType ) 
+    : m_fd(-1), m_type( sockType ) 
+{
     memset( &m_address, 0, sizeof( sockaddr ) );
     sockaddr_in *address = ( sockaddr_in* )&m_address;
     address->sin_family = protocol;
     switch ( inet_pton( protocol, ipAddress.c_str(), &address->sin_addr ) )  {
-        case -1 : SOCKET_THROW_EXCEPT();break;
-        case 0 : SocketException::throw_socket( __FILE__, __LINE__ , "Invalid ip address");break;
+        case -1 : 
+            m_error = errno;
+            throw EDC_NetworkException( "The IP address translation failed" );break;
+            break;
+        case 0  :  
+            m_error = errno;
+            throw EDC_NetworkException( "The IP address is invalid, ip address : %s", ipAddress.c_str() );
+            break;
         default: break;
     }
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
+            protocol, sockType );
     }
 }
 
@@ -94,9 +116,7 @@ Socket::Socket( socket_type& fd, sockaddr* address, int socketType) noexcept {
 
 Socket::~Socket() {
     if ( m_fd != -1 ) {
-        if ( ::close( m_fd ) == -1 ) {
-            SOCKET_THROW_EXCEPT();
-        }
+        close();
     }
 }
 

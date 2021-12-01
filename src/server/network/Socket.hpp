@@ -8,12 +8,15 @@
 #ifndef __SOCKET_EDC__
 #define __SOCKET_EDC__
 
-#include "SocketException.hpp"
+#include "NetworkException.hpp"
+#include <cerrno>
 #include <cstdint>
-#include <netinet/in.h>
+#include <cstring>
+#include <string>
 
 #if defined( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
 
+#include <netinet/in.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <fcntl.h>
@@ -40,10 +43,6 @@ inline int write( SOCKET socket, const char* obj, int size ) {
 #define ssize_t int
 #define socklen_t int
 
-#endif
-
-#ifndef SOCKET_THROW_EXCEPT
-#define SOCKET_THROW_EXCEPT() SocketException::throw_socket( __FILE__, __LINE__ )
 #endif
 
 namespace Edc {
@@ -74,6 +73,8 @@ protected:
     sockaddr m_address; 
     //Socket类型
     int m_type;
+    // 错误码
+    int m_error;
     
 //Static Member Variables
 protected:
@@ -114,12 +115,12 @@ public:
      * @param bufSize 缓冲区大小
      * @param fd 文件描述符
      */
-    Socket() : m_fd( SOCKET_EMPTY ), m_type( SOCKET_EMPTY ) { memset( &m_address, 0, sizeof( sockaddr ) ); };
+    Socket() : m_fd( SOCKET_EMPTY ), m_type( SOCKET_EMPTY ) { ::memset( &m_address, 0, sizeof( sockaddr ) ); };
     Socket(const int port, const in_addr_t ipAddress = INADDR_ANY, const int protocol = AF_INET, int sockType = SOCK_STREAM );
     Socket(const char* ipAddress, const int port, const int protocol = AF_INET, int sockType = SOCK_STREAM );
     Socket(const std::string& ipAddress, const int port, const int protocol = AF_INET, int socketType = SOCK_STREAM );
     explicit Socket(const Socket& socket) = delete;
-    Socket(Socket&& socket) noexcept;
+    explicit Socket(Socket&& socket) noexcept;
     Socket( socket_type& fd, sockaddr& address, int sockType = SOCK_STREAM ) noexcept;
     Socket( socket_type& fd, sockaddr* address, int sockType = SOCK_STREAM ) noexcept;
     virtual ~Socket();
@@ -134,27 +135,33 @@ public:
     Socket& operator=( Socket&& socket ) noexcept;
     Socket& operator=( Socket& socket ) = delete;
     //绑定IP地址
-    void bind() const;
+    void bind();
     //发起一个连接
-    void connect() const;
+    void connect();
     //从Socket流中读取数据( 不进行安全检查 )
-    ssize_t read( pointer obj, size_t size ) const;
+    ssize_t read( pointer obj, size_t size );
     //从Socket流中读取数据( 进行安全检查 )
-    ssize_t read_s( pointer obj, size_t size ) const;
+    ssize_t read_s( pointer obj, size_t size );
     //向Socket流中写入数据( 不进行安全检查 )
-    ssize_t write( const_pointer obj, size_t size ) const;
+    ssize_t write( const_pointer obj, size_t size );
     //向Socket流中写入数据( 进行安全检查 )
-    ssize_t write_s( const_pointer obj, size_t size ) const;
+    ssize_t write_s( const_pointer obj, size_t size );
     //从已完成连接队列中返回下一个Socket( 不进行安全检查 )
-    Socket accept() const;
+    Socket accept();
     //从已完成连接队列中返回下一个Socket( 进行安全检查 )
-    Socket accept_s() const;
+    Socket accept_s();
     //使Socket进入监听状态
-    void listen( int backlog = DEFAULT_BACKLOG ) const;
+    void listen( int backlog = DEFAULT_BACKLOG );
     //关闭Socket
     void close();
     //获取点分10进制格式的IP地址
-    std::string get_ipaddress() const;
+    std::string get_ipaddress();
+    // 获取文件描述符
+    int get_fd() const noexcept { return m_fd; }
+    // 释放文件描述符所有权并返回
+    int release_fd() noexcept { int fd = m_fd; m_fd = -1; return fd; }
+    // 获取错误码
+    int get_error() const noexcept { return m_error; }
 
 //Static Member Function
 public:
@@ -175,81 +182,94 @@ public:
     static int64_t decoding( const int64_t data );
 };
 
-inline void Socket::listen( int backlog ) const {
+inline void Socket::listen( int backlog ) {
     if ( ::listen( m_fd, backlog ) < 0 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Listen error, fd : %d, backlog : %d", m_fd, backlog );
     }
 }
 
-inline ssize_t Socket::read( pointer obj, size_t size ) const {
+inline ssize_t Socket::read( pointer obj, size_t size ) {
     ssize_t readData = 0;
     if ( ( readData = ::read( m_fd, obj, size ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Read error, fd : %d, size : %u", m_fd, size );
     }
     return readData;
 }
 
-inline ssize_t Socket::read_s( pointer obj, size_t size ) const {
+inline ssize_t Socket::read_s( pointer obj, size_t size ) {
     if ( obj == nullptr ) {
-        SOCKET_THROW_EXCEPT();
+        throw EDC_NetworkException( "Socket not connected!" );
     }
     ssize_t readData = 0;
     if ( ( readData = ::read( m_fd, obj, size ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Read error, fd : %d, size : %u", m_fd, size );
     }
     return readData;
 }
 
-inline ssize_t Socket::write( const_pointer obj, size_t size ) const {
+inline ssize_t Socket::write( const_pointer obj, size_t size ) {
     ssize_t writeData = 0;
     if ( ( writeData = ::write( m_fd, obj, size ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Write error, fd : %d, size : %u", m_fd, size );
     }
     return writeData;
 }
 
-inline ssize_t Socket::write_s( const_pointer obj, size_t size ) const {
+inline ssize_t Socket::write_s( const_pointer obj, size_t size ) {
     if ( obj == nullptr ) {
-        SOCKET_THROW_EXCEPT();
+        throw EDC_NetworkException( "Socket not connected!" );
     }
     ssize_t writeData = 0;
     if ( ( writeData = ::write( m_fd, obj, size ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Write error, fd : %d, size : %u", m_fd, size );
     }
     return writeData;
 }
 
-inline void Socket::bind() const {
+inline void Socket::bind() {
     if ( ::bind( m_fd, &m_address, sizeof( m_address ) ) < 0 ) {
-        SOCKET_THROW_EXCEPT();
+        std::string ipAddress = get_ipaddress();
+        m_error = errno;
+        throw EDC_NetworkException( "Bind error, fd : %d, address : %s", m_fd, ipAddress.c_str() );
     }
 }
 
-inline void Socket::connect() const {
+inline void Socket::connect() {
     if ( ::connect( m_fd, &m_address, sizeof( m_address ) ) < 0 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        std::string ipAddress = get_ipaddress();
+        throw EDC_NetworkException( "Connect error, fd : %d, address : %s", m_fd, ipAddress.c_str() );
     }
 }
 
-inline Socket Socket::accept() const {
+inline Socket Socket::accept() {
     socket_type fd = SOCKET_EMPTY;
     socklen_t addressSize = sizeof( sockaddr );
     sockaddr address;
     if ( ( fd = ::accept( m_fd, &address, &addressSize ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        std::string ipAddress = get_ipaddress();
+        throw EDC_NetworkException( "Accept error, fd : %d, address : %s", m_fd, ipAddress.c_str() );
     }
     return { fd, address , m_type };
 }
 
-inline Socket Socket::accept_s() const {
+inline Socket Socket::accept_s() {
     if ( m_fd == SOCKET_EMPTY ) {
-        SOCKET_THROW_EXCEPT();
+        throw EDC_NetworkException( "Socket not connected!" );
     }
     socket_type fd = SOCKET_EMPTY;
     socklen_t addressSize = sizeof( sockaddr );
     sockaddr address;
     if ( ( fd = ::accept( m_fd, &address, &addressSize ) ) == -1 ) {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        std::string ipAddress = get_ipaddress();
+        throw EDC_NetworkException( "Accept error, fd : %d, address : %s", m_fd, ipAddress.c_str() );
     }
     return { fd, address , m_type };
 }
@@ -266,19 +286,22 @@ inline Socket& Socket::operator=( Socket&& socket ) noexcept {
     return *this;
 }
 
-inline std::string Socket::get_ipaddress() const {
+inline std::string Socket::get_ipaddress() {
     char dst[INET6_ADDRSTRLEN];
     const sockaddr_in* ipInfo = reinterpret_cast<const sockaddr_in*>( &m_address );
     int size = m_address.sa_family == AF_INET6 ? INET6_ADDRSTRLEN : INET_ADDRSTRLEN;
     if ( ::inet_ntop( m_address.sa_family, &ipInfo->sin_addr, dst, size ) == nullptr )  {
-        SOCKET_THROW_EXCEPT();
+        m_error = errno;
+        throw EDC_NetworkException( "Failed to get the string IP address" );
     }
     return dst;
 }
 
 inline void Socket::close() {
-    if ( ::close( m_fd ) ) {
-        SOCKET_THROW_EXCEPT();
+    if ( ::close( m_fd ) == -1 ) {
+        m_error = errno;
+        std::string ipAddress = get_ipaddress();
+        throw EDC_NetworkException( "Error closing socket, address : %s", ipAddress.c_str() );
     }
     memset( &m_address, 0, sizeof( sockaddr ) );
     m_fd = m_type = -1;
