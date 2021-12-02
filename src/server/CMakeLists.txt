@@ -6,5 +6,14 @@ ADD_COMPILE_OPTIONS ( -std=c++17 )
 
 SET( PROJECT_VERSION_MAJOR 0 )
 SET( PROJECT_VERSION_MINOR 1 )
-SET ( CMAKE_CXX_FLAGS "-O2" )
+SET ( CMAKE_CXX_FLAGS "-O2 -Wunused-result" )
 
+INCLUDE_DIRECTORIES( ${PROJECT_SOURCE_DIR}/network ) #网络库
+
+add_subdirectory( network )
+
+add_executable( Demo test.cpp )
+
+find_package( Threads )
+
+target_link_libraries( Demo Edc_libNetwork ${CMAKE_THREAD_LIBS_INIT} )

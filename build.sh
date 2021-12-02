@@ -7,8 +7,11 @@ SRC_ROOT=$PROJECT_ROOT/src
 PROTO_CS_PATH=$PROJECT_ROOT/proto
 PROTO_CS_CPP_OUT=$SRC_ROOT/proto
 
+PROJECT_SERVER=$PROJECT_ROOT/src/server
+
 BUILD_ROOT=$PROJECT_ROOT/build
 BUILD_PROTO=$BUILD_ROOT/proto
+BUILD_SERVER=$BUILD_ROOT/project
 
 function proto_generate() {
     if [ ! -d $PROTO_CS_CPP_OUT ]
@@ -46,6 +49,19 @@ function proto_make() {
     echo -e "\e[1;32mSuccess\e[0m : Build success!";
 }
 
+function server_make() {
+    if [ ! -d $BUILD_SERVER ]
+    then
+        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_SERVER}!";
+        mkdir -p $BUILD_SERVER
+    fi
+    echo -e "\e[1;32mSuccess\e[0m : Start bulid server!";
+    cd $BUILD_SERVER
+    cmake $PROJECT_SERVER
+    make -j4
+    echo -e "\e[1;32mSuccess\e[0m : Build success!";
+}
+
 function make_clear() {
     if [ ! -d $BUILD_ROOT ]
     then
@@ -78,6 +94,9 @@ case $input in
         ;;
     "--make-proto")
         proto_make
+        ;;
+    "--make-server")
+        server_make 
         ;;
     "--make-clear")
         make_clear

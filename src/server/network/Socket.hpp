@@ -12,6 +12,7 @@
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <string>
 
 #if defined( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
@@ -364,8 +365,18 @@ inline int64_t Socket::decoding( int64_t data ) {
 
 #endif
 
+
 }
-//取消Socket抛出异常的宏函数
-#undef SOCKET_THROW_EXCEPT
+namespace std { 
+
+template<>
+class hash<Edc::Socket> {
+public:
+    uint32_t operator()( const Edc::Socket& obj ) const {
+        return obj.get_fd();
+    }
+};
+
+}
 
 #endif

@@ -61,7 +61,7 @@ public:
      * @param events 事件的新参数
      * @param socket 
      */
-    void update_event( Socket& socket );
+    void update_event( int events, Socket& socket );
 
     /**
      * @description wait 等待事件发生

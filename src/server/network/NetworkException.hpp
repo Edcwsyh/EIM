@@ -24,7 +24,7 @@ namespace Edc{
 class NetworkException : public std::exception {
 //Contant
 public:
-    constexpr static uint32_t MAX_BUFFER_SIZE = 128;
+    constexpr static uint32_t MAX_BUFFER_SIZE = 256;
 //Member Variables
 private:
     //错误消息

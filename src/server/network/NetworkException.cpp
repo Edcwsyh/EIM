@@ -11,6 +11,7 @@
 #include <string>
 #include <cstring>
 #include <cstdarg>
+#include <iostream>
 
 #if defined( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
 #include <cerrno>
@@ -27,16 +28,17 @@ NetworkException::NetworkException( const char* fileName, const char* funcName,
     va_list paramList;
     va_start( paramList, message );
     vsnprintf( m_buffer.data(), MAX_BUFFER_SIZE, message, paramList );
+    m_message = m_buffer.data();
     va_end( paramList );
 }
 
 #ifdef errno
 
 const char* NetworkException::what() noexcept {
-    std::array<char, MAX_BUFFER_SIZE> buffer;
-    strerror_r( errno, buffer.data(), MAX_BUFFER_SIZE );
+    std::array<char, MAX_BUFFER_SIZE / 2> buffer;
+    char* errorInfo = strerror_r( errno, buffer.data(), MAX_BUFFER_SIZE );
     snprintf( m_buffer.data(), MAX_BUFFER_SIZE, "%s::%s | %u : %s | system error : %s", 
-              m_fileName, m_funcName, m_line, m_message.c_str(), buffer.data() );
+              m_fileName, m_funcName, m_line, m_message.c_str(), errorInfo );
     return m_buffer.data();
 }
 
