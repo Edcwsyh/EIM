@@ -78,6 +78,7 @@ function help() {
     echo "  --proto                     generate cpp from protobuf";
     echo "  --clear-proto               clear cpp from protobuf";
     echo "  --make-proto                build protobuf";
+    echo "  --make-server               build server";
     echo "  --make-clear                clear make file";
     echo "  --help                      echo help info";
 }
