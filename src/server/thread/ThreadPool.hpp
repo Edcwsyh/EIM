@@ -8,8 +8,10 @@
 #ifndef __THREADPOOL_EDC__
 #define __THREADPOOL_EDC__
 
+#include <algorithm>
 #include <condition_variable>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <sys/types.h>
 #include <thread>
@@ -26,7 +28,7 @@ class ThreadPool{
 //Type
 public :
     typedef int key_t;
-    typedef std::function<int()> func_t;
+    typedef std::function<void()> func_t;
 private:
     enum PoolState {
         POOL_STATE_CLOSE = 0,       //关闭状态
@@ -55,7 +57,7 @@ protected:
     
 //Member Function
 public:
-    ThreadPool() = delete;
+    ThreadPool();
     ThreadPool( uint32_t coreNum );
     ThreadPool( const ThreadPool& ) = delete;
     ThreadPool( ThreadPool&& ) = delete;
@@ -64,6 +66,8 @@ public:
     ThreadPool& operator=(const ThreadPool&) = delete;
     ThreadPool& operator=(ThreadPool&&) = delete;
 
+    void start( uint32_t coreNum );
+
     /**
      * @description submit 提交任务函数
      *
@@ -71,7 +75,7 @@ public:
      * @param ...args 参数列表
      */
     template<typename F, typename ... Args>
-    void submit( key_t key, F&& func, Args&& ...args );
+    auto submit( key_t key, F&& func, Args&& ...args ) -> std::future<decltype(func(args...))>;
 private:
     void work();
 //Static Member Function
@@ -80,36 +84,46 @@ public:
 };
 
 template<typename F, typename ... Args>
-void ThreadPool::submit( key_t key, F&& func, Args&& ...args ) {
+auto ThreadPool::submit( key_t key, F&& func, Args&& ...args ) -> std::future<decltype(func(args...))> {
     switch ( m_state ) {
         case POOL_STATE_WILL_CLOSE:
-        case POOL_STATE_CLOSE : return;
+        case POOL_STATE_CLOSE : return std::future<decltype(func(args...))>();
         case POOL_STATE_OPEN : break;
     }
-    func_t callFunc = std::bind( std::forward<F>(func), std::forward<Args>(args)... );
+    //绑定函数参数
+    std::function<decltype(func(args...))()> callFunc = 
+        std::bind( std::forward<F>(func), std::forward<Args>(args)... );
+    //打包成任务对象
+    auto pTask = std::make_shared<std::packaged_task<decltype(func(args...))()>>( std::move( callFunc ) );
+    //包装成通用函数(调用顺序:task()->pTask()->callFunc())
+    std::function<void()> task = [pTask]() {
+        (*pTask)();
+    };
     //放入任务队列
     {
         std::lock_guard<std::mutex> taskLock( m_taskMutex );
+        //若该key值为曾缓存，则初始化
         if ( auto finder = m_taskCache.find( key ); m_taskCache.end() == finder ) {
             m_taskCache.insert( std::make_pair( 
                         key, 
                         std::make_pair( TASK_STATE_RUN, std::queue<func_t>() ) ) 
             );
-            m_taskQueue.push( std::make_pair( key, std::move( callFunc ) ) );
+            m_taskQueue.push( std::make_pair( key, std::move( task ) ) );
         } else {
             auto &[ state, cacheQueue ] = finder->second;
             switch ( state ) {
                 case TASK_STATE_RUN : 
-                    cacheQueue.push( std::move( callFunc ) );
+                    cacheQueue.push( std::move( task ) );
                     break;
                 case TASK_STATE_FREE :
-                    m_taskQueue.push( std::make_pair( key, std::move(callFunc) ) );
+                    m_taskQueue.push( std::make_pair( key, std::move(task) ) );
                     break;
             }
         }
     }
     //通知某个线程开始工作
     m_conditionLock.notify_one();
+    return pTask->get_future();
 }
 
 }

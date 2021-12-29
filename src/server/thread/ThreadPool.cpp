@@ -19,20 +19,27 @@
 
 namespace Edc {
 
-ThreadPool::ThreadPool( uint32_t coreNum ): m_coreNum( coreNum ), m_state( POOL_STATE_OPEN ) { 
-    while ( coreNum-- ) {
-        m_threads.emplace_back( &ThreadPool::work, this );
-    }
+ThreadPool::ThreadPool(): m_coreNum(0), m_state(POOL_STATE_CLOSE) {  }
+
+ThreadPool::ThreadPool( uint32_t coreNum ) { 
+    start( coreNum );
 }
 
 ThreadPool::~ThreadPool() {
-    //TODO 提前销毁导致任务列表未被执行的问题
     m_state = POOL_STATE_WILL_CLOSE;
     m_conditionLock.notify_all();
     for ( auto& threadObj : m_threads )  {
         threadObj.join();
     }
     m_state = POOL_STATE_CLOSE;
+}
+
+void ThreadPool::start( uint32_t coreNum ) {
+    while ( coreNum-- ) {
+        m_threads.emplace_back( &ThreadPool::work, this );
+    }
+    m_coreNum = coreNum;
+    m_state = POOL_STATE_OPEN;
 }
 
 void ThreadPool::work() {
