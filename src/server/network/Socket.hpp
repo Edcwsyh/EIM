@@ -192,9 +192,9 @@ inline void Socket::listen( int backlog ) {
 
 inline ssize_t Socket::read( pointer obj, size_t size ) {
     ssize_t readData = 0;
-    if ( ( readData = ::read( m_fd, obj, size ) ) == -1 ) {
+    if ( ( readData = ::read( m_fd, obj, size ) ) != size ) {
         m_error = errno;
-        throw EDC_NetworkException( "Read error, fd : %d, size : %u", m_fd, size );
+        throw EDC_NetworkException( "Read error, fd : %d, size : %u, read data : %u", m_fd, size, readData );
     }
     return readData;
 }
@@ -203,19 +203,14 @@ inline ssize_t Socket::read_s( pointer obj, size_t size ) {
     if ( obj == nullptr ) {
         throw EDC_NetworkException( "Socket not connected!" );
     }
-    ssize_t readData = 0;
-    if ( ( readData = ::read( m_fd, obj, size ) ) == -1 ) {
-        m_error = errno;
-        throw EDC_NetworkException( "Read error, fd : %d, size : %u", m_fd, size );
-    }
-    return readData;
+    return read( obj, size );
 }
 
 inline ssize_t Socket::write( const_pointer obj, size_t size ) {
     ssize_t writeData = 0;
-    if ( ( writeData = ::write( m_fd, obj, size ) ) == -1 ) {
+    if ( ( writeData = ::write( m_fd, obj, size ) ) != size ) {
         m_error = errno;
-        throw EDC_NetworkException( "Write error, fd : %d, size : %u", m_fd, size );
+        throw EDC_NetworkException( "Write error, fd : %d, size : %u, write data : %u", m_fd, size, writeData );
     }
     return writeData;
 }
