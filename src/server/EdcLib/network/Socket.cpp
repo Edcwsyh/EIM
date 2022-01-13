@@ -7,7 +7,7 @@
 
 #include <iostream>
 #include <sys/socket.h>
-#include "NetworkException.hpp"
+#include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 
 namespace Edc{

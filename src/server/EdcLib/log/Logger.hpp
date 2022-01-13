@@ -39,20 +39,20 @@ public :
 
 //Member Variables
 private:
-    std::wofstream m_writer; //输出文件
+    std::ofstream m_writer; //输出文件
     std::string m_logPath;   //文件路径
-    std::array<wchar_t, SIZE_BUF> m_buf;  //缓冲区
+    std::array<char, SIZE_BUF> m_buf;  //缓冲区
 
     std::mutex *m_bufferLock; //缓冲锁
     std::mutex *m_writerLock; //文件锁
     LogLevel m_logLevel;    //日志等级
 
-    constexpr static std::array<std::wstring_view, __ENM_LOG_LEVEL_NUM> m_logLevelMap = {
-        L"ERROR", 
-        L"WARNING", 
-        L"DEBUG", 
-        L"INFO", 
-        L"NONE"
+    constexpr static std::array<std::string_view, __ENM_LOG_LEVEL_NUM> m_logLevelMap = {
+        "ERROR", 
+        "WARNING", 
+        "DEBUG", 
+        "INFO", 
+        "NONE"
     };
 //Member Function
 public:
@@ -75,20 +75,18 @@ public:
      */
     void clear() noexcept;
     /**
-     * @descript 向文件写入日志信息, success表示成功与否, 默认成功
-     *           A log message is written to the file. Success indicates whether the log message is successfully written to the file
+     * @descript 向文件写入日志信息
      */
-    void write( std::initializer_list<std::wstring_view> info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
-    void write( std::wstring_view info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
+    void write( std::initializer_list<std::string_view> info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
+    void write( std::string_view info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
     /**
-     * @descript 按格式写入日志文件，success表示成功与否
+     * @descript 按格式写入日志文件
      */
-    void write_fmt( LogLevel logLevel, const wchar_t* fmt, ... ) ;
+    void write_fmt( LogLevel logLevel, const char* fmt, ... ) ;
     /**
-     * @descripe 格式化当前时间, 并把结果保存为字符串s_buf, 本接口并非线程安全
-     *           Gets the current system time and saves the result as the string s_buf
+     * @descripe 格式化当前时间, 并把结果保存为字符串s_buf
      */
-    const wchar_t* fmt_current_time() noexcept;
+    const char* fmt_current_time() noexcept;
     
     /**
      * @description 启用或禁用某个锁, 
@@ -98,7 +96,7 @@ public:
     void set_writer_lock( bool enable = true );
 private :
      //@descripe 格式化当前时间, 并把结果保存为字符串s_buf
-    const wchar_t* _fmt_current_time() noexcept;
+    const char* _fmt_current_time() noexcept;
 //Static Member Function
 public:
 };
@@ -108,7 +106,7 @@ inline void Logger::clear() noexcept {
     m_writer.open( m_logPath, std::ios::out | std::ios::trunc );
 }
 
-inline const wchar_t* Logger::fmt_current_time() noexcept {
+inline const char* Logger::fmt_current_time() noexcept {
     if ( m_bufferLock ) {
         std::lock_guard<std::mutex> bufferLock( *m_bufferLock );
         return _fmt_current_time();

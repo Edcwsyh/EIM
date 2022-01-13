@@ -6,43 +6,54 @@
 */
 
 #include "BaseActuator.hpp"
-#include "exception/EdcBaseException.hpp"
+#include "BaseDispenser.hpp"
+#include "exception/LogException.hpp"
+#include <google/protobuf/message.h>
+#include <tuple>
 #include <utility>
 
 namespace Edc {
 
 BaseActuator::~BaseActuator() {
-    for ( auto& [_, pEntry] : m_oEntryMap ) {
-        if ( pEntry ) {
-            delete pEntry;
+    for ( auto& [_, oEntry] : m_oEntryMap ) {
+        auto [ pReq, pRes, bDel ] = oEntry;
+        if ( bDel ) {
+            delete pReq;
+            delete pRes;
+            pReq = nullptr;
+            pRes = nullptr;
         }
     }
 }
 
-//注册消息
-template <typename T>
-void BaseActuator::register_message( uint32_t uMessageID ) {
+void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq, 
+        ::google::protobuf::Message* pRes, bool bManage ) 
+{ 
     if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
-        auto result = m_oEntryMap.insert( std::make_pair( uMessageID, new T ) );
+        auto result = m_oEntryMap.insert( 
+            std::make_pair( 
+                uMessageID, 
+                std::make_tuple( pReq, pRes, bManage ) 
+            ) 
+        );
         if ( !result.second ) {
-            throw EdcTerminationException( "BaseActuator", 
+            throw EdcTerminationException( 
                     "Failed to register the protocol, message id : %u", uMessageID );
         }
+        //将ID注册到分发器
+        m_pDispenser->register_actuator( uMessageID, *this );
     } else {
-            throw EdcTerminationException( "BaseActuator", 
+            throw EdcTerminationException(  
                     "Failed to register the protocol, the protocol already exists : %u", uMessageID );
     }
 }
 
-//获取消息体
-::google::protobuf::Message& BaseActuator::get_message( uint32_t uMessageID ) const {
+//获取消息实体
+BaseActuator::Entry& BaseActuator::get_message_entry( uint32_t uMessageID ) {
     if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
-        throw EdcLogException( "BaseActuator", "The protocol is not registered, message id : %u", uMessageID );
-    } else if ( !target->second ) {
-        throw EdcLogException( "BaseActuator", 
-                "The protocol is registered,  but no entity exists, message id : %u", uMessageID );
+        throw EdcLogException( "The protocol is not registered, message id : %u", uMessageID );
     } else {
-        return *target->second;
+        return target->second;
     }
 }
 

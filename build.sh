@@ -9,8 +9,11 @@ PROTO_CS_CPP_OUT=$SRC_ROOT/proto
 
 PROJECT_SERVER=$PROJECT_ROOT/src/server
 
+SRC_EDCLIB=$PROJECT_SERVER/EdcLib
+
 BUILD_ROOT=$PROJECT_ROOT/build
 BUILD_PROTO=$BUILD_ROOT/proto
+BUILD_EDCLIB=$BUILD_ROOT/EdcLib
 BUILD_SERVER=$BUILD_ROOT/project
 
 function proto_generate() {
@@ -49,6 +52,19 @@ function proto_make() {
     echo -e "\e[1;32mSuccess\e[0m : Build success!";
 }
 
+function EdcLib_make() {
+    if [ ! -d $BUILD_EDCLIB ]
+    then
+        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_PROTO}!";
+        mkdir -p $BUILD_EDCLIB
+    fi
+    echo -e "\e[1;32mSuccess\e[0m : Start bulid proto!";
+    cd $BUILD_EDCLIB
+    cmake $SRC_EDCLIB
+    make -j4
+    echo -e "\e[1;32mSuccess\e[0m : Build success!";
+}
+
 function server_make() {
     if [ ! -d $BUILD_SERVER ]
     then
@@ -78,6 +94,7 @@ function help() {
     echo "  --proto                     generate cpp from protobuf";
     echo "  --clear-proto               clear cpp from protobuf";
     echo "  --make-proto                build protobuf";
+    echo "  --make-edclib               build EdcLib";
     echo "  --make-server               build server";
     echo "  --make-clear                clear make file";
     echo "  --help                      echo help info";
@@ -95,6 +112,9 @@ case $input in
         ;;
     "--make-proto")
         proto_make
+        ;;
+    "--make-edclib")
+        EdcLib_make
         ;;
     "--make-server")
         server_make 

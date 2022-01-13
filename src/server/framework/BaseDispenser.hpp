@@ -8,14 +8,15 @@
 #ifndef __MESSAGEMGR_EDC__
 #define __MESSAGEMGR_EDC__
 
-#include "BaseActuator.hpp"
-#include "Singleton.hpp"
-#include "Socket.hpp"
-#include "EPoll.hpp"
+#include "base/Singleton.hpp"
+#include "network/Socket.hpp"
+#include "network/EPoll.hpp"
 #include <google/protobuf/message.h>
 #include <unordered_map>
 
 namespace Edc {
+
+class BaseActuator;
 
 class BaseDispenser : public Singleton<BaseDispenser> {
 //Type
@@ -47,9 +48,13 @@ public:
     //运行分发器
     void run();
     //注册执行器
-    void register_application( uint32_t uMessageID, BaseActuator& m_oActuator );
+    void register_actuator( uint32_t uMessageID, BaseActuator& m_oActuator );
+    //获取对应的执行器
+    BaseActuator& get_actuator( uint32_t uMessageID );
     //处理请求
     void handle_request( Socket& client ) noexcept;
+    // 消息ID转换函数
+    virtual uint32_t request_to_result( uint32_t uMessageID );
 
 //Static Member Function
 public:

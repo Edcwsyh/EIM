@@ -6,7 +6,7 @@
 */
 
 #include "EPoll.hpp"
-#include "NetworkException.hpp"
+#include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 #include <sys/epoll.h>
 #include <unistd.h>

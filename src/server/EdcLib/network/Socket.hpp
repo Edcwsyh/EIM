@@ -8,7 +8,7 @@
 #ifndef __SOCKET_EDC__
 #define __SOCKET_EDC__
 
-#include "NetworkException.hpp"
+#include "exception/NetworkException.hpp"
 #include <cerrno>
 #include <cstdint>
 #include <cstring>

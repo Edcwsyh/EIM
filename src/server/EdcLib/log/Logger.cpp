@@ -27,7 +27,7 @@ Logger::Logger( const char* logPath, Logger::LogLevel, bool multithreading ):
 {
     m_writer.open( m_logPath, std::ios::app );
     if ( !m_writer ) {
-        throw EdcTerminationException( "Edc::log", "File opening failure, file : %s ", logPath );
+        throw EdcTerminationException( "File opening failure, file : %s ", logPath );
     }
     //若指定线程安全，则初始化锁
     if ( multithreading ) {
@@ -46,21 +46,22 @@ Logger::~Logger(){
     }
 }
 
-const wchar_t* Logger::_fmt_current_time() noexcept {
+const char* Logger::_fmt_current_time() noexcept {
     time_t currentTime = time( nullptr );
     currentTime += 28800;
     struct tm* sysTime = gmtime( &currentTime );
-    swprintf( m_buf.data(), sizeof(wchar_t) * SIZE_BUF, L"[%d-%d-%d-%d:%d:%d] : ", 
+    snprintf( m_buf.data(), sizeof(char) * SIZE_BUF, "[%d-%d-%d-%d:%d:%d] : ", 
                 sysTime->tm_year + 1900, sysTime->tm_mon + 1, 
                 sysTime->tm_mday, sysTime->tm_hour, 
                 sysTime->tm_min, sysTime->tm_sec);
     return m_buf.data();
 }
 
-void Logger::write( std::initializer_list<std::wstring_view> infoList , LogLevel logLevel ) {
+void Logger::write( std::initializer_list<std::string_view> infoList , LogLevel logLevel ) {
     //判断日志等级是否合法
+
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Edc::Log", "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
@@ -80,10 +81,10 @@ void Logger::write( std::initializer_list<std::wstring_view> infoList , LogLevel
     }
 }
 
-void Logger::write( std::wstring_view info , Logger::LogLevel logLevel ) {
+void Logger::write( std::string_view info , Logger::LogLevel logLevel ) {
     //判断日志等级是否合法
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Edc::Log", "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
@@ -99,21 +100,21 @@ void Logger::write( std::wstring_view info , Logger::LogLevel logLevel ) {
     }
 }
 
-void Logger::write_fmt( Logger::LogLevel logLevel, const wchar_t* fmt, ... ) {
+void Logger::write_fmt( Logger::LogLevel logLevel, const char* fmt, ... ) {
     //判断日志等级是否合法
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Edc::Log", "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
     if ( logLevel > m_logLevel ) {
         return;
     }
-    wchar_t buffer[SIZE_FMT_BUF];
+    char buffer[SIZE_FMT_BUF];
     va_list param;
     //格式化字符串
     va_start( param, fmt );
-    vswprintf( buffer, sizeof(wchar_t) * SIZE_FMT_BUF, fmt, param );
+    vsnprintf( buffer, sizeof(char) * SIZE_FMT_BUF, fmt, param );
     va_end( param );
     //调用接口进行输出
     write( buffer, logLevel );

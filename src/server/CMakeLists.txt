@@ -8,11 +8,11 @@ SET( PROJECT_VERSION_MAJOR 0 )
 SET( PROJECT_VERSION_MINOR 1 )
 SET ( CMAKE_CXX_FLAGS "-O2 -Wunused-result" )
 
-INCLUDE_DIRECTORIES( ${PROJECT_SOURCE_DIR}/network ) #网络库
-INCLUDE_DIRECTORIES( ${PROJECT_SOURCE_DIR}/thread )  #多线程相关
+INCLUDE_DIRECTORIES( ${PROJECT_SOURCE_DIR}/EdcLib ) #自写轮子
+#INCLUDE_DIRECTORIES( ${PROJECT_SOURCE_DIR}/thread )  #多线程相关
 
-add_subdirectory( network )
-add_subdirectory( thread )
+add_subdirectory( EdcLib )
+#add_subdirectory( thread )
 
 add_executable( Demo test.cpp )
 
