@@ -9,6 +9,8 @@
 #define __LOGEXCEPTION_EDC__
 
 #include "EdcBaseException.hpp"
+#include "log/LogMgr.hpp"
+#include "log/Logger.hpp"
 
 namespace Edc {
 
@@ -23,7 +25,9 @@ public:
     explicit LogException( std::string_view error ) : BaseException( error ) {  };
     explicit LogException( std::string&& error ) : BaseException ( std::move( error ) ) {  };
 
-    virtual void exec() {  };
+    virtual void exec() { 
+        LogMgr::instance().write( Logger::ENM_LOG_LEVEL_ERROR, m_error.c_str() );
+    };
 };
 
 #define EdcLogException( _error, args... ) EdcException( LogException, _error, ##args )

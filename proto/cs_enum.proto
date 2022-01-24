@@ -15,6 +15,9 @@ enum CSPublicEnum {
 enum CSMessageID {
     __CS_MESSAGE_RESERVED_FIELD = 0; //保留字段
 
+    // 特殊
+    CS_REFUSE_REQUEST_RES   = 100;   //服务器拒绝请求
+
     // 客户端请求
     CS_REGISTER_REQ         = 10000; // 注册请求
     CS_LOGIN_REQ            = 10001; //登录请求

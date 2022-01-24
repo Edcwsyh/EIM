@@ -20,10 +20,10 @@
 
 namespace Edc{
 
-Logger::Logger(): m_logLevel( ENM_LOG_LEVEL_INFO ), m_bufferLock( nullptr ), m_writerLock( nullptr ) {  }
+Logger::Logger():m_bufferLock( nullptr ), m_writerLock( nullptr ), m_logLevel( Logger::ENM_LOG_LEVEL_INFO ) {  }
 
-Logger::Logger( const char* logPath, Logger::LogLevel, bool multithreading ):
-    m_logPath( logPath ), m_bufferLock( nullptr ), m_writerLock( nullptr ) 
+Logger::Logger( const char* logPath, Logger::LogLevel logLevel, bool multithreading ):
+    m_logPath( logPath ), m_bufferLock( nullptr ), m_writerLock( nullptr ), m_logLevel( logLevel )
 {
     m_writer.open( m_logPath, std::ios::app );
     if ( !m_writer ) {
@@ -50,7 +50,7 @@ const char* Logger::_fmt_current_time() noexcept {
     time_t currentTime = time( nullptr );
     currentTime += 28800;
     struct tm* sysTime = gmtime( &currentTime );
-    snprintf( m_buf.data(), sizeof(char) * SIZE_BUF, "[%d-%d-%d-%d:%d:%d] : ", 
+    snprintf( m_buf.data(), sizeof(char) * SIZE_BUF, "[%d-%02d-%02d %02d:%02d:%02d] : ", 
                 sysTime->tm_year + 1900, sysTime->tm_mon + 1, 
                 sysTime->tm_mday, sysTime->tm_hour, 
                 sysTime->tm_min, sysTime->tm_sec);

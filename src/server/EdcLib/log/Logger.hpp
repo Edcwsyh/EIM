@@ -48,11 +48,11 @@ private:
     LogLevel m_logLevel;    //日志等级
 
     constexpr static std::array<std::string_view, __ENM_LOG_LEVEL_NUM> m_logLevelMap = {
-        "ERROR", 
-        "WARNING", 
-        "DEBUG", 
-        "INFO", 
-        "NONE"
+        "[ERROR]   : ", 
+        "[WARNING] : ", 
+        "[DEBUG]   : ", 
+        "[INFO]    : ", 
+        "[NONE]    : ", 
     };
 //Member Function
 public:
@@ -63,7 +63,7 @@ public:
      * @param multithreading 是否使用线程安全
      */
     Logger();
-    Logger( const char* logPath, LogLevel logLevel = ENM_LOG_LEVEL_INFO, bool multithreading = false );
+    Logger( const char* logPath, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO, bool multithreading = false );
     
     Logger ( Logger& ) = delete;
     Logger ( Logger&& ) = delete;
@@ -77,8 +77,8 @@ public:
     /**
      * @descript 向文件写入日志信息
      */
-    void write( std::initializer_list<std::string_view> info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
-    void write( std::string_view info, LogLevel logLevel = ENM_LOG_LEVEL_INFO );
+    void write( std::initializer_list<std::string_view> info, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO );
+    void write( std::string_view info, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO );
     /**
      * @descript 按格式写入日志文件
      */
@@ -94,6 +94,9 @@ public:
      */
     void set_buffer_lock( bool enable = true );
     void set_writer_lock( bool enable = true );
+
+    //获取日志文件路径
+    const std::string& get_file_path() const noexcept { return m_logPath; }
 private :
      //@descripe 格式化当前时间, 并把结果保存为字符串s_buf
     const char* _fmt_current_time() noexcept;

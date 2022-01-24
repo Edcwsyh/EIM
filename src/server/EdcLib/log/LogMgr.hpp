@@ -73,9 +73,9 @@ inline void LogMgr::register_level( Logger::LogLevel logLevel, Logger* pLogger, 
 
 }
 
-#define LOG_ERR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_ERROR, _fmt, ##_args )
-#define LOG_WAR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_WARNING, _fmt, ##_args )
-#define LOG_DBG( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_DEBUG, _fmt, ##_args )
-#define LOG_INFO( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_INFO, _fmt, ##_args )
+#define LOG_ERR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_ERROR, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_WAR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_WARNING,"%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_DBG( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_DEBUG, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_INFO( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_INFO, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
 
 #endif

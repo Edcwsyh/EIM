@@ -65,27 +65,21 @@ inline std::string BaseException::build_error( const char* fmt, ... ) {
  */
 class TerminationException : public BaseException {
 private:
-    static std::function<void()> s_oProcFunc; //进程终止处理函数
 public:
     TerminationException() = delete;
+    virtual ~TerminationException() = default;
     explicit TerminationException( std::string_view error ) : BaseException( error ) {  };
     explicit TerminationException( std::string&& error ) : BaseException( std::move( error ) ) {  };
 
     virtual void exec() { 
-        if ( s_oProcFunc ) {
-            s_oProcFunc();
-        }
         std::cerr << m_error << std::endl;
         exit(EXIT_FAILURE);
     };
 
-    static void set_proc_func( std::function<void()>&& oProcFunc ) noexcept {
-        s_oProcFunc = std::forward<std::function<void()>>( oProcFunc );
-    };
 };
 
 #define EdcException( _exception, _error, args... ) \
-    Edc::_exception( Edc::BaseException::build_error( "[ %s : %s : %u ]:" _error, __FILE__, __func__, __LINE__, ##args ) ) 
+    Edc::_exception( Edc::BaseException::build_error( "%s::%s:%u : " _error, __FILE__, __func__, __LINE__, ##args ) ) 
 
 #define EdcTerminationException( _error, args... ) EdcException( TerminationException, _error, ##args )
 
