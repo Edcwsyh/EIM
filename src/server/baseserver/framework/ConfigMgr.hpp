@@ -35,7 +35,7 @@ protected:
     
 //Member Function
 public:
-    ConfigMgr() = delete;
+    ConfigMgr() = default;
     ConfigMgr( const char* file );
     ~ConfigMgr() = default;
 
@@ -46,6 +46,13 @@ public:
     long get_lvalue( const char* key ) const { return std::stol( get_value( key ) ); };
     uint32_t get_uvalue( const char* key ) const { return std::stoul( get_value( key ) ); };
     uint64_t get_ullvalue( const char* key ) const { return std::stoull( get_value( key ) ); };
+    //清空保存的信息
+    void clear() noexcept { m_configMap.clear(); };
+    //读取某个文件的配置信息
+    //bClear : 是否清空旧的信息集合？
+    void read_file( std::string_view file, bool bClear = false );
+    //获取配置集合
+    const std::unordered_map<std::string, std::string>& get_config_map() const noexcept { return m_configMap; }
     
 private:
     /**
@@ -62,6 +69,14 @@ private:
 public:
     
 };
+
+inline void ConfigMgr::read_file( std::string_view file, bool bClear ) {
+    if ( bClear ) {
+        m_configMap.clear();
+    }
+    m_configFile = file;
+    build();
+}
 
 }
 #endif

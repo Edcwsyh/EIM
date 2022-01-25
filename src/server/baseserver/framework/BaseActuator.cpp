@@ -8,6 +8,7 @@
 #include "BaseActuator.hpp"
 #include "BaseDispenser.hpp"
 #include "exception/LogException.hpp"
+#include "log/LogMgr.hpp"
 #include <google/protobuf/message.h>
 #include <tuple>
 #include <utility>
@@ -46,6 +47,8 @@ void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Me
             throw EdcTerminationException(  
                     "Failed to register the protocol, the protocol already exists : %u", uMessageID );
     }
+    LOG_INFO( "Registering the protocol succeeded. protocol id : %u, need manage : %s", 
+            uMessageID, bManage ? "yes" : "no" );
 }
 
 //获取消息实体

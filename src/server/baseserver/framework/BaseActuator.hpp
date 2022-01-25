@@ -64,6 +64,8 @@ public:
     BaseActuator& operator=( BaseActuator& ) = default;
     BaseActuator& operator=( BaseActuator&& ) = default;
 
+    virtual void init() = 0;
+
     /**
      * @description register_message 注册协议
      *
@@ -106,7 +108,7 @@ public:
      * @param oCSHead 消息头
      * @param oCSBody 消息尾
      */
-    virtual void handle_message( ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes ) = 0;
+    virtual void handle_message(uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
 //Static Member Function

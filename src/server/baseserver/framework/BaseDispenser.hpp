@@ -46,12 +46,12 @@ public:
     BaseDispenser& operator=( BaseDispenser& ) = delete;
 
     //初始化
-    void init();
+    virtual void init() {  };
 
     //运行分发器
     void run();
     //注册执行器
-    void register_actuator( uint32_t uMessageID, BaseActuator& m_oActuator );
+    void register_actuator( uint32_t uMessageID, BaseActuator& oActuator );
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     //处理请求

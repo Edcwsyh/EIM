@@ -109,12 +109,12 @@ void BaseDispenser::handle_epoll( int events, Socket* socket ) {
 
 
 //注册执行器
-void BaseDispenser::register_actuator( uint32_t uMessageID, BaseActuator& m_oActuator ) {
-    auto stInsertResult = m_oActuatorMap.insert( std::make_pair( uMessageID, &m_oActuator ) );
+void BaseDispenser::register_actuator( uint32_t uMessageID, BaseActuator& oActuator ) {
+    auto stInsertResult = m_oActuatorMap.insert( std::make_pair( uMessageID, &oActuator ) );
     if ( !stInsertResult.second ) {
         throw EdcTerminationException( 
                 "The ID is registered, ID : %u, register actuator : %s, used actuator : %s" , 
-                uMessageID, m_oActuator.get_name().c_str(), stInsertResult.first->second->get_name().c_str()
+                uMessageID, oActuator.get_name().c_str(), stInsertResult.first->second->get_name().c_str()
         );
     }
 }
@@ -130,7 +130,7 @@ void BaseDispenser::handle_request( Socket& client ) noexcept {
         oCSReq.ParseFromString( oCSPkg.data() ); //反序列化实体请求
         LOG_DBG( "Handle request : %u, request : %s", 
                 oCSPkg.head().megid(), oCSReq.ShortDebugString().c_str() );
-        oActuator.handle_message( oCSReq, oCSRes ); //处理请求
+        oActuator.handle_message( oCSPkg.head().megid(), oCSReq, oCSRes ); //处理请求
         LOG_DBG( "Handle request : %u, result : %s", 
                 oCSPkg.head().megid(), oCSRes.ShortDebugString().c_str() );
         //构建回包数据

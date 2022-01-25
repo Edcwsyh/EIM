@@ -23,6 +23,9 @@ ConfigMgr::ConfigMgr( const char* file ):m_configFile( file ) {
 
 void ConfigMgr::build() {
     std::ifstream inFile( m_configFile );
+    if ( !inFile.is_open() ) {
+        throw EdcTerminationException( "Failed to open file : %s", m_configFile.c_str() );
+    }
     std::string buffer;
     while ( std::getline( inFile, buffer ) ) {
         //分割字符串
@@ -44,7 +47,7 @@ std::string ConfigMgr::get_quotes_value( std::string& str ) const {
         throw EdcTerminationException(  
                 "The configuration file format is incorrect, read info : %s", str.c_str() );
     }
-    auto keyEnd = keyStart;
+    auto keyEnd = keyStart + 1;
     for ( ;keyEnd != str.end() && *keyEnd != '\"'; ++keyEnd ); //找到第二个引号
     if ( str.end() == keyEnd ) {
         throw EdcTerminationException( 
@@ -54,7 +57,7 @@ std::string ConfigMgr::get_quotes_value( std::string& str ) const {
         throw EdcTerminationException( 
                 "There's nothing in quotes, read info : %s", str.c_str() );
     }
-    return std::string( keyStart, keyEnd );
+    return std::string( keyStart + 1, keyEnd );
 }
 
 std::vector<std::string> ConfigMgr::split( std::string& str, char word ) const noexcept {

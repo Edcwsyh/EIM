@@ -6,7 +6,7 @@ INCLUDE( ../../CMakeDep.cmake )
 
 ADD_COMPILE_OPTIONS ( -std=c++17 )
 
-SET ( CMAKE_CXX_FLAGS "-O2 -Wunused-result -lstdc++ -lproto -ledclib" )
+SET ( CMAKE_CXX_FLAGS "-O2 -Wunused-result" )
 
 INCLUDE_DIRECTORIES( . )
 INCLUDE_DIRECTORIES( ../EdcLib )
@@ -19,4 +19,3 @@ LINK_DIRECTORIES( ${LIB_PUBLIC_DIR} ${LIB_SERVER_DIR} )
 AUX_SOURCE_DIRECTORY( ./framework SRC_EDC_FRAMEWORK )
 
 ADD_LIBRARY( ${LIB_NAME_SERVER_BASE} STATIC ${SRC_EDC_FRAMEWORK} )
-

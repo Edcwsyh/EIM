@@ -10,7 +10,7 @@ PROTO_CS_PATH=$PROJECT_ROOT/proto
 PROTO_CS_CPP_OUT=$SRC_ROOT/proto
 PROJECT_SERVER=$PROJECT_ROOT/src/server
 SRC_EDCLIB=$PROJECT_SERVER/EdcLib
-SRC_BASE_SERVER=$PROJECT_SERVER/base
+SRC_BASE_SERVER=$PROJECT_SERVER/baseserver
 SRC_DEMO_SERVER=$PROJECT_SERVER/demo
 
 #构建路径
@@ -45,75 +45,20 @@ function proto_clear() {
     echo -e "\e[1;32mSuccess\e[0m : Clear old protobuf!";
 }
 
-function proto_make() {
-    if [ ! -d $BUILD_PROTO ]
+#param : build_path : 构建路径
+#        src_path : 源代码路径
+function project_build() {
+    build_path=$1;
+    src_path=$2;
+    if [ ! -d $build_path ]
     then
-        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_PROTO}!";
-        mkdir -p $BUILD_PROTO
+        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${build_path}!";
+        mkdir -p $build_path
     fi
-    echo -e "\e[1;32mSuccess\e[0m : Start build proto!";
-    cd $BUILD_PROTO
-    cmake $PROTO_CS_CPP_OUT
+    echo -e "\e[1;32mSuccess\e[0m : Start build $src_path!";
+    cd $build_path
+    cmake $src_path
     make -j4
-    echo -e "\e[1;32mSuccess\e[0m : Build success!";
-}
-
-function EdcLib_make() {
-    if [ ! -d $BUILD_EDCLIB ]
-    then
-        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_PROTO}!";
-        mkdir -p $BUILD_EDCLIB
-    fi
-    echo -e "\e[1;32mSuccess\e[0m : Start build EdcLib!";
-    cd $BUILD_EDCLIB
-    cmake $SRC_EDCLIB
-    make -j4
-    echo -e "\e[1;32mSuccess\e[0m : Build success!";
-}
-
-function server_make() {
-    proto_make
-    EdcLib_make
-    baseserver_make
-    if [ ! -d $BUILD_SERVER ]
-    then
-        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_SERVER}!";
-        mkdir -p $BUILD_SERVER
-    fi
-    echo -e "\e[1;32mSuccess\e[0m : Start build server!";
-    cd $BUILD_SERVER
-    cmake $PROJECT_SERVER
-    make -j4
-    echo -e "\e[1;32mSuccess\e[0m : Build success!";
-}
-
-function demoserver_make() {
-    proto_make
-    EdcLib_make
-    baseserver_make
-    if [ ! -d $BUILD_DEMO_SERVER ]
-    then
-        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_DEMO_SERVER}!";
-        mkdir -p $BUILD_DEMO_SERVER
-    fi
-    echo -e "\e[1;32mSuccess\e[0m : Start build server!";
-    cd $BUILD_DEMO_SERVER
-    cmake $SRC_DEMO_SERVER
-    make -j4
-    echo -e "\e[1;32mSuccess\e[0m : Build success!";
-}
-
-function baseserver_make() {
-    if [ ! -d $BUILD_BASESERVER ]
-    then
-        echo -e "\e[1;32mSuccess\e[0m : Create directory : ${BUILD_BASESERVER}!";
-        mkdir -p $BUILD_BASESERVER
-    fi
-    echo -e "\e[1;32mSuccess\e[0m : Start build EdcLib!";
-    cd $BUILD_BASESERVER
-    cmake $SRC_BASE_SERVER
-    make -j4
-    echo -e "\e[1;32mSuccess\e[0m : Build success!";
 }
 
 function make_clear() {
@@ -133,7 +78,6 @@ function help() {
     echo "  --clear-proto               clear cpp from protobuf";
     echo "  --make-proto                build protobuf";
     echo "  --make-edclib               build EdcLib";
-    echo "  --make-server               build server";
     echo "  --make-baseserver           build baseserver";
     echo "  --make-demoserver           build demo server";
     echo "  --make-clear                clear make file";
@@ -151,19 +95,19 @@ case $input in
         help
         ;;
     "--make-proto")
-        proto_make
+        project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
         ;;
     "--make-edclib")
-        EdcLib_make
-        ;;
-    "--make-server")
-        server_make 
+        project_build $BUILD_EDCLIB $SRC_EDCLIB
         ;;
     "--make-baseserver")
-        baseserver_make
+        project_build $BUILD_BASESERVER $SRC_BASE_SERVER
         ;;
     "--make-demoserver")
-        demoserver_make
+        project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
+        project_build $BUILD_EDCLIB $SRC_EDCLIB
+        project_build $BUILD_BASESERVER $SRC_BASE_SERVER
+        project_build $BUILD_DEMO_SERVER $SRC_DEMO_SERVER
         ;;
     "--make-clear")
         make_clear
