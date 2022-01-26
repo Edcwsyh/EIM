@@ -46,7 +46,9 @@ public:
     BaseDispenser& operator=( BaseDispenser& ) = delete;
 
     //初始化
-    virtual void init() {  };
+    virtual void init();
+
+    void base_init();
 
     //运行分发器
     void run();

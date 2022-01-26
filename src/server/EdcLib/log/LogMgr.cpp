@@ -24,6 +24,9 @@ LogMgr::~LogMgr() {
 }
 
 void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) {
+    if ( logLevel > m_uLogLevel ) {
+        return;
+    }
 //若定义日志安全宏，则进行判断
 #ifdef __EDC_LOG_SECURITY__
     if ( !m_oLoggerList[logLevel].first ) {

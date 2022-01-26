@@ -13,6 +13,7 @@
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "network/Socket.hpp"
+#include "ConfigMgr.hpp"
 #include <exception>
 #include <google/protobuf/message.h>
 #include <memory>
@@ -46,20 +47,32 @@ Socket& operator<<( Socket& socket, const ::google::protobuf::Message& csPkg ) {
     return socket;
 }
 
-void BaseDispenser::run() {
+void BaseDispenser::init() {
+    ConfigMgr& stConfMgr = ConfigMgr::instance();
+    //默认读取ip与port创建套接字
+    const std::string& strIp = stConfMgr.get_value( "ip" );
+    int iPort = stConfMgr.get_ivalue( "port" );
+    m_oServer = std::move( Socket( strIp, iPort ) );
+    base_init();
+}
+
+void BaseDispenser::base_init() {
     //注册服务器套接字
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
+}
+
+void BaseDispenser::run() {
     while ( true ) {
-        auto msg = m_oEPollMgr.wait( 10 );
-        for ( auto [ events, socket ] : msg ) {
-            try {
-                handle_epoll( events, socket );
-            } catch ( BaseException& e ) {
-                e.exec();
-            } catch ( std::exception& e ) {
-                LOG_ERR( "The epoll processing is abnormal : %s", e.what() );
-            } 
-        }
+        try {
+            auto msg = m_oEPollMgr.wait( 10 );
+            for ( auto [ events, socket ] : msg ) {
+                    handle_epoll( events, socket );
+            }
+        } catch ( BaseException& e ) {
+            LOG_ERR( "Edc error : %s", e.what() );
+        } catch ( std::exception& e ) {
+            LOG_ERR( "The epoll processing is abnormal : %s", e.what() );
+        } 
     }
 }
 

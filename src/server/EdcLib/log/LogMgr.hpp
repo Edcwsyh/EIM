@@ -31,6 +31,8 @@ protected:
 protected:
     //日志对象集合
     std::array<package_Logger, Logger::__ENM_LOG_LEVEL_NUM> m_oLoggerList;
+    // 开启的日志等级
+    uint16_t m_uLogLevel;
     //地址验证器，辅助验证某个日志对象是否重复注册
     //重复注册时，LogMgr视之后注册的对象bManage为false
     //定义日志安全宏时生效
@@ -43,7 +45,8 @@ protected:
     
 //Member Function
 public:
-    ~LogMgr();
+    LogMgr() = default;
+    virtual ~LogMgr();
     /**
      * @description register_level 注册一个日志等级
      *
@@ -54,6 +57,7 @@ public:
     void register_level( Logger::LogLevel logLevel, Logger* pLogger, bool bManage = true );
 
     void write( Edc::Logger::LogLevel logLevel, const char* fmt, ... );
+    void set_log_level( Edc::Logger::LogLevel uLogLevel ) { m_uLogLevel = uLogLevel; };
 //Static Member Function
 public:
     

@@ -6,9 +6,12 @@
 */
 
 #include "LoginActuator.hpp"
+#include "cs_enum.pb.h"
+#include "cs_login.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "framework/GlobalDispener.hpp"
+#include "login/LoginMgr.hpp"
 #include <cstdint>
 #include <exception>
 
@@ -18,22 +21,37 @@ LoginActuator::LoginActuator() : Edc::BaseActuator( GlobalDispener::instance(), 
 
 void LoginActuator::init() {
     //TODO Manager Init
+    LoginMgr::instance().init();
 }
 
 void LoginActuator::handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes ) {
-    auto target = m_oFuncMap.find(uMessageID);
-    if ( m_oFuncMap.end() == target ) {
-        throw EdcLogException( 
-            "The corresponding execution function is not registered, messgae id : %u", uMessageID 
-        );
-    }
     try {
-        target->second( oCSReq, oCSRes ); //调用注册的执行函数
+        handle_request( uMessageID, oCSReq, oCSRes );
     } catch ( Edc::BaseException& e ) {
         //此处的终止异常将被当作日志异常处理
         LOG_ERR( "EdcLib exception : %s", e.what() );
     } catch ( std::exception& e ) {
         LOG_ERR( "System exception : %s", e.what() );
+    }
+}
+
+void LoginActuator::handle_request(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes) {
+    switch ( uMessageID ) {
+        case cs::CS_REGISTER_REQ: //注册请求
+            LoginMgr::instance().handle_register_req( 
+                    dynamic_cast<const cs::CSRegisterReq&>( oCSReq ), dynamic_cast<cs::CSRegisterRes&>( oCSRes ) );
+            break;
+        case cs::CS_LOGIN_REQ: //登录请求
+            LoginMgr::instance().handle_login_req(
+                    dynamic_cast<const cs::CSLoginReq&>( oCSReq ), dynamic_cast<cs::CSLoginRes&>( oCSRes ) );
+            break;
+        case cs::CS_LOGOUT_REQ: //退出登录请求
+            LoginMgr::instance().handle_login_req(
+                    dynamic_cast<const cs::CSLoginReq&>( oCSReq ), dynamic_cast<cs::CSLoginRes&>( oCSRes ) );
+            break;
+        default:
+            LOG_ERR( "The message does not belong to the login module, message id : %u", uMessageID );
+            break;
     }
 }
 

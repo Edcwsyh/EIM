@@ -16,6 +16,7 @@ void GlobalDispener::init() {
     const std::string& strIp = stConfigMgr.get_value("ip");
     int iPort = stConfigMgr.get_ivalue("port");
     m_oServer = std::move( Edc::Socket( strIp, iPort ) );
+    base_init(); //最后需调用base_init TODO 待优化
 }
 
 }

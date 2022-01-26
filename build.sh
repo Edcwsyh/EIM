@@ -2,7 +2,7 @@
 
 input=$1
 
-PROJECT_ROOT=`pwd`
+PROJECT_ROOT=$( dirname $(realpath $0) )
 SRC_ROOT=$PROJECT_ROOT/src
 PROTO_CS_PATH=$PROJECT_ROOT/proto
 

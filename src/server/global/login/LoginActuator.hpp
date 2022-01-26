@@ -25,7 +25,6 @@ class LoginActuator : public Edc::BaseActuator, public Edc::Singleton<LoginActua
 //Type
 public:
     typedef ::google::protobuf::Message BaseProtocol;
-    typedef std::function<void(BaseProtocol&, BaseProtocol&)> FuncType;
     
 //Constant
 public:
@@ -33,7 +32,6 @@ protected:
     
 //Member Variables
 protected:
-    std::unordered_map<uint32_t, FuncType> m_oFuncMap;
     
 //Static Member Variables
 protected:
@@ -54,8 +52,9 @@ public:
      * @param func 该协议调用的处理函数
      * @param bManage 是否将pReq与pRes交由执行器进行管理(析构时会delete)
      */
-    void register_protocol( uint32_t uProtocolID, BaseProtocol* pReq, BaseProtocol* pRes, FuncType&& func, bool bManage = false );
     virtual void handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes );
+
+    void handle_request(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes);
 
     virtual void init();
 //Static Member Function
@@ -63,14 +62,6 @@ public:
     
 };
 
-
-inline void LoginActuator::register_protocol( uint32_t uProtocolID, BaseProtocol* pReq, BaseProtocol* pRes, 
-        FuncType&& func, bool bManage ) 
-{
-    register_message( uProtocolID, pReq, pRes, bManage );
-    //若发生冲突register_message必然会抛出异常，下面的插入是必定成功的
-    m_oFuncMap.insert( std::make_pair( uProtocolID, std::move(func) ) ) ;
-}
 
 }
 #endif
