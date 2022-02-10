@@ -10,6 +10,7 @@
 
 #include "BaseDispenser.hpp"
 #include "base/Singleton.hpp"
+#include "network/Socket.hpp"
 
 namespace EIM{
 
@@ -32,7 +33,12 @@ private:
     GlobalDispener() = default;
 public:
     virtual ~GlobalDispener() = default;
+    // 初始化
     virtual void init();
+    // 处理新的请求
+    virtual void handle_connect_request( Edc::Socket& socket );
+    // 断开某一连接
+    virtual void disconnect( Edc::Socket* socket );
 //Static Member Function
 public:
     

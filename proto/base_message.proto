@@ -1,8 +1,8 @@
 syntax="proto3";
 
-package cs;
+package baseproto;
 
-message CSHead {
+message DataHead {
     //协议ID
     uint32 seqID = 1;
     //消息ID
@@ -11,9 +11,9 @@ message CSHead {
     uint32 encryptType = 3;
 }
 
-message CSPkg {
+message DataPkg {
     //协议头
-    CSHead head = 1;
+    DataHead head = 1;
     //数据域
     bytes data = 2;
 }

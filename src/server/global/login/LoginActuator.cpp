@@ -12,6 +12,7 @@
 #include "exception/LogException.hpp"
 #include "framework/GlobalDispener.hpp"
 #include "login/LoginMgr.hpp"
+#include "network/Socket.hpp"
 #include <cstdint>
 #include <exception>
 
@@ -24,9 +25,9 @@ void LoginActuator::init() {
     LoginMgr::instance().init();
 }
 
-void LoginActuator::handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes ) {
+void LoginActuator::handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket ) {
     try {
-        handle_request( uMessageID, oCSReq, oCSRes );
+        handle_request( uMessageID, oCSReq, oCSRes, socket );
     } catch ( Edc::BaseException& e ) {
         //此处的终止异常将被当作日志异常处理
         LOG_ERR( "EdcLib exception : %s", e.what() );
@@ -35,7 +36,7 @@ void LoginActuator::handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, Ba
     }
 }
 
-void LoginActuator::handle_request(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes) {
+void LoginActuator::handle_request(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket) {
     switch ( uMessageID ) {
         case cs::CS_REGISTER_REQ: //注册请求
             LoginMgr::instance().handle_register_req( 

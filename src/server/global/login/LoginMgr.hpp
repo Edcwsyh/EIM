@@ -8,7 +8,6 @@
 #ifndef __LOGINMGR_EDC__
 #define __LOGINMGR_EDC__
 
-#include "BaseMgr.hpp"
 #include "base/Singleton.hpp"
 #include "cs_login.pb.h"
 

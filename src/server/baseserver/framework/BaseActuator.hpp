@@ -8,6 +8,8 @@
 #ifndef __BASEACTUATOR_EDC__
 #define __BASEACTUATOR_EDC__
 
+#include "network/Socket.hpp"
+#include <cstddef>
 #include <google/protobuf/message.h>
 #include <string>
 #include <string_view>
@@ -108,7 +110,7 @@ public:
      * @param oCSHead 消息头
      * @param oCSBody 消息尾
      */
-    virtual void handle_message(uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes ) = 0;
+    virtual void handle_message(uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes, Socket& socket ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
 //Static Member Function

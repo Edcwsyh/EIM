@@ -6,7 +6,9 @@
 */
 
 #include <iostream>
+#include <netinet/in.h>
 #include <sys/socket.h>
+#include <utility>
 #include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 
@@ -119,5 +121,26 @@ Socket::~Socket() {
         close();
     }
 }
+
+std::pair<int, int> Socket::get_address_data() const {
+    switch( m_address.sa_family ) {
+        case AF_INET : 
+        {
+            const sockaddr_in* ipInfo = reinterpret_cast<const sockaddr_in*>( &m_address );
+            return std::make_pair( ipInfo->sin_addr.s_addr, ipInfo->sin_port );
+        }
+        case AF_INET6 :
+        {
+            const sockaddr_in6* ipInfo = reinterpret_cast<const sockaddr_in6*>( &m_address );
+            return std::make_pair( 0, ipInfo->sin6_port ); //TODO IPV6为128字节，暂时不反回地址数据，后续优化
+        }
+        default:
+        {
+            throw EDC_NetworkException( "Unknown socket type, family : %d", m_address.sa_family );
+        }
+    }
+    return std::make_pair( -1, -1 ); //不可能执行到这
+}
+
 
 }

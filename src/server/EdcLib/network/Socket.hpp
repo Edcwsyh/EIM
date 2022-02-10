@@ -157,6 +157,8 @@ public:
     void close();
     //获取点分10进制格式的IP地址
     std::string get_ipaddress();
+    //获取套接字地址数据
+    std::pair<int, int> get_address_data() const ;
     // 获取文件描述符
     int get_fd() const noexcept { return m_fd; }
     // 释放文件描述符所有权并返回
