@@ -105,12 +105,15 @@ public:
     std::pair<::google::protobuf::Message&, ::google::protobuf::Message&>
         get_all_entry( uint32_t uMessageID );
     /**
-     * @description handle_message 处理消息
+     * @description handle_message 
      *
-     * @param oCSHead 消息头
-     * @param oCSBody 消息尾
+     * @param uSeqID 通信ID
+     * @param uMessageID 消息ID
+     * @param oCSReq 请求体
+     * @param oCSRes 请求回包
+     * @param socket 套接字对象
      */
-    virtual void handle_message(uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes, Socket& socket ) = 0;
+    virtual void handle_message(uint32_t uSeqID, uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes, Socket& socket ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
 //Static Member Function

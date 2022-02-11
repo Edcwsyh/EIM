@@ -44,9 +44,9 @@ public:
     ~LoginActuator() = default;
     LoginActuator& operator=( LoginActuator& ) = default;
 
-    virtual void handle_message(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket );
+    virtual void handle_message(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket );
 
-    void handle_request(uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket);
+    void handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket);
 
     virtual void init();
 //Static Member Function

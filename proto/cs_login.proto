@@ -6,7 +6,7 @@ import "cs_user.proto";
 
 // CS_REGISTER_REQ 注册请求
 message CSRegisterReq {
-    //用户注册信息(不填account字段)
+    //用户注册信息
     CSUserInfo userInfo = 1;
 }
 
@@ -18,10 +18,10 @@ message CSRegisterRes {
 
 // CS_LOGIN_REQ 登录请求
 message CSLoginReq {
-    //用户登录信息
-    uint32 account = 1;
+    //用户账号
+    string account = 1;
     //密码
-    uint32 password = 2;
+    string password = 2;
 }
 
 // CS_LOGIN_RES 登录请求结果

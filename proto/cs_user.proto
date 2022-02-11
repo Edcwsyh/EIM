@@ -15,13 +15,15 @@ message CSUserInfo {
         USER_GENDER_GIRL = 2; //女;
     }
     //账号
-    uint32 account = 1 ;
+    string account = 1 ;
     //用户名
     string username = 2;
+    //密码
+    string passowrd = 3;
     // 当前状态
-    uint32 state = 3;
+    uint32 state = 4;
     // 性别
-    uint32 gender = 4;
+    uint32 gender = 5;
     // 生日
-    uint64 birthday = 5;
+    uint64 birthday = 6;
 }
