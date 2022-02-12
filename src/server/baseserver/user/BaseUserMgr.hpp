@@ -62,7 +62,7 @@ inline BaseUser* BaseUserMgr::get_base_user( uint64_t ullUserID ) const noexcept
 inline void BaseUserMgr::add_base_user( std::unique_ptr<BaseUser> user ) {
     auto oRes = m_oUserMap.insert( std::make_pair( user->get_userid(), std::move( user ) ) );
     if ( !oRes.second ) {
-        throw EdcLogException( "A conflict occurred while inserting a user hash table, user id : %llu", 
+        throw EdcLogException( -1, "A conflict occurred while inserting a user hash table, user id : %llu", 
                 oRes.first->second->get_userid() );
     }
 }

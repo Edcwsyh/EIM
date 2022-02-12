@@ -5,23 +5,14 @@
     > Created Time: 2021年12月23日 星期四 11时52分14秒
 */
 
-
 #include "LogMgr.hpp"
 #include "Logger.hpp"
+#include "LogErrorCode.h"
 #include <string_view>
 #include <cstdarg>
 #include <utility>
 
 namespace Edc {
-
-LogMgr::~LogMgr() {
-    for ( auto [ pLogger, bManage ] : m_oLoggerList ) {
-        if ( bManage && pLogger ) {
-            delete pLogger;
-        }
-        pLogger = nullptr;
-    }
-}
 
 void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) {
     if ( logLevel > m_uLogLevel ) {
@@ -30,7 +21,8 @@ void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) {
 //若定义日志安全宏，则进行判断
 #ifdef __EDC_LOG_SECURITY__
     if ( !m_oLoggerList[logLevel].first ) {
-        throw EdcTerminationException( "Unregistered log level, level : %u", logLevel );
+        throw EdcTerminationException( LogError::ERROR_LOGGER_NO_REGISTER, 
+                "Unregistered log level, level : %u", logLevel );
     }
 #endif
     char buffer[Edc::Logger::SIZE_FMT_BUF];
@@ -39,7 +31,7 @@ void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) {
     va_start( param, fmt );
     vsnprintf( buffer, sizeof(char) * Edc::Logger::SIZE_FMT_BUF, fmt, param );
     va_end( param );
-    m_oLoggerList[logLevel].first->write( buffer, logLevel );
+    m_oLoggerList[logLevel]->write( buffer, logLevel );
 }
 
 }

@@ -1,0 +1,20 @@
+/*
+    > File Name: GlobalUser.cpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: 2022年02月12日 星期六 11时52分01秒
+*/
+
+#include "GlobalUser.hpp"
+#include <cstdio>
+
+namespace EIM {
+
+std::string GlobalUser::debug_info() const noexcept {
+    char buffer[MAX_BUFFER_SIZE];
+    snprintf( buffer, MAX_BUFFER_SIZE, "user id : %lu, account : %s, socket id : %lu, server id : %lu", 
+            m_ullUserID, m_account.c_str(), m_ullSocketID, m_ullSocketID );
+    return buffer;
+}
+
+}

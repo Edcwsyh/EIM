@@ -8,9 +8,12 @@
 #ifndef __BASEACTUATOR_EDC__
 #define __BASEACTUATOR_EDC__
 
+#include "exception/EdcBaseException.hpp"
 #include "network/Socket.hpp"
+#include "exception/LogException.hpp"
 #include <cstddef>
 #include <google/protobuf/message.h>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -26,7 +29,6 @@ public:
     
 //Constant
 public:
-    typedef std::tuple<::google::protobuf::Message*, ::google::protobuf::Message*, bool> Entry;
 protected:
     enum EntryIndex {
         ENM_ENTRY_REQUEST = 0, 
@@ -39,7 +41,7 @@ protected:
     //执行器名称
     std::string m_strName;
     //消息实体结构 < 请求ID, < 请求实体，回包实体，是否将指针交由执行器管理> >
-    std::unordered_map<uint32_t, Entry> m_oEntryMap;
+    std::unordered_map<uint32_t, std::unique_ptr<::google::protobuf::Message>> m_oEntryMap;
     //对应的分发器
     BaseDispenser* m_pDispenser;
     
@@ -55,14 +57,14 @@ private:
      *
      * @return 
      */
-    Entry& get_message_entry( uint32_t uMessageID );
+    // Entry& get_message_entry( uint32_t uMessageID );
 
 public:
     BaseActuator( BaseDispenser& oDispenser, std::string_view strName = "Unknow" ) : 
         m_strName( strName ), m_pDispenser( &oDispenser ) {  }
     BaseActuator( BaseActuator& ) = delete;
     BaseActuator( BaseActuator&& ) = default;
-    virtual ~BaseActuator();
+    virtual ~BaseActuator() = default;
     BaseActuator& operator=( BaseActuator& ) = default;
     BaseActuator& operator=( BaseActuator&& ) = default;
 
@@ -77,8 +79,7 @@ public:
      * @param bManage
      *  表示是否将stReq和stRes交由执行器进行管理(执行器析构时会析构对应对象),true为是，false为否
      */
-    void register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq, 
-            ::google::protobuf::Message* pRes, bool bManage = true );
+    void register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq );
     /**
      * @description get_message 获取消息请求实体
      *
@@ -94,7 +95,7 @@ public:
      *
      * @return 
      */
-    ::google::protobuf::Message& get_result_entry( uint32_t uMessageID ) ;
+    // ::google::protobuf::Message& get_result_entry( uint32_t uMessageID ) ;
     /**
      * @description get_all_entry 获取对应的消息实体
      *
@@ -102,8 +103,8 @@ public:
      *
      * @return 
      */
-    std::pair<::google::protobuf::Message&, ::google::protobuf::Message&>
-        get_all_entry( uint32_t uMessageID );
+    //std::pair<::google::protobuf::Message&, ::google::protobuf::Message&>
+    //    get_all_entry( uint32_t uMessageID );
     /**
      * @description handle_message 
      *
@@ -113,7 +114,7 @@ public:
      * @param oCSRes 请求回包
      * @param socket 套接字对象
      */
-    virtual void handle_message(uint32_t uSeqID, uint32_t uMessage, ::google::protobuf::Message& oCSReq, ::google::protobuf::Message& oCSRes, Socket& socket ) = 0;
+    virtual void handle_message(uint32_t uSeqID, uint32_t uMessage, ::google::protobuf::Message& oCSReq, Socket& socket ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
 //Static Member Function
@@ -127,23 +128,27 @@ inline const std::string& BaseActuator::get_name() const noexcept {
 
 //获取消息ID对应的请求实体
 inline ::google::protobuf::Message& BaseActuator::get_request_entry( uint32_t uMessageID ) {
-    Entry& stEntry = get_message_entry( uMessageID );
-    return *std::get<ENM_ENTRY_REQUEST>( stEntry );
+    if ( auto oTarget = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == oTarget ) {
+        throw EdcLogException( "The protocol is not registered, message id : %u", uMessageID );
+    } else {
+        return *oTarget->second;
+    }
+    throw EdcTerminationException( "System exception!" );
 }
 
-//获取消息ID对应的回包实体
-inline ::google::protobuf::Message& BaseActuator::get_result_entry( uint32_t uMessageID ) {
-    Entry& stEntry = get_message_entry( uMessageID );
-    return *std::get<ENM_ENTRY_RESULT>( stEntry );
-}
+////获取消息ID对应的回包实体
+//inline ::google::protobuf::Message& BaseActuator::get_result_entry( uint32_t uMessageID ) {
+//    Entry& stEntry = get_message_entry( uMessageID );
+//    return *std::get<ENM_ENTRY_RESULT>( stEntry );
+//}
 
 
-inline std::pair<::google::protobuf::Message&, ::google::protobuf::Message&>
-    BaseActuator::get_all_entry( uint32_t uMessageID )
-{
-    Entry& stEntry = get_message_entry( uMessageID );
-    return { *std::get<ENM_ENTRY_REQUEST>( stEntry ), *std::get<ENM_ENTRY_RESULT>( stEntry ) };
-}
+//inline std::pair<::google::protobuf::Message&, ::google::protobuf::Message&>
+//    BaseActuator::get_all_entry( uint32_t uMessageID )
+//{
+//    Entry& stEntry = get_message_entry( uMessageID );
+//    return { *std::get<ENM_ENTRY_REQUEST>( stEntry ), *std::get<ENM_ENTRY_RESULT>( stEntry ) };
+//}
 
 }
 #endif

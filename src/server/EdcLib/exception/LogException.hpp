@@ -22,15 +22,15 @@ private:
 
 public:
     LogException() = delete;
-    explicit LogException( std::string_view error ) : BaseException( error ) {  };
-    explicit LogException( std::string&& error ) : BaseException ( std::move( error ) ) {  };
+    explicit LogException( int errorCode, std::string_view error ) : BaseException( errorCode, error ) {  };
+    explicit LogException( int errorCode, std::string&& error ) : BaseException ( errorCode, std::move( error ) ) {  };
 
     virtual void exec() { 
         LogMgr::instance().write( Logger::ENM_LOG_LEVEL_ERROR, m_error.c_str() );
     };
 };
 
-#define EdcLogException( _error, args... ) EdcException( LogException, _error, ##args )
+#define EdcLogException( _errorCode, _error, args... ) EdcException( LogException, _errorCode, _error, ##args )
 
 }
 #endif

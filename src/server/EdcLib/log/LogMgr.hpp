@@ -13,6 +13,7 @@
 #include "log/Logger.hpp"
 #include "base/Singleton.hpp"
 #include <array>
+#include <memory>
 #include <string_view>
 #include <unordered_set>
 
@@ -21,7 +22,6 @@ namespace Edc {
 class LogMgr : public Edc::Singleton<LogMgr> {
 //Type
 public:
-    typedef std::pair<Logger*, bool> package_Logger;
     
 //Constant
 public:
@@ -30,7 +30,7 @@ protected:
 //Member Variables
 protected:
     //日志对象集合
-    std::array<package_Logger, Logger::__ENM_LOG_LEVEL_NUM> m_oLoggerList;
+    std::array<std::unique_ptr<Logger>, Logger::__ENM_LOG_LEVEL_NUM> m_oLoggerList;
     // 开启的日志等级
     uint16_t m_uLogLevel;
     //地址验证器，辅助验证某个日志对象是否重复注册
@@ -54,7 +54,7 @@ public:
      * @param pLogger 日志对象
      * @param bManage 是否将日志对象的所有权交给LogMgr( 析构时会析构日志对象 )
      */
-    void register_level( Logger::LogLevel logLevel, Logger* pLogger, bool bManage = true );
+    void register_level( Logger::LogLevel logLevel, std::unique_ptr<Logger> pLogger);
 
     void write( Edc::Logger::LogLevel logLevel, const char* fmt, ... );
     void set_log_level( Edc::Logger::LogLevel uLogLevel ) { m_uLogLevel = uLogLevel; };
@@ -63,16 +63,11 @@ public:
     
 };
 
-inline void LogMgr::register_level( Logger::LogLevel logLevel, Logger* pLogger, bool bManage ) {
+inline void LogMgr::register_level( Logger::LogLevel logLevel, std::unique_ptr<Logger> pLogger) {
     if ( !pLogger ) {
-        throw EdcTerminationException( "The registered log object cannot be empty! log level : %u", logLevel );
+        throw EdcTerminationException( -1, "The registered log object cannot be empty! log level : %u", logLevel );
     }
-#ifdef __EDC_LOG_SECURITY__
-    if ( m_oValidator.count( pLogger ) ) {
-        bManage = false;
-    }
-#endif
-    m_oLoggerList[logLevel] = std::make_pair( pLogger, bManage );
+    m_oLoggerList[logLevel] = std::move( pLogger );
 }
 
 }

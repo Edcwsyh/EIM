@@ -27,9 +27,9 @@ void LoginActuator::init() {
     LoginMgr::instance().init();
 }
 
-void LoginActuator::handle_message( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket ) {
+void LoginActuator::handle_message( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket ) {
     try {
-        handle_request( uSeqID, uMessageID, oCSReq, oCSRes, socket );
+        handle_request( uSeqID, uMessageID, oCSReq, socket );
     } catch ( Edc::BaseException& e ) {
         //此处的终止异常将被当作日志异常处理
         LOG_ERR( "EdcLib exception : %s", e.what() );
@@ -38,24 +38,24 @@ void LoginActuator::handle_message( uint32_t uSeqID, uint32_t uMessageID, BasePr
     }
 }
 
-void LoginActuator::handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, BaseProtocol& oCSRes, Edc::Socket& socket) {
+void LoginActuator::handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket) {
     uint64_t uSocketID = GlobalMsgMgr::instance().get_socket_id( socket );
     GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_socketid( uSocketID );
     switch ( uMessageID ) {
         case cs::CS_REGISTER_REQ: //注册请求
             LoginMgr::instance().handle_register_req( 
                     uSeqID, GlobalMsgMgr::instance().get_socket_id( socket ), 
-                    dynamic_cast<const cs::CSRegisterReq&>( oCSReq ), dynamic_cast<cs::CSRegisterRes&>( oCSRes ) );
+                    dynamic_cast<const cs::CSRegisterReq&>( oCSReq ) );
             break;
         case cs::CS_LOGIN_REQ: //登录请求
             LoginMgr::instance().handle_login_req(
                     uSeqID, GlobalMsgMgr::instance().get_socket_id( socket ), 
-                    dynamic_cast<const cs::CSLoginReq&>( oCSReq ), dynamic_cast<cs::CSLoginRes&>( oCSRes ) );
+                    dynamic_cast<const cs::CSLoginReq&>( oCSReq ) );
             break;
         case cs::CS_LOGOUT_REQ: //退出登录请求
             LoginMgr::instance().handle_logout_req(
-                    pUser, uSeqID, 
-                    dynamic_cast<const cs::CSLogoutReq&>( oCSReq ), dynamic_cast<cs::CSLogoutRes&>( oCSRes ) );
+                    uSeqID, GlobalMsgMgr::instance().get_socket_id( socket ), 
+                    dynamic_cast<const cs::CSLogoutReq&>( oCSReq ) );
             break;
         default:
             LOG_ERR( "The message does not belong to the login module, message id : %u", uMessageID );

@@ -5,10 +5,12 @@
     > Created Time: 2021-05-08 23:16:44
 */
 
+#include <cerrno>
 #include <iostream>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <utility>
+#include "exception/LogException.hpp"
 #include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 
@@ -29,9 +31,9 @@ Socket::Socket(int port, const in_addr_t ipAddress,  int protocol, int sockType 
     address->sin_addr.s_addr = htonl( ipAddress );
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        m_error = errno;
-        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
-            protocol, sockType );
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Error creating socket, protocol : %d, socket type : %d, errno : %d", 
+            protocol, sockType, errno );
     }
 }
 
@@ -43,20 +45,20 @@ Socket::Socket(const char* ipAddress, int port, int protocol, int sockType )
     address->sin_family = protocol;
     switch ( inet_pton( protocol, ipAddress, &address->sin_addr ) )  {
         case -1 : 
-            m_error = errno;
-            throw EDC_NetworkException( "The IP address translation failed" );
+            throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+                "The IP address translation failed, errno : %d", errno );
             break;
         case 0 :  
-            m_error = errno;
-            throw EDC_NetworkException( "The IP address is invalid, ip address : %s", ipAddress );
+            throw EdcLogException( NetworkErrorCode::ERROR_INVALID_IP, 
+                "The IP address is invalid, ip address : %s", ipAddress );
             break;
         default: break;
     }
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        m_error = errno;
-        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
-            protocol, sockType );
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Error creating socket, protocol : %d, socket type : %d, errno : %d", 
+            protocol, sockType, errno );
     }
 }
 
@@ -68,20 +70,20 @@ Socket::Socket( const std::string& ipAddress, int port, int protocol, int sockTy
     address->sin_family = protocol;
     switch ( inet_pton( protocol, ipAddress.c_str(), &address->sin_addr ) )  {
         case -1 : 
-            m_error = errno;
-            throw EDC_NetworkException( "The IP address translation failed" );break;
+            throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+                "The IP address translation failed, errno : %d", errno );
             break;
         case 0  :  
-            m_error = errno;
-            throw EDC_NetworkException( "The IP address is invalid, ip address : %s", ipAddress.c_str() );
+            throw EdcLogException( NetworkErrorCode::ERROR_INVALID_IP, 
+                    "The IP address is invalid, ip address : %s", ipAddress.c_str() );
             break;
         default: break;
     }
     address->sin_port = htons( port );
     if ( ( m_fd = socket( protocol, sockType, 0 ) ) == -1 ) {
-        m_error = errno;
-        throw EDC_NetworkException( "Error creating socket, protocol : %d, socket type : %d", 
-            protocol, sockType );
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Error creating socket, protocol : %d, socket type : %d, errno : %d", 
+            protocol, sockType, errno );
     }
 }
 
@@ -136,7 +138,8 @@ std::pair<int, int> Socket::get_address_data() const {
         }
         default:
         {
-            throw EDC_NetworkException( "Unknown socket type, family : %d", m_address.sa_family );
+            throw EdcLogException( NetworkErrorCode::ERROR_UNKNOW_SOCKET_FAMILY, 
+                    "Unknown socket type, family : %d", m_address.sa_family );
         }
     }
     return std::make_pair( -1, -1 ); //不可能执行到这

@@ -30,6 +30,7 @@ public:
 //Member Variables
 protected:
     std::string m_error; //错误消息
+    int m_illErrorCode; //错误码
     
 //Static Member Variables
 private:
@@ -37,13 +38,14 @@ private:
 //Member Function
 public:
     BaseException() = default;
-    BaseException( std::string_view error ) : m_error( error ) {  };
-    BaseException( std::string&& error ) : m_error( std::move( error ) ) {  };
+    BaseException( int errorCode, std::string_view error ) : m_error( error ) {  };
+    BaseException( int errorCode, std::string&& error ) : m_error( std::move( error ) ) {  };
     virtual ~BaseException() = default;
     
     //执行异常处理
     virtual void exec() = 0;
-    virtual const char* what() { return m_error.c_str(); };
+    virtual const char* what() const noexcept { return m_error.c_str(); };
+    int get_error_code() const noexcept { return m_illErrorCode; };
 //Static Member Function
 public:
     static std::string build_error( const char* fmt, ... ); 
@@ -68,8 +70,8 @@ private:
 public:
     TerminationException() = delete;
     virtual ~TerminationException() = default;
-    explicit TerminationException( std::string_view error ) : BaseException( error ) {  };
-    explicit TerminationException( std::string&& error ) : BaseException( std::move( error ) ) {  };
+    explicit TerminationException( int errorCode, std::string_view error ) : BaseException( errorCode, error ) {  };
+    explicit TerminationException( int errorCode, std::string&& error ) : BaseException( errorCode, std::move( error ) ) {  };
 
     virtual void exec() { 
         std::cerr << m_error << std::endl;
@@ -78,10 +80,10 @@ public:
 
 };
 
-#define EdcException( _exception, _error, args... ) \
-    Edc::_exception( Edc::BaseException::build_error( "%s::%s:%u : " _error, __FILE__, __func__, __LINE__, ##args ) ) 
+#define EdcException( _exception, _errorCode, _error, args... ) \
+    Edc::_exception( _errorCode, Edc::BaseException::build_error( "%s::%s:%u : " _error, __FILE__, __func__, __LINE__, ##args ) ) 
 
-#define EdcTerminationException( _error, args... ) EdcException( TerminationException, _error, ##args )
+#define EdcTerminationException( _errorCode, _error, args... ) EdcException( TerminationException, _errorCode, _error, ##args )
 
 }
 #endif

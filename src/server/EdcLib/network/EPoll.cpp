@@ -6,6 +6,8 @@
 */
 
 #include "EPoll.hpp"
+#include "exception/EdcBaseException.hpp"
+#include "exception/LogException.hpp"
 #include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 #include <sys/epoll.h>
@@ -20,7 +22,8 @@ std::array<epoll_event, EPoll::DEFAULT_EVENT_SIZE> EPoll::s_eventList;
 EPoll::EPoll() :m_fdEpoll(-1) {
     int fd = ::epoll_create( DEFAULT_EPOLL_SIZE );
     if ( -1 == fd ) {
-        throw EDC_NetworkException( "Epoll init fail, init size : %u", DEFAULT_EPOLL_SIZE );
+        throw EdcTerminationException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+                "Epoll init fail, init size : %u", DEFAULT_EPOLL_SIZE );
     }
     m_fdEpoll = fd;
 }
@@ -33,8 +36,10 @@ void EPoll::register_event( int events, Socket& socket ) {
     epoll_event event;
     event.events = events;
     event.data.ptr = &socket;
-    if ( ::epoll_ctl( m_fdEpoll, EPOLL_CTL_ADD, socket.get_fd(), &event ) ) {
-        throw EDC_NetworkException( "Registration Event Exception, socket fd : %u", socket.get_fd() );
+    int iRet = 0;
+    if ( ( iRet = ::epoll_ctl( m_fdEpoll, EPOLL_CTL_ADD, socket.get_fd(), &event ) ) ) {
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Registration Event Exception, socket fd : %u, errno : %d", socket.get_fd(), errno );
     }
 }
 
@@ -42,7 +47,8 @@ void EPoll::delete_event( Socket& socket ) {
     epoll_event event;
     event.data.ptr = &socket;
     if ( ::epoll_ctl( m_fdEpoll, EPOLL_CTL_DEL, socket.get_fd(), &event ) ) {
-        throw EDC_NetworkException( "Registration Event Exception, socket fd : %u", socket.get_fd() );
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Registration Event Exception, socket fd : %u, errno : %d", socket.get_fd(), errno );
     }
 }
 
@@ -51,7 +57,8 @@ void EPoll::update_event( int events, Socket& socket ) {
     event.events = events;
     event.data.ptr = &socket;
     if ( ::epoll_ctl( m_fdEpoll, EPOLL_CTL_MOD, socket.get_fd(), &event ) ) {
-        throw EDC_NetworkException( "Registration Event Exception, socket fd : %u", socket.get_fd() );
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Registration Event Exception, socket fd : %u, errno : %d", socket.get_fd(), errno );
     }
 }
 

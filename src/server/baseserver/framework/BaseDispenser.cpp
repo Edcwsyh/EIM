@@ -77,14 +77,9 @@ void BaseDispenser::handle_business_request( Socket& client ) {
     baseproto::DataPkg oCSPkg;
     client >> oCSPkg;
     BaseActuator& oActuator = get_actuator( oCSPkg.head().megid() );
-    auto [oCSReq, oCSRes] = oActuator.get_all_entry( oCSPkg.head().megid() );
-    oCSReq.Clear(), oCSRes.Clear(); //初始化获取的对象
+    ::google::protobuf::Message& oCSReq = oActuator.get_request_entry( oCSPkg.head().megid() );
     oCSReq.ParseFromString( oCSPkg.data() ); //反序列化实体请求
-    LOG_DBG( "Handle request : %u, request : %s", 
-            oCSPkg.head().megid(), oCSReq.ShortDebugString().c_str() );
-    oActuator.handle_message( oCSPkg.head().megid(), oCSReq, oCSRes, client); //处理请求
-    LOG_DBG( "Handle request : %u, result : %s", 
-            oCSPkg.head().megid(), oCSRes.ShortDebugString().c_str() );
+    oActuator.handle_message( oCSPkg.head().megid(), oCSPkg.head().seqid(), oCSReq, client); //处理请求
     //构建回包数据 回包由处理函数发送
     //cs::CSHead *pCSHead = oCSPkg.mutable_head();
     //if ( !pCSHead ) {

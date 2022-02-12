@@ -7,34 +7,21 @@
 
 #include "BaseActuator.hpp"
 #include "BaseDispenser.hpp"
-#include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include <google/protobuf/message.h>
+#include <memory>
 #include <tuple>
 #include <utility>
 
 namespace Edc {
 
-BaseActuator::~BaseActuator() {
-    for ( auto& [_, oEntry] : m_oEntryMap ) {
-        auto [ pReq, pRes, bDel ] = oEntry;
-        if ( bDel ) {
-            delete pReq;
-            delete pRes;
-            pReq = nullptr;
-            pRes = nullptr;
-        }
-    }
-}
-
-void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq, 
-        ::google::protobuf::Message* pRes, bool bManage ) 
+void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq ) 
 { 
     if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
         auto result = m_oEntryMap.insert( 
             std::make_pair( 
                 uMessageID, 
-                std::make_tuple( pReq, pRes, bManage ) 
+                std::move( std::unique_ptr<::google::protobuf::Message>( pReq ) )
             ) 
         );
         if ( !result.second ) {
@@ -47,17 +34,16 @@ void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Me
             throw EdcTerminationException(  
                     "Failed to register the protocol, the protocol already exists : %u", uMessageID );
     }
-    LOG_INFO( "Registering the protocol succeeded. protocol id : %u, need manage : %s", 
-            uMessageID, bManage ? "yes" : "no" );
+    LOG_INFO( "Registering the protocol succeeded. protocol id : %u", uMessageID );
 }
 
 //获取消息实体
-BaseActuator::Entry& BaseActuator::get_message_entry( uint32_t uMessageID ) {
-    if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
-        throw EdcLogException( "The protocol is not registered, message id : %u", uMessageID );
-    } else {
-        return target->second;
-    }
-}
+//BaseActuator::Entry& BaseActuator::get_message_entry( uint32_t uMessageID ) {
+//    if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
+//        throw EdcLogException( "The protocol is not registered, message id : %u", uMessageID );
+//    } else {
+//        return target->second;
+//    }
+//}
 
 }

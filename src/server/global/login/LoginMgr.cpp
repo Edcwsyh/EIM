@@ -9,47 +9,125 @@
 #include "LoginMgr.hpp"
 #include "cs_enum.pb.h"
 #include "cs_login.pb.h"
+#include "log/LogMgr.hpp"
 #include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
 #include "framework/GlobalMsgMgr.hpp"
 #include <functional>
 #include <google/protobuf/message.h>
+#include <memory>
 
 namespace EIM {
 
 void LoginMgr::init() {
     LoginActuator& oActuator = LoginActuator::instance();
     //TODO 注册请求函数
-    oActuator.register_message( cs::CS_REGISTER_REQ, new cs::CSRegisterReq, new cs::CSRegisterRes, true);
-    oActuator.register_message( cs::CS_LOGIN_REQ, new cs::CSLoginReq, new cs::CSLoginRes, true);
-    oActuator.register_message( cs::CS_LOGOUT_REQ, new cs::CSLogoutReq, new cs::CSLogoutRes, true);
+    oActuator.register_message( cs::CS_REGISTER_REQ, new cs::CSRegisterReq);
+    oActuator.register_message( cs::CS_LOGIN_REQ, new cs::CSLoginReq);
+    oActuator.register_message( cs::CS_LOGOUT_REQ, new cs::CSLogoutReq);
 }
 
 //注册请求
-void LoginMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSRegisterReq& stReq, cs::CSRegisterRes& stRes ) 
+void LoginMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSRegisterReq& stReq ) 
 {
     //先判断账号是否重复注册
+    cs::CSRegisterRes stRes;
     int iRet = proc_register( stReq, stRes );
-    stRes.set_error( iRet );
-    GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_REGISTER_RES, uSeqID, stRes ); //发送数据
+    //若发生错误, 则填充并回包
+    if ( iRet ) {
+        stRes.set_error( iRet );
+        GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_REGISTER_RES, uSeqID, stRes ); //发送数据
+    }
 }
 
 //登录请求
-void LoginMgr::handle_login_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSLoginReq& stReq, cs::CSLoginRes& stRes ) {
-    //TODO 为用户分配一个server进程并请求到该server进行登录
-    std::cout << "handle login request" << std::endl;
-    stRes.set_error(0);
+void LoginMgr::handle_login_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSLoginReq& stReq) {
+    cs::CSLoginRes stRes;
+    int iRet = proc_login( stReq, stRes, ullSocketID );
+    //发生错误回包
+    if ( iRet ) {
+        stRes.set_error( iRet );
+        GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_LOGIN_RES, uSeqID, stRes ); //发送数据
+    }
 }
 
 //登出请求
-void LoginMgr::handle_logout_req( GlobalUser* pUser, uint32_t uSeqID, const cs::CSLogoutReq& stReq, cs::CSLogoutRes& stRes ) {
-    //TODO 通知server进程删除用户
-    std::cout << "handle logout request" << std::endl;
-    stRes.set_error(0);
+void LoginMgr::handle_logout_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSLogoutReq& stReq ) {
+    //通过SocketID找到对应用户
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_socketid( ullSocketID );
+    int iRet = 0;
+    cs::CSLogoutRes stRes;
+    if ( pUser ) {
+        iRet = proc_logout( *pUser, stReq, stRes );
+    } else {
+        iRet = ERR_EXIST_USER;
+        LOG_ERR( "User no login!, Socket id : %llu", ullSocketID );
+    }
+    //发生错误回包
+    if ( iRet ) {
+        stRes.set_error( iRet );
+        GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_LOGIN_RES, uSeqID, stRes ); //发送数据
+    }
 }
 
 //处理注册请求
 int LoginMgr::proc_register( const cs::CSRegisterReq& oCSReq, cs::CSRegisterRes& oCSRes ) {
+    auto oUserInfo = oCSReq.userinfo();
+    //先查找是否存在相同的用户
+    GlobalUser* pUser = 
+        GlobalUserMgr::instance().get_user_by_account( oUserInfo.account() );
+    if ( pUser ) {
+        LOG_ERR( "Register fail, account already exist, account : %s", 
+                oUserInfo.account().c_str() );
+        return ERR_EXIST_USER;
+    }
+    //先新增一User对象(占位), 后续注册完成后完善信息
+    std::unique_ptr<GlobalUser> pNewUser( new GlobalUser );
+    pNewUser->set_account( oUserInfo.account() );
+    GlobalUserMgr::instance().insert_user( std::move( pNewUser ) );
+    //TODO 请求数据库注册新的用户
+    return 0;
+}
+
+//处理登录请求实体
+int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, uint64_t ullSocketID ) {
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_account( oCSReq.account() );
+    if ( !pUser ) {
+        LOG_ERR( "The user does not exist, user account : %s", oCSReq.account().c_str() );
+        return ERR_NO_USER;
+    }
+    //校验密码
+    if ( pUser->get_password() != oCSReq.password() ) {
+        LOG_ERR( "User password error, user password : %s, input password : %s", 
+                pUser->get_password().c_str(), oCSReq.password().c_str() );
+    }
+    //判断用户是否在线，若在线，则踢下线
+    if ( pUser->is_online() ) {
+        int iRet = user_logout( *pUser );
+        if ( iRet ) {
+            LOG_ERR( "%s | User offline failure, error code : %d", pUser->debug_info().c_str(), iRet );
+            return iRet;
+        }
+    }
+    //将SocketID与用户绑定
+    pUser->set_socket_id( ullSocketID );
+    //TODO 校验成功发送登录请求到Server上
+    return 0;
+}
+
+
+//处理登出请求实体 预留该函数，方便后续扩展
+int LoginMgr::proc_logout( GlobalUser& oUser, const cs::CSLogoutReq& oCSReq, cs::CSLogoutRes& oCSRes ) {
+    return user_logout( oUser );
+}
+
+
+int LoginMgr::user_logout( GlobalUser& oUser ) {
+    if ( !oUser.get_server_id() ) {
+        LOG_ERR( "%s | User not logged in!" );
+        return ERR_USER_NOT_LOGIN;
+    }
+    // TODO 请求Server进程退出登录
     return 0;
 }
 

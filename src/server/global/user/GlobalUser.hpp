@@ -20,11 +20,13 @@ public:
     
 //Constant
 public:
+    static constexpr uint32_t MAX_BUFFER_SIZE = 512;
 protected:
     
 //Member Variables
 protected:
     uint64_t m_ullSocketID; //套接字ID
+    uint64_t m_ullServerID; //所在的服务器ID
     std::string m_account; //账号
     std::string m_password; //密码
     
@@ -40,12 +42,20 @@ public:
     GlobalUser& operator=( GlobalUser& ) = default;
     GlobalUser& operator=( GlobalUser&& ) = default;
 
+    bool is_online() const noexcept { return m_ullSocketID; }
+
+    std::string debug_info() const noexcept;
+
     //setter
     void set_socket_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };
+    void set_server_id( uint64_t ullServerID ) noexcept { m_ullServerID = ullServerID; };
     void set_account( std::string&& account ) noexcept { m_account = std::forward<std::string>( account ); };
-    void set_password( std::string&& password ) noexcept { m_account = std::forward<std::string>( password ); };
+    void set_account( const std::string& account ) noexcept { m_account = account; };
+    void set_password( std::string&& password ) noexcept { m_password = std::forward<std::string>( password ); };
+    void set_password( const std::string& password ) noexcept { m_password = password; };
     //getter
     uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
+    uint64_t get_server_id() const noexcept { return m_ullServerID; };
     const std::string& get_account() const noexcept { return m_account; };
     const std::string& get_password() const noexcept { return m_password; };
 //Static Member Function

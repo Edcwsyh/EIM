@@ -6,6 +6,7 @@
 */
 
 #include "Logger.hpp"
+#include "LogErrorCode.h"
 #include "exception/EdcBaseException.hpp"
 #include <algorithm>
 #include <cstdio>
@@ -27,7 +28,8 @@ Logger::Logger( const char* logPath, Logger::LogLevel logLevel, bool multithread
 {
     m_writer.open( m_logPath, std::ios::app );
     if ( !m_writer ) {
-        throw EdcTerminationException( "File opening failure, file : %s ", logPath );
+        throw EdcTerminationException( LogError::ERROR_OPEN_FILE, 
+            "File opening failure, file : %s ", logPath );
     }
     //若指定线程安全，则初始化锁
     if ( multithreading ) {
@@ -61,7 +63,9 @@ void Logger::write( std::initializer_list<std::string_view> infoList , LogLevel 
     //判断日志等级是否合法
 
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException( 
+                LogError::ERROR_UNKNOW_LEVEL, 
+                "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
@@ -84,7 +88,9 @@ void Logger::write( std::initializer_list<std::string_view> infoList , LogLevel 
 void Logger::write( std::string_view info , Logger::LogLevel logLevel ) {
     //判断日志等级是否合法
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException(
+                LogError::ERROR_UNKNOW_LEVEL, 
+                "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
@@ -103,7 +109,9 @@ void Logger::write( std::string_view info , Logger::LogLevel logLevel ) {
 void Logger::write_fmt( Logger::LogLevel logLevel, const char* fmt, ... ) {
     //判断日志等级是否合法
     if ( logLevel >= __ENM_LOG_LEVEL_NUM ) {
-        throw EdcTerminationException( "Unknown log level, level max : %u, level : %u", 
+        throw EdcTerminationException(
+                LogError::ERROR_UNKNOW_LEVEL, 
+                "Unknown log level, level max : %u, level : %u", 
                 __ENM_LOG_LEVEL_NUM - 1, logLevel );
     }
     //过滤日志
