@@ -20,12 +20,4 @@ enum FrameErrorClass {
     
 }
 
-namespace FrameError {
-
-enum DispenserError {
-
-}
-
-}
-
 #endif

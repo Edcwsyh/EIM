@@ -65,7 +65,7 @@ void BaseDispenser::handle_epoll( int events, Socket* socket ) {
 void BaseDispenser::register_actuator( uint32_t uMessageID, BaseActuator& oActuator ) {
     auto stInsertResult = m_oActuatorMap.insert( std::make_pair( uMessageID, &oActuator ) );
     if ( !stInsertResult.second ) {
-        throw EdcTerminationException( 
+        throw EdcTerminationException( FrameError::ERROR_ACTUATOR_ALREADY_REGISTER, 
                 "The ID is registered, ID : %u, register actuator : %s, used actuator : %s" , 
                 uMessageID, oActuator.get_name().c_str(), stInsertResult.first->second->get_name().c_str()
         );

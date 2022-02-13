@@ -15,8 +15,19 @@
 #include "network/Socket.hpp"
 #include "network/EPoll.hpp"
 #include "BaseMsgMgr.hpp"
+#include "FrameworkErrorCode.h"
 #include <google/protobuf/message.h>
 #include <unordered_map>
+
+namespace FrameError {
+
+enum DispenserError {
+    // 执行器未注册 900000
+    ERROR_ACTUATOR_NOT_REGISTER = ErrorCode::ENM_BASE_DISPENSER_START, 
+    ERROR_ACTUATOR_ALREADY_REGISTER, // 执行器已注册 900001
+};
+
+}
 
 namespace Edc {
 
@@ -75,7 +86,8 @@ public:
 inline BaseActuator& BaseDispenser::get_actuator( uint32_t uMessageID ) {
     auto pTarget = m_oActuatorMap.find( uMessageID );
     if ( m_oActuatorMap.end() == pTarget ||  !pTarget->second ) {
-        throw EdcLogException( "No corresponding actuator was found, meesgae id : %u", uMessageID );
+        throw EdcLogException( FrameError::ERROR_ACTUATOR_NOT_REGISTER, 
+            "No corresponding actuator was found, meesgae id : %u", uMessageID );
     }
     return *pTarget->second;
 }

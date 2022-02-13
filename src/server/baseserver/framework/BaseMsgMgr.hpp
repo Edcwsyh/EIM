@@ -12,11 +12,23 @@
 #include "base/Singleton.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "network/Socket.hpp"
+#include "FrameworkErrorCode.h"
 #include <cstdint>
 #include <google/protobuf/message.h>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+
+namespace FrameError {
+
+enum MsgMgrError {
+    //套接字已存在 903000
+    ERROR_SOCKET_ALREADY_EXITS = ErrorCode::ENM_BASE_MEGMGR_START,
+    ERROR_SOCKET_NOT_EXITS,  // 套接字不存在 903001
+    ERROR_PROTO,             // protobuf 异常 903002
+};
+
+}
 
 namespace Edc {
 
@@ -104,7 +116,9 @@ inline Socket& BaseMsgMgr::add_socket( Socket&& socket ) {
     uint64_t ullSocketID = get_socket_id( socket );
     auto oInsertRet = m_oSocketMap.insert( std::make_pair( ullSocketID, std::move( socket ) ) );
     if ( !oInsertRet.second ) {
-        throw EdcTerminationException( "The socket already exists, ip : %s, port : %d", 
+        throw EdcTerminationException( 
+                FrameError::ERROR_SOCKET_ALREADY_EXITS, 
+                "The socket already exists, ip : %s, port : %d", 
                 strIp.c_str(), iPort );
     }
     return oInsertRet.first->second;

@@ -11,6 +11,7 @@
 #include "exception/EdcBaseException.hpp"
 #include "network/Socket.hpp"
 #include "exception/LogException.hpp"
+#include "FrameworkErrorCode.h"
 #include <cstddef>
 #include <google/protobuf/message.h>
 #include <memory>
@@ -18,6 +19,15 @@
 #include <string_view>
 #include <tuple>
 #include <unordered_map>
+
+namespace FrameError {
+
+enum ActuatorError {
+    ERROR_MSG_NOT_REGISTER = ErrorCode::ENM_BASE_ACTUATOR_START,  // 消息未注册 901000
+    ERROR_MSG_REGISTER_FAIL,                                      // 消息注册失败 901001
+};
+
+}
 
 namespace Edc {
 
@@ -129,11 +139,12 @@ inline const std::string& BaseActuator::get_name() const noexcept {
 //获取消息ID对应的请求实体
 inline ::google::protobuf::Message& BaseActuator::get_request_entry( uint32_t uMessageID ) {
     if ( auto oTarget = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == oTarget ) {
-        throw EdcLogException( "The protocol is not registered, message id : %u", uMessageID );
+        throw EdcLogException( FrameError::ERROR_MSG_NOT_REGISTER, 
+            "The protocol is not registered, message id : %u", uMessageID );
     } else {
         return *oTarget->second;
     }
-    throw EdcTerminationException( "System exception!" );
+    throw EdcTerminationException( -1, "System exception!" );
 }
 
 ////获取消息ID对应的回包实体

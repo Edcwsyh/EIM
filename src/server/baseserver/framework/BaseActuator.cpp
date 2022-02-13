@@ -25,14 +25,15 @@ void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Me
             ) 
         );
         if ( !result.second ) {
-            throw EdcTerminationException( 
-                    "Failed to register the protocol, message id : %u", uMessageID );
+            throw EdcTerminationException( FrameError::ERROR_MSG_REGISTER_FAIL, 
+                "Failed to register the protocol, message id : %u", uMessageID );
         }
         //将ID注册到分发器
         m_pDispenser->register_actuator( uMessageID, *this );
     } else {
-            throw EdcTerminationException(  
-                    "Failed to register the protocol, the protocol already exists : %u", uMessageID );
+            throw EdcTerminationException( FrameError::ERROR_MSG_REGISTER_FAIL, 
+                "Failed to register the protocol, the protocol already exists : %u", 
+                uMessageID );
     }
     LOG_INFO( "Registering the protocol succeeded. protocol id : %u", uMessageID );
 }

@@ -14,6 +14,17 @@
 #include <unordered_map>
 #include <vector>
 #include "base/Singleton.hpp"
+#include "FrameworkErrorCode.h"
+
+namespace FrameError {
+
+enum ConfigError {
+    ERROR_OPEN_FILE = ErrorCode::ENM_BASE_CONFIG_START, //打开文件失败 902000
+    ERROR_FORMAT_CONFIG_FILE,       // 配置文件格式错误, 902001
+    ERROR_NOT_CONFIG_KEY,           // 未配置该配置项,902002
+};
+
+}
 
 namespace Edc{
 

@@ -27,13 +27,17 @@ void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint32
     //先找到对应套接字
     auto pTarget = m_oSocketMap.find( ullSocketID );
     if ( m_oSocketMap.end() == pTarget ) {
-        throw EdcTerminationException( "This socket does not exist!, socket id : %llu", ullSocketID );
+        throw EdcTerminationException( 
+                FrameError::ERROR_SOCKET_NOT_EXITS, 
+            "This socket does not exist!, socket id : %llu", ullSocketID );
     }
     Socket& oSocket = pTarget->second;
     baseproto::DataPkg oDataPkg;
     baseproto::DataHead* pDataHead = oDataPkg.mutable_head();
     if ( !pDataHead ) {
-        throw EdcTerminationException( "Failed to obtain the data header" );
+        throw EdcTerminationException( 
+            FrameError::ERROR_PROTO, 
+            "Failed to obtain the data header" );
     }
     //填充数据包头
     pDataHead->set_megid( uMessageID );
