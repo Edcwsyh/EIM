@@ -40,7 +40,7 @@ public:
     BaseServer() = default;
     BaseServer( BaseServer& ) = default;
     BaseServer( BaseServer&& ) = default;
-    ~BaseServer() = default;
+    virtual ~BaseServer() = default;
     BaseServer& operator=( BaseServer& ) = default;
     BaseServer& operator=( BaseServer&& ) = default;
 

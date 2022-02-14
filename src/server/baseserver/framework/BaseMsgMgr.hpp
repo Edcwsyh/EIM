@@ -26,6 +26,7 @@ enum MsgMgrError {
     ERROR_SOCKET_ALREADY_EXITS = ErrorCode::ENM_BASE_MEGMGR_START,
     ERROR_SOCKET_NOT_EXITS,  // 套接字不存在 903001
     ERROR_PROTO,             // protobuf 异常 903002
+    ERROR_SEQID_ALREADY_EXITS, // SeqID已存在 903003
 };
 
 }
@@ -42,19 +43,28 @@ public:
 public:
     //单次发送最大数据
     constexpr static uint32_t MAX_SEND_DATA_SIZE = 4096;
+    // 默认的SeqID初始值与最大值
+    constexpr static uint64_t SEQID_BEGIN = 1;
+    constexpr static uint64_t SEQID_END   = 1000000;
 protected:
     
 //Member Variables
 protected:
     std::unordered_map<uint64_t, Socket> m_oSocketMap;
-    std::unordered_set<uint64_t> m_oSeqIDSet;
+    std::unordered_map<uint64_t, uint64_t> m_oSeqIDMap;
+    uint64_t m_ullSeqID;
+    // SeqID初始值
+    uint64_t m_ullSeqIDBegin;
+    // SeqID最大值
+    uint64_t m_ullSeqIDEnd;
     
 //Static Member Variables
 protected:
     
 //Member Function
-public:
+private:
     BaseMsgMgr() = default;
+public:
     ~BaseMsgMgr() = default;
 
     //将Socket添加到消息管理器
@@ -81,7 +91,7 @@ public:
      * @param uSeqID 请求ID
      * @param oCSRes 发送数据
      */
-    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint32_t uSeqID, ::google::protobuf::Message& oData );
+    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData );
     /**
      * @description send_request 发送一个请求
      *              该接口是对send_message的一层封装
@@ -92,15 +102,21 @@ public:
      * @param uSeqID
      * @param oData
      */
-    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint32_t uSeqID, ::google::protobuf::Message& oData );
+    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData );
     /**
      * @description verify_seqID 验证seqID，验证后seqID队列中的seqID将会被删除
      *
      * @param uSeqID
      *
+     * @return 返回与客户端通信的SeqID, 若返回0，表示验证失败
+     */
+    uint64_t verify_seqID( uint64_t ullSeqID ) noexcept;
+    /**
+     * @description get_seqID 获取一个服务器间唯一的SeqID
+     *
      * @return 
      */
-    bool verify_seqID( uint32_t uSeqID );
+    uint64_t get_seqID() noexcept;
 //Static Member Function
 public:
 
@@ -139,11 +155,14 @@ inline void BaseMsgMgr::notify_message( uint64_t ullSocketID, uint32_t uMessageI
     send_message( ullSocketID, uMessageID, 0, oNotify );
 }
 
-inline void BaseMsgMgr::send_request( uint64_t ullSocketID, uint32_t uMessageID, uint32_t uSeqID, 
-        ::google::protobuf::Message& oData )
-{
-    m_oSeqIDSet.insert( uSeqID );
-    send_message( ullSocketID, uMessageID, uSeqID, oData );
+inline uint64_t BaseMsgMgr::verify_seqID( uint64_t ullSeqID ) noexcept {
+    auto oTarget = m_oSeqIDMap.find( ullSeqID );
+    uint64_t uClientSeqID = 0;
+    if ( m_oSeqIDMap.end() != oTarget ) {
+        uClientSeqID = oTarget->second;
+        m_oSeqIDMap.erase( ullSeqID );
+    }
+    return 0;
 }
 
 }

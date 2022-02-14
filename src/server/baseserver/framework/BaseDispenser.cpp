@@ -5,6 +5,7 @@
     > Created Time: 2022年01月05日 星期三 18时00分05秒
 */
 
+#include "BaseMsgMgr.hpp"
 #include "base_message.pb.h"
 #include "cs_enum.pb.h"
 #include "BaseDispenser.hpp"
@@ -41,7 +42,7 @@ void BaseDispenser::run() {
                 handle_epoll( events, socket );
             }
         } catch ( BaseException& e ) {
-            LOG_ERR( "Edc error : %s", e.what() );
+            BASE_LOG_ERR( "error code %d | %s", e.get_error_code(), e.what() );
         } catch ( std::exception& e ) {
             LOG_ERR( "The epoll processing is abnormal : %s", e.what() );
         } 
@@ -110,6 +111,5 @@ void BaseDispenser::disconnect( Socket* socket  ) {
     m_oEPollMgr.delete_event( *socket  );
     delete socket;
 }
-
 
 }

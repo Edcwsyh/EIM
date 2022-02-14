@@ -32,6 +32,7 @@ public:
     GlobalMsgMgr() = default;
     ~GlobalMsgMgr() = default;
     GlobalMsgMgr& operator=( GlobalMsgMgr& ) = default;
+
 //Static Member Function
 public:
     

@@ -2,12 +2,12 @@ syntax="proto3";
 
 package cs;
 
-import "cs_user.proto";
+import "base_user.proto";
 
 // CS_REGISTER_REQ 注册请求
 message CSRegisterReq {
     //用户注册信息
-    CSUserInfo userInfo = 1;
+    baseproto.UserInfo userInfo = 1;
 }
 
 // CS_REGISTER_RES 注册返回结果
@@ -29,7 +29,11 @@ message CSLoginRes {
     //错误码
     uint32 error = 1;
     // 用户详细信息
-    CSUserInfo userInfo = 2;
+    baseproto.UserInfo userInfo = 2;
+    // 用户所在的服务器IP地址
+    int32 address = 3;
+    // 用户所在的服务器端口
+    int32 port = 4;
 }
 
 // CS_LOGOUT_REQ 登出请求

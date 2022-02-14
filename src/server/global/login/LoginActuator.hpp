@@ -11,6 +11,7 @@
 #include "BaseActuator.hpp"
 #include "base/Singleton.hpp"
 #include "network/Socket.hpp"
+#include "framework/GlobalErrorCode.h"
 #include <functional>
 #include <google/protobuf/message.h>
 #include <unordered_map>
@@ -18,6 +19,15 @@
 
 namespace cs {
 class CSPkg;
+}
+
+namespace LoginError {
+
+enum LoginErrorCode {
+    // 拒绝处理该类型的协议，804000
+    ERROR_REFUSED_PROTOCOL_TYPE = ErrorCode::ENM_GLOBAL_LOGIN_MOUDLE_BEGIN, 
+};
+
 }
 
 namespace EIM{
@@ -46,7 +56,11 @@ public:
 
     virtual void handle_message(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket );
 
+    //处理请求类协议
     void handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket);
+
+    //处理回包类协议
+    void handle_back_package( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSRes, uint32_t ullSocketID );
 
     virtual void init();
 //Static Member Function

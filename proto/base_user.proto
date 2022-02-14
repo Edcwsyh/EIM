@@ -1,9 +1,9 @@
 syntax="proto3";
 
-package cs;
+package baseproto;
 
 //用户信息
-message CSUserInfo {
+message UserInfo {
     enum UserState {
         USER_STATE_UNKNOW = 0; //未知状态
         USER_STATE_ONLINE = 1; //在线
@@ -14,16 +14,17 @@ message CSUserInfo {
         USER_GENDER_BOY = 1; //男;
         USER_GENDER_GIRL = 2; //女;
     }
+    uint64 userid = 1;
     //账号
-    string account = 1 ;
+    string account = 2 ;
     //用户名
-    string username = 2;
+    string username = 3;
     //密码
-    string passowrd = 3;
+    string passowrd = 4;
     // 当前状态
-    uint32 state = 4;
+    uint32 state = 5;
     // 性别
-    uint32 gender = 5;
+    uint32 gender = 6;
     // 生日
-    uint64 birthday = 6;
+    uint64 birthday = 7;
 }

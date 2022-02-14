@@ -1,0 +1,31 @@
+syntax="proto3";
+
+package ss;
+
+import "base_user.proto";
+
+// SS_LOGIN_REQ 服务器登录请求
+message SSLoginReq {
+    // 用户ID
+    uint64 userid = 1;
+}
+
+// SS_LOGIN_RES 服务器登录回包
+message SSLoginRes {
+    // 错误码
+    int32 error = 1;
+    // 登录的用户信息
+    baseproto.UserInfo userInfo = 2;
+}
+
+// SS_LOGOUT_REQ 服务器登出请求
+message SSLogoutReq {
+    // 用户ID
+    uint64 userid = 1;
+}
+
+// SS_LOGOUT_RES 服务器登出回包
+message SSLogoutRes {
+    // 错误码
+    int32 error = 1;
+}

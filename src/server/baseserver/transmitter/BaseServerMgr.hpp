@@ -15,6 +15,7 @@
 #include <list>
 #include <sys/types.h>
 #include <unordered_set>
+#include <utility>
 
 namespace FrameworkError {
 
@@ -22,6 +23,7 @@ enum BaseServerError {
     // 服务器已注册 904000
     ERROR_SERVER_ALREADY_REGISTER = ErrorCode::ENM_BASE_SERVER_MGR_START, 
     ERROR_SERVER_LIST_EMPTY,    //服务器列表为空 904001
+    ERROR_SERVER_NO_REGISTER,   //服务器未注册   904002
 };
 
 }
@@ -41,7 +43,7 @@ protected:
 //Member Variables
 protected:
     ServerList m_oServerList; //服务器集合
-    std::unordered_set<uint64_t> m_oMaskSet; //服务器ID集合
+    std::unordered_map<uint64_t, BaseServer*> m_oMaskMap; //服务器ID集合
     ServerList::iterator m_pIter; //服务器集合迭代器
     
 //Static Member Variables
@@ -52,18 +54,26 @@ public:
     BaseServerMgr() = default;
     BaseServerMgr( BaseServerMgr& ) = default;
     BaseServerMgr( BaseServerMgr&& ) = default;
-    ~BaseServerMgr() = default;
+    virtual ~BaseServerMgr() = default;
     BaseServerMgr& operator=( BaseServerMgr& ) = default;
     BaseServerMgr& operator=( BaseServerMgr&& ) = default;
 
     // 获取一个空闲的服务器
-    virtual BaseServer& get_server();
+    virtual BaseServer& get_server() { return get_base_server(); };
+    BaseServer& get_base_server();
+
+    //通过ID查找服务器
+    virtual BaseServer& get_server_by_id( uint64_t ullServerID ) const { 
+        return get_base_server_by_id( ullServerID ); 
+    }
+    BaseServer& get_base_server_by_id( uint64_t ullServerID ) const;
+
     // 注册一个服务器
     void register_server( std::unique_ptr<BaseServer> pServer );
     // 从列表中移除某个服务器
     void remove_server( const uint64_t ullServerID ) noexcept;
     // 关闭服务器连接的套接字函数
-    virtual void close_server_socket( uint64_t uServerID ) = 0;
+    virtual void close_server_socket( uint64_t uSocketID ) = 0;
     // 获取debug信息
     virtual std::string debug_info() const noexcept;
     
@@ -76,7 +86,7 @@ inline void BaseServerMgr::register_server( std::unique_ptr<BaseServer> pServer 
     if ( nullptr == pServer ) {
         throw EdcLogException( -1, "Pointer is null!" );
     }
-    auto oRes = m_oMaskSet.insert( pServer->get_server_id() );
+    auto oRes = m_oMaskMap.insert( std::make_pair( pServer->get_server_id(), pServer.get() ) );
     if ( !oRes.second ) {
         throw EdcLogException( 
             FrameworkError::ERROR_SERVER_ALREADY_REGISTER, 
@@ -85,6 +95,17 @@ inline void BaseServerMgr::register_server( std::unique_ptr<BaseServer> pServer 
         );
     }
     m_oServerList.push_back( std::move( pServer ) );
+}
+
+inline BaseServer& BaseServerMgr::get_base_server_by_id( uint64_t ullServerID ) const {
+    auto oTarget = m_oMaskMap.find( ullServerID );
+    if ( m_oMaskMap.end() == oTarget ) {
+        throw EdcLogException( 
+            FrameworkError::ERROR_SERVER_NO_REGISTER, 
+            "The server is not registered, service id : %lu", ullServerID
+        );
+    }
+    return *oTarget->second;
 }
 
 }

@@ -1,0 +1,32 @@
+syntax="proto3";
+
+package ss;
+
+// 服务器请求段 : 40000 -- 49999
+// 服务器回包段 : 50000 -- 59999
+// 服务器通知段 : 60000 -- 69999
+
+enum CSPublicEnum {
+    __CS_PUBLIC_ENUM_RESERVED_FIELD = 0; //保留字段
+
+    SS_ENUM_SERVER_REQUEST_BEGIN = 40000; //服务器请求字段起始值
+    SS_ENUM_SERVER_REQUEST_END =   49999; //服务器请求字段结束值
+    SS_ENUM_SERVER_RESULT_BEGIN =  50000; //服务器回包字段起始值
+    SS_ENUM_SERVER_RESULT_END =    59999; //服务器回包字段结束值
+    SS_ENUM_SERVER_NOTIFY_BEGIN =  60000; //服务器回包字段起始值
+    SS_ENUM_SERVER_NOTIFY_END =    69999; //服务器回包字段结束值
+
+    //CS_ENUM_REVISED_VALUE = 10000; //协议段的修正值
+}
+
+enum SSMessageID {
+    __SS_MESSAGE_RESERVED_FIELD = 0; //保留字段
+
+    // 服务器请求
+    SS_LOGIN_REQ            = 40000; //登录请求
+    SS_LOGOUT_REQ           = 40001; //登出请求
+
+    // 服务器回包
+    SS_LOGIN_RES            = 50000; //登录回包
+    SS_LOGOUT_RES           = 50001; //登出回包
+}

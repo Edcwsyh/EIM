@@ -40,10 +40,23 @@ public:
 //Constant
 public:
 protected:
-    enum EntryIndex {
-        ENM_ENTRY_REQUEST = 0, 
-        ENM_ENTRY_RESULT, 
-        ENM_ENTRY_MANAGE, 
+    //enum EntryIndex {
+    //    ENM_ENTRY_REQUEST = 0, 
+    //    ENM_ENTRY_RESULT, 
+    //    ENM_ENTRY_MANAGE, 
+    //};
+
+    enum ProtocolType {
+        ENM_TYPE_UNKNOW = 0,  //未知类型
+        // 客户端相关
+        ENM_TYPE_CLIENT_REQUEST, 
+        ENM_TYPE_CLIENT_RESULT, 
+        ENM_TYPE_CLIENT_NOTIFY, 
+
+        // 服务器相关
+        ENM_TYPE_SERVER_REQUEST, 
+        ENM_TYPE_SERVER_RESULT, 
+        ENM_TYPE_SERVER_NOTIFY, 
     };
     
 //Member Variables
@@ -127,6 +140,9 @@ public:
     virtual void handle_message(uint32_t uSeqID, uint32_t uMessage, ::google::protobuf::Message& oCSReq, Socket& socket ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
+
+    // 获取协议的类型
+    ProtocolType get_protocol_type( uint32_t uMessageID ) const noexcept;
 //Static Member Function
 public:
     

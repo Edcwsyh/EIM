@@ -15,7 +15,7 @@
 
 namespace Edc {
 
-BaseServer& BaseServerMgr::get_server() {
+BaseServer& BaseServerMgr::get_base_server() {
     //TODO 当前策略 : 循环遍历链表返回服务器
     //     存在问题 :
     //     新加入的服务器无法与旧服务器实现负载均衡，待优化，现在能跑就行....
@@ -39,34 +39,34 @@ void BaseServerMgr::remove_server( const uint64_t ullServerID ) noexcept {
         return;
     }
     // 若移除的元素数为0则表示该ID未被注册
-    if ( !m_oMaskSet.erase( ullServerID ) ) {
+    if ( !m_oMaskMap.erase( ullServerID ) ) {
         LOG_WAR( "The server is not registered, server id : %lu", ullServerID );
         return;
     }
-    // 同步关闭MsgMgr中实际连接的套接字
-    close_server_socket( ullServerID );
     // 遍历服务器实体列表并删除
     for ( auto iter = m_oServerList.begin(); iter != m_oServerList.end(); ++iter ) {
         if ( (*iter)->get_server_id() == ullServerID ) {
             m_oServerList.erase( iter );
+            // 同步关闭MsgMgr中实际连接的套接字
+            close_server_socket( (*iter)->get_socket_id() );
             LOG_INFO( "Remove server : %lu", ullServerID );
             return ;
         }
     }
     // 理论上不可能执行到这, 打错误日志
-    LOG_ERR( "BaseServer exception !, delete server : %lu, MaskSet size : %lu, list : size : %lu", ullServerID, m_oMaskSet.size(), m_oServerList.size() );
+    LOG_ERR( "BaseServer exception !, delete server : %lu, MaskSet size : %lu, list : size : %lu", ullServerID, m_oMaskMap.size(), m_oServerList.size() );
 }
 
 std::string BaseServerMgr::debug_info() const noexcept {
     std::stringstream ss;
     ss << "Server debug info : entry list size : " << m_oServerList.size();
-    ss << ", mask set size : " << m_oMaskSet.size();
+    ss << ", mask set size : " << m_oMaskMap.size();
     ss << ", entry list id : { ";
     for ( auto& pServer : m_oServerList ) {
         ss << pServer->get_server_id() << ',';
     }
     ss << " } mask set id : { ";
-    for ( auto ullServerID : m_oMaskSet ) {
+    for ( auto& [ullServerID, _] : m_oMaskMap ) {
         ss << ullServerID << ',';
     }
     ss << "}";

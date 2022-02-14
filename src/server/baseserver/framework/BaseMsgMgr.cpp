@@ -50,4 +50,34 @@ void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint32
     oSocket << oDataPkg;
 }
 
+uint64_t BaseMsgMgr::get_seqID() noexcept {
+    // 达到限制重置SeqID
+    if ( m_ullSeqID > m_ullSeqIDEnd ) {
+        m_ullSeqID = m_ullSeqIDBegin;
+    }
+    //找出一个可用的SeqID
+    do {
+        if ( !m_oSeqIDMap.count( m_ullSeqID ) ) {
+            break;
+        }
+        ++m_ullSeqID;
+    } while(true);
+    return m_ullSeqID++;
+}
+
+void BaseMsgMgr::send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t uSeqID, 
+        ::google::protobuf::Message& oData )
+{
+    uint64_t ullServerSeqID = get_seqID();
+    auto oRes = m_oSeqIDMap.insert( std::make_pair( ullServerSeqID, uSeqID ) );
+    if ( !oRes.second ) {
+        throw EdcLogException(
+            FrameError::ERROR_SEQID_ALREADY_EXITS, 
+            "Seqid conflict, server seqid : %lu, client seqid : %lu", ullServerSeqID, uSeqID
+        );
+    }
+    send_message( ullSocketID, uMessageID, uSeqID, oData );
+}
+
+
 }

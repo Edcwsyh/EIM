@@ -9,7 +9,14 @@ package cs;
 enum CSPublicEnum {
     __CS_PUBLIC_ENUM_RESERVED_FIELD = 0; //保留字段
 
-    CS_ENUM_REVISED_VALUE = 10000; //协议段的修正值
+    CS_ENUM_CLIENT_REQUEST_BEGIN = 10000; //客户端请求字段起始值
+    CS_ENUM_CLIENT_REQUEST_END =   19999; //客户端请求字段结束值
+    CS_ENUM_CLIENT_RESULT_BEGIN =  20000; //客户端回包字段起始值
+    CS_ENUM_CLIENT_RESULT_END =    29999; //客户端回包字段结束值
+    CS_ENUM_CLIENT_NOTIFY_BEGIN =  30000; //客户端回包字段起始值
+    CS_ENUM_CLIENT_NOTIFY_END =    39999; //客户端回包字段结束值
+
+    //CS_ENUM_REVISED_VALUE = 10000; //协议段的修正值
 }
 
 enum CSMessageID {
