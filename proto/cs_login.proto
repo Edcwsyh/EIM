@@ -45,3 +45,9 @@ message CSLogoutReq {
 message CSLogoutRes {
     uint32 error = 1;
 }
+
+// CS_REPEAT_LOGIN_NOFTIFY 玩家重复登录通知
+message CSRepeatLoginNotify {
+    // 玩家登录的IP地址
+    uint32 address = 1;
+}

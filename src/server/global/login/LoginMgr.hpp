@@ -55,9 +55,11 @@ public:
     // Service进程回包
     // 处理登录回包
     void handle_login_res( uint32_t uSeqID, const ss::SSLoginRes& stReq ) const noexcept;
-    void proc_login_res( const ss::SSLoginRes& stReq ) const;
     // 处理登出回包
     void handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq ) const noexcept;
+private:
+    // 处理登录回包实体
+    void proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, cs::CSLoginRes& stRes ) const;
 
     //处理注册请求实体
     int proc_register( const cs::CSRegisterReq& oCSReq, cs::CSRegisterRes& oCSRes, uint32_t uSeqID );
@@ -68,10 +70,22 @@ public:
 
     //TODO 登录相关函数
     // 登录Service进程
-    void user_login_to_service( uint32_t uSeqID,  uint64_t ullUserID );
+    void user_login_to_service( uint32_t uSeqID,  uint64_t ullUserID ) const noexcept;
 
-    //TODO 下线相关函数
-    int user_logout( uint32_t uSeqID, GlobalUser& oUser );
+    //TODO 登出相关函数
+    /**
+     * @description user_logout 
+     *
+     * @param uSeqID 客户端发送的序列ID
+     * @param oUser 用户对象
+     * @param ullSocketID 发送重复登录时请求登录方的SocketID，0表示正常登录
+     *
+     * @return 
+     */
+    int user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID = 0 );
+
+    // 通知客户端重复登陆，该函数会断开被顶掉的客户端
+    void notify_repeat_login( uint32_t ullOldSocketID, uint64_t ullNewSocketID ) const noexcept;
 
     
 //Static Member Function

@@ -113,16 +113,17 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
     }
     //判断用户是否在线，若在线，则踢下线
     if ( pUser->is_online() ) {
-        int iRet = user_logout( uSeqID, *pUser );
+        int iRet = user_logout( uSeqID, *pUser, ullSocketID );
         if ( iRet ) {
             LOG_ERR( "%s | User offline failure, error code : %d", pUser->debug_info().c_str(), iRet );
             return iRet;
         }
+    } else {
+        //若用户未在线，直接请求登录
+        //先绑定SocketID
+        GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
+        user_login_to_service( uSeqID, pUser->get_userid() );
     }
-    //将SocketID与用户绑定
-    pUser->set_socket_id( ullSocketID );
-    //校验成功发送登录请求到Service上
-    user_login_to_service( uSeqID, pUser->get_userid() );
     return 0;
 }
 
@@ -132,14 +133,14 @@ int LoginMgr::proc_logout( GlobalUser& oUser, const cs::CSLogoutReq& oCSReq, cs:
     return user_logout( uSeqID, oUser );
 }
 
-void LoginMgr::user_login_to_service( uint32_t uSeqID, uint64_t ullUserID ) {
+void LoginMgr::user_login_to_service( uint32_t uSeqID, uint64_t ullUserID ) const noexcept{
     ss::SSLoginReq ssReq;
     ssReq.set_userid( ullUserID );
     GlobalServer& oService = GlobalServerMgr::instance().get_server();
     GlobalMsgMgr::instance().send_request( oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
 }
 
-int LoginMgr::user_logout( uint32_t uSeqID, GlobalUser& oUser ) {
+int LoginMgr::user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID ) {
     if ( !oUser.get_server_id() ) {
         LOG_ERR( "%s | User not logged in!" );
         return ERR_USER_NOT_LOGIN;
@@ -147,19 +148,72 @@ int LoginMgr::user_logout( uint32_t uSeqID, GlobalUser& oUser ) {
     // 请求Service进程退出登录
     ss::SSLogoutReq ssReq;
     ssReq.set_userid( oUser.get_userid() );
+    ssReq.set_socketid( ullSocketID );
     GlobalServer& oService = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
     GlobalMsgMgr::instance().send_request( oService.get_socket_id(), ss::SS_LOGOUT_REQ, uSeqID, ssReq );
     return 0;
 }
 
 void LoginMgr::handle_login_res( uint32_t uSeqID, const ss::SSLoginRes& stReq ) const noexcept {
-    //TODO 继续完善
+    cs::CSLoginRes oRes;
+    auto oUserInfo = stReq.userinfo();
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oUserInfo.userid() );
+    if ( !pUser ) {
+        LOG_ERR( "User does not exist, user id : %lu, seq id : %lu", oUserInfo.userid(), uSeqID );
+        return ;
+    }
     try {
-        proc_login_res( stReq );
+        proc_login_res( *pUser, stReq, oRes );
     } catch ( Edc::BaseException& e ) {
-        LOG_ERR( "error code : %d | %s", e.get_error_code(), e.what() );
+        BASE_LOG_ERR( "error code : %d | %s", e.get_error_code(), e.what() );
+        oRes.set_error( e.get_error_code() );
     } catch ( std::exception& e ) {
         LOG_ERR( "System error : %s", e.what() );
+        oRes.set_error( -1 );
+    }
+    GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_LOGIN_RES, uSeqID, oRes );
+}
+
+void LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, 
+        cs::CSLoginRes& stRes ) const 
+{
+    stRes.set_error( 0 );
+    stRes.set_port( stReq.port() );
+    stRes.set_address( stReq.address() );
+    baseproto::UserInfo* pCSUser = stRes.mutable_userinfo();
+    if ( !pCSUser ) {
+        throw EdcLogException( -1, "Protobuf exception !" );
+    }
+    //TODO 此处可优化为std::move
+    *pCSUser = stReq.userinfo();
+}
+
+void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq ) const noexcept {
+    //TODO 继续完善
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( stReq.userid() );
+    if ( !pUser ) {
+        //理论上不可能执行到这
+        LOG_ERR( "User not found, user id : %lu", stReq.userid() );
+        return;
+    }
+    //先保存退出方的SocketID
+    uint64_t ullExitSocketID = pUser->get_socket_id();
+    //判断请求退出的SocketID与用户当前绑定的SocketID是否一致
+    if ( stReq.socketid() == pUser->get_socket_id() ) {
+        // 正常退出流程
+        GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
+        cs::CSLogoutRes oRes;
+        oRes.set_error( 0 );
+        // 发送回包
+        GlobalMsgMgr::instance().send_message( ullExitSocketID, cs::CS_LOGOUT_RES, uSeqID, oRes );
+        GlobalMsgMgr::instance().disconnect_socket( ullExitSocketID ); //断开与客户端的连接
+    } else {
+        // 重复登录 : 先更新用户SocketID, 再发通知
+        GlobalUserMgr::instance().update_socket_id( *pUser, stReq.socketid() );
+        // 通知旧的连接登录被顶掉
+        notify_repeat_login( ullExitSocketID, ullExitSocketID );
+        // 用户登录Service进程
+        user_login_to_service( uSeqID, pUser->get_userid() );
     }
 }
 

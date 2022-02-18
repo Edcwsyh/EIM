@@ -62,7 +62,7 @@ protected:
 protected:
     
 //Member Function
-private:
+protected:
     BaseMsgMgr() = default;
 public:
     ~BaseMsgMgr() = default;
@@ -70,19 +70,19 @@ public:
     //将Socket添加到消息管理器
     //插入成功后返回新的Socket位置
     Socket& add_socket( Socket&& socket );
-    //删除某个Socket( 会导致该Socket被断开 )
-    void delete_socket( uint64_t ullSocketID ) noexcept;
-    void delete_socket( Socket& socket ) noexcept;
+    //断开某个套接字
+    void disconnect_socket( uint64_t ullSocketID ) noexcept;
+    void disconnect_socket( Socket& socket ) noexcept;
     // 获取套接字的唯一ID，默认为IP + 端口的组合键
     virtual uint64_t get_socket_id( const Socket& socket );
     /**
-     * @description notify_message 发送一条通知消息
+     * @description send_noftify发送一条通知消息
      *
      * @param ullSocketID 套接字ID
      * @param uMessageID 消息ID
      * @param oCSNotify 通知数据
      */
-    void notify_message( uint64_t ullSocketID, uint32_t uMessageID, ::google::protobuf::Message& oNotify );
+    void send_notify( uint64_t ullSocketID, uint32_t uMessageID, ::google::protobuf::Message& oNotify ) noexcept;
     /**
      * @description 发送一条消息
      *
@@ -91,7 +91,7 @@ public:
      * @param uSeqID 请求ID
      * @param oCSRes 发送数据
      */
-    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData );
+    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData ) noexcept;
     /**
      * @description send_request 发送一个请求
      *              该接口是对send_message的一层封装
@@ -102,7 +102,7 @@ public:
      * @param uSeqID
      * @param oData
      */
-    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData );
+    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData ) noexcept;
     /**
      * @description verify_seqID 验证seqID，验证后seqID队列中的seqID将会被删除
      *
@@ -140,17 +140,17 @@ inline Socket& BaseMsgMgr::add_socket( Socket&& socket ) {
     return oInsertRet.first->second;
 }
 
-inline void BaseMsgMgr::delete_socket( Socket& socket ) noexcept {
+inline void BaseMsgMgr::disconnect_socket( Socket& socket ) noexcept {
     uint64_t ullSocketID = get_socket_id( socket );
     m_oSocketMap.erase( ullSocketID );
 }
 
-inline void BaseMsgMgr::delete_socket( uint64_t ullSocketID ) noexcept {
+inline void BaseMsgMgr::disconnect_socket( uint64_t ullSocketID ) noexcept {
     m_oSocketMap.erase( ullSocketID );
 }
 
-inline void BaseMsgMgr::notify_message( uint64_t ullSocketID, uint32_t uMessageID, 
-        ::google::protobuf::Message& oNotify )
+inline void BaseMsgMgr::send_notify( uint64_t ullSocketID, uint32_t uMessageID, 
+        ::google::protobuf::Message& oNotify ) noexcept
 {
     send_message( ullSocketID, uMessageID, 0, oNotify );
 }

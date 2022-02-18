@@ -14,6 +14,8 @@
 
 namespace EIM {
 
+class GlobalUserMgr;
+
 class GlobalUser : public Edc::BaseUser {
 //Type
 public:
@@ -47,7 +49,10 @@ public:
     std::string debug_info() const noexcept;
 
     //setter
+private:
+    //禁止直接修改SocketID，应通过GlobalUserMgr::update_socket_id修改SocketID
     void set_socket_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };
+public:
     void set_server_id( uint64_t ullServerID ) noexcept { m_ullServerID = ullServerID; };
     void set_account( std::string&& account ) noexcept { m_account = std::forward<std::string>( account ); };
     void set_account( const std::string& account ) noexcept { m_account = account; };
@@ -60,6 +65,10 @@ public:
     const std::string& get_password() const noexcept { return m_password; };
 //Static Member Function
 public:
+
+//friend
+public:
+    friend class GlobalUserMgr;
     
 };
 

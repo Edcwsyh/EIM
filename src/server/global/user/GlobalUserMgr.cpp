@@ -6,6 +6,8 @@
 */
 
 #include "GlobalUserMgr.hpp"
+#include "exception/LogException.hpp"
+#include "log/LogMgr.hpp"
 #include "user/GlobalUser.hpp"
 #include <utility>
 
@@ -48,7 +50,7 @@ void GlobalUserMgr::insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept {
     try {
         add_base_user( std::move( pUser ) );
     } catch ( Edc::BaseException& e ) {
-        LOG_ERR( "Framework error : %s", e.what() );
+        BASE_LOG_ERR( "Framework error : %s", e.what() );
         return ;
     } catch ( std::exception& e ) {
         LOG_ERR( "System error : %s", e.what() );
@@ -72,5 +74,39 @@ void GlobalUserMgr::insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept {
     }
 }
 
+//更新用户的SocketID
+void GlobalUserMgr::update_socket_id( GlobalUser& oUser, uint64_t ullNewSocketID ) noexcept {
+    LOG_INFO( "%s | change user socket id : %lu -> %lu", 
+            oUser.debug_info().c_str(), oUser.get_socket_id(), ullNewSocketID );
+    // 先尝试移除旧的SocketID
+    m_oUserSocketMap.erase( oUser.get_socket_id() );
+    // 更新用户的SocketID
+    oUser.set_socket_id( ullNewSocketID );
+    // 若SocketID不为0则在SocketID表上建立新的映射
+    if ( ullNewSocketID  ) {
+        auto oRes = m_oUserSocketMap.insert( std::make_pair( ullNewSocketID, &oUser ) );
+        if ( oRes.second ) {
+            LOG_ERR( "%s | Failed to create SocketID mapping, socket id : %lu ", 
+                oUser.debug_info().c_str(), ullNewSocketID );
+        }
+    }
+}
+
+void GlobalUserMgr::erase_socket_id( uint64_t ullSocketID ) noexcept {
+    m_oUserSocketMap.erase( ullSocketID );
+}
+
+void GlobalUserMgr::erase_user( uint64_t ullUserID ) noexcept {
+    GlobalUser* pUser = get_user_by_id( ullUserID );
+    if ( !pUser ) {
+        LOG_ERR( "User object not found, user id : %lu", ullUserID );
+        return ;
+    }
+    //同步删除账号表和SocketID表
+    m_oUserSocketMap.erase( pUser->get_socket_id() );
+    m_oUserAccountMap.erase( pUser->get_account() );
+    //最后删除主表
+    m_oUserMap.erase( ullUserID );
+}
 
 }

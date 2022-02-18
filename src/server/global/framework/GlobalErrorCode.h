@@ -16,6 +16,7 @@ enum GlobalErrorClass {
     ENM_GLOBAL_MEGMGR_BEGIN = 802000,   //Global消息管理器错误码
     ENM_GLOBAL_SERVER_MGR_BEGIN = 803000,   //Global服务器管理器错误码
     ENM_GLOBAL_LOGIN_MOUDLE_BEGIN = 804000, //Global登录模块错误码
+    ENM_GLOBAL_USER_MOUDLE_BEGIN = 805000, //Global用户模块错误码
 };
 
 }

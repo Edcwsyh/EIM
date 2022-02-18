@@ -10,6 +10,7 @@
 
 #include "BaseUser.hpp"
 #include "BaseUserMgr.hpp"
+#include "framework/GlobalErrorCode.h"
 #include "GlobalUser.hpp"
 #include "base/Singleton.hpp"
 #include "exception/EdcBaseException.hpp"
@@ -19,6 +20,15 @@
 #include <string_view>
 #include <unordered_map>
 #include <utility>
+
+namespace GlobalUserError {
+
+enum UserError {
+    //未找到用户, 805000
+    ENM_NOT_FOUND_USER = ErrorCode::ENM_GLOBAL_USER_MOUDLE_BEGIN, 
+};
+
+}
 
 namespace EIM {
 
@@ -43,10 +53,21 @@ public:
     GlobalUserMgr() = default;
     ~GlobalUserMgr() = default;
 
-    virtual void init();
+    virtual void init() override;
     GlobalUser* get_user_by_id( uint64_t ullUserID ) const noexcept;
     GlobalUser* get_user_by_account( const std::string& oAccount ) const noexcept;
     GlobalUser* get_user_by_socketid( uint64_t ullSocketID ) const noexcept;
+    /**
+     * @description update_socket_id 更新用户的SocketID
+     *  调用该接口必须保证用户对象是从UserMgr中获取的
+     *
+     * @param oUser
+     * @param ullNewSocketID
+     */
+    void update_socket_id( GlobalUser& oUser, uint64_t ullNewSocketID ) noexcept;
+    //删除SocketID
+    void erase_socket_id( uint64_t ullSocketID ) noexcept;
+    virtual void erase_user(uint64_t ullUserID) noexcept override;
     void insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept;
 
     void build_account_and_socket(); //构建账号表和Socket表

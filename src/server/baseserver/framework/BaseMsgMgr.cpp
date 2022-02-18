@@ -7,6 +7,8 @@
 
 #include "BaseMsgMgr.hpp"
 #include "exception/LogException.hpp"
+#include "log/LogMgr.hpp"
+#include "log/Logger.hpp"
 #include "network/Socket.hpp"
 #include "base_message.pb.h"
 #include "SocketExtension.hpp"
@@ -21,27 +23,25 @@ uint64_t BaseMsgMgr::get_socket_id( const Socket& socket ) {
     return ( ( uint64_t )iIp << 32 ) | iPort;
 }
 
-void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint32_t uSeqID, 
-        ::google::protobuf::Message& oData )
+void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, 
+        ::google::protobuf::Message& oData ) noexcept
 {
     //先找到对应套接字
     auto pTarget = m_oSocketMap.find( ullSocketID );
     if ( m_oSocketMap.end() == pTarget ) {
-        throw EdcTerminationException( 
-                FrameError::ERROR_SOCKET_NOT_EXITS, 
-            "This socket does not exist!, socket id : %llu", ullSocketID );
+        LOG_ERR( "This socket does no exist! socket id : %lu", ullSocketID );
+        return;
     }
     Socket& oSocket = pTarget->second;
     baseproto::DataPkg oDataPkg;
     baseproto::DataHead* pDataHead = oDataPkg.mutable_head();
     if ( !pDataHead ) {
-        throw EdcTerminationException( 
-            FrameError::ERROR_PROTO, 
-            "Failed to obtain the data header" );
+        LOG_ERR("Failed to obtain the data header" );
+        return;
     }
     //填充数据包头
     pDataHead->set_megid( uMessageID );
-    pDataHead->set_seqid( uSeqID );
+    pDataHead->set_seqid( ullSeqID );
     //填充包体数据
     std::string oBinData;
     oData.SerializeToString( &oBinData );
@@ -66,15 +66,13 @@ uint64_t BaseMsgMgr::get_seqID() noexcept {
 }
 
 void BaseMsgMgr::send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t uSeqID, 
-        ::google::protobuf::Message& oData )
+        ::google::protobuf::Message& oData ) noexcept
 {
     uint64_t ullServerSeqID = get_seqID();
     auto oRes = m_oSeqIDMap.insert( std::make_pair( ullServerSeqID, uSeqID ) );
     if ( !oRes.second ) {
-        throw EdcLogException(
-            FrameError::ERROR_SEQID_ALREADY_EXITS, 
-            "Seqid conflict, server seqid : %lu, client seqid : %lu", ullServerSeqID, uSeqID
-        );
+        LOG_ERR( "Seqid conflict, server seqid : %lu, client seqid : %lu", ullServerSeqID, uSeqID );
+        return ;
     }
     send_message( ullSocketID, uMessageID, uSeqID, oData );
 }

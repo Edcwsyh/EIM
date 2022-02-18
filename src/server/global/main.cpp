@@ -10,6 +10,7 @@
 #include "log/LogMgr.hpp"
 #include "log/Logger.hpp"
 #include <cstdlib>
+#include <memory>
 #include <stdexcept>
 
 void init() {
@@ -17,12 +18,12 @@ void init() {
     //Begin : 初始化日志模块
     Edc::LogMgr& stLogMgr = Edc::LogMgr::instance(); 
     stLogMgr.set_log_level( Edc::Logger::ENM_LOG_LEVEL_DEBUG );
-    Edc::Logger* pInfoLog = new Edc::Logger( "/tmp/global.info.log" );
-    Edc::Logger* pErrorLog = new Edc::Logger( "/tmp/global.error.log" );
+    std::shared_ptr<Edc::Logger> pInfoLog( new Edc::Logger( "/tmp/global.info.log" ) );
+    std::shared_ptr<Edc::Logger> pErrorLog( new Edc::Logger( "/tmp/global.error.log" ) );
     stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_INFO, pInfoLog );
-    stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_DEBUG, pInfoLog, false );
+    stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_DEBUG, pInfoLog );
     stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_WARNING, pErrorLog );
-    stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_ERROR, pErrorLog, false );
+    stLogMgr.register_level( Edc::Logger::ENM_LOG_LEVEL_ERROR, pErrorLog );
     //End 
 
 }

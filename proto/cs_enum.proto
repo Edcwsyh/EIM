@@ -63,4 +63,5 @@ enum CSMessageID {
     CS_INVITE_GROUP_NODIFY  = 30002; //邀请入群通知
     CS_UPDATE_GREOUP_NODIFY = 30003; //更新群聊信息通知
     CS_CHAT_INFO_NODIFY     = 30004; //聊天消息通知
+    CS_REPEAT_LOGIN_NOTIFY  = 30005; //重复登陆通知
 }

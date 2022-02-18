@@ -41,7 +41,9 @@ public:
     BaseUserMgr& operator=( BaseUserMgr&& ) = delete;
 
     virtual void init() = 0;
-    void earse_user( uint64_t ullUserID ) ;
+    virtual void erase_user( uint64_t ullUserID ) {
+        m_oUserMap.erase( ullUserID );
+    };
 protected:
     //TODO 以下接口不直接使用，继承该类后应该额外封装
     //将通过ID获取用户
@@ -65,10 +67,6 @@ inline void BaseUserMgr::add_base_user( std::unique_ptr<BaseUser> user ) {
         throw EdcLogException( -1, "A conflict occurred while inserting a user hash table, user id : %llu", 
                 oRes.first->second->get_userid() );
     }
-}
-
-inline void BaseUserMgr::earse_user( uint64_t ullUserID ) {
-    m_oUserMap.erase( ullUserID );
 }
 
 }
