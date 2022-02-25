@@ -8,6 +8,7 @@
 #ifndef __BASEACTUATOR_EDC__
 #define __BASEACTUATOR_EDC__
 
+#include "base_message.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "network/Socket.hpp"
 #include "exception/LogException.hpp"
@@ -36,6 +37,7 @@ class BaseDispenser;
 class BaseActuator {
 //Type
 public:
+    typedef ::google::protobuf::Message BaseProtocol;
     
 //Constant
 public:
@@ -64,7 +66,7 @@ protected:
     //执行器名称
     std::string m_strName;
     //消息实体结构 < 请求ID, < 请求实体，回包实体，是否将指针交由执行器管理> >
-    std::unordered_map<uint32_t, std::unique_ptr<::google::protobuf::Message>> m_oEntryMap;
+    std::unordered_map<uint32_t, std::unique_ptr<BaseProtocol>> m_oEntryMap;
     //对应的分发器
     BaseDispenser* m_pDispenser;
     
@@ -102,7 +104,7 @@ public:
      * @param bManage
      *  表示是否将stReq和stRes交由执行器进行管理(执行器析构时会析构对应对象),true为是，false为否
      */
-    void register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq );
+    void register_message( uint32_t uMessageID, std::unique_ptr<BaseProtocol> pReq );
     /**
      * @description get_message 获取消息请求实体
      *
@@ -137,7 +139,7 @@ public:
      * @param oCSRes 请求回包
      * @param socket 套接字对象
      */
-    virtual void handle_message(uint32_t uSeqID, uint32_t uMessage, ::google::protobuf::Message& oCSReq, Socket& socket ) = 0;
+    virtual void handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Socket& socket ) = 0;
     //获取执行器名称
     const std::string& get_name() const noexcept;
 

@@ -34,7 +34,6 @@ protected:
     // 开启的日志等级
     uint16_t m_uLogLevel;
     //地址验证器，辅助验证某个日志对象是否重复注册
-    //重复注册时，LogMgr视之后注册的对象bManage为false
     //定义日志安全宏时生效
 #ifdef __EDC_LOG_SECURITY__
     std::unordered_set<Logger*> m_oValidator;
@@ -56,8 +55,9 @@ public:
      */
     void register_level( Logger::LogLevel logLevel, std::shared_ptr<Logger> pLogger);
 
-    void write( Edc::Logger::LogLevel logLevel, const char* fmt, ... );
-    void set_log_level( Edc::Logger::LogLevel uLogLevel ) { m_uLogLevel = uLogLevel; };
+    void write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) noexcept;
+    void set_log_level( Edc::Logger::LogLevel uLogLevel ) noexcept { m_uLogLevel = uLogLevel; };
+    uint16_t get_log_level() const noexcept{ return m_uLogLevel; };
 //Static Member Function
 public:
     
@@ -72,15 +72,21 @@ inline void LogMgr::register_level( Logger::LogLevel logLevel, std::shared_ptr<L
 
 }
 
-#define LOG_ERR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_ERROR, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_WAR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_WARNING,"%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_DBG( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_DEBUG, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_INFO( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_INFO, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define __BASE_LOG( _level, _fmt, _args... ) {                      \
+    if ( Edc::LogMgr::instance().get_log_level() >= _level ) {      \
+        Edc::LogMgr::instance().write( _level, _fmt,  ##_args  );   \
+    }                                                               \
+}
+
+#define LOG_ERR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_ERROR, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_WAR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_WARNING,"%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_DBG( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_DEBUG, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_INFO( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_INFO, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
 
 // 以下接口不带文件名等信息
-#define BASE_LOG_ERR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_ERROR,  _fmt, ##_args )
-#define BASE_LOG_WAR( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_WARNING,  _fmt, ##_args )
-#define BASE_LOG_DBG( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_DEBUG,  _fmt, ##_args )
-#define BASE_LOG_INFO( _fmt, _args... ) Edc::LogMgr::instance().write( Edc::Logger::ENM_LOG_LEVEL_INFO,  _fmt, ##_args )
+#define BASE_LOG_ERR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_ERROR,  _fmt, ##_args )
+#define BASE_LOG_WAR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_WARNING,  _fmt, ##_args )
+#define BASE_LOG_DBG( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_DEBUG,  _fmt, ##_args )
+#define BASE_LOG_INFO( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_INFO,  _fmt, ##_args )
 
 #endif

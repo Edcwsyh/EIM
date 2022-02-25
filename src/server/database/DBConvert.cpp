@@ -6,29 +6,23 @@
 */
 
 #include "DBConvert.hpp"
-#include "User.hpp"
-#include "EIMException.hpp"
+#include "base_user.pb.h"
+#include "struct/DBUser.h"
+#include "user/User.hpp"
+#include "log/LogMgr.hpp"
+#include "exception/EdcBaseException.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <exception>
+#include <list>
 #include <my_command.h>
 #include <mysql++/exceptions.h>
 #include <mysql++/query.h>
-#include <mysql++/ssqls.h>
+#include <mysql++/transaction.h>
 #include <utility>
 #include <vector>
 
-namespace database {
-
-// User Table
-sql_create_6(
-    User, 1, 6, 
-    mysqlpp::sql_int_unsigned,      ID, 
-    mysqlpp::sql_int_unsigned,      account, 
-    mysqlpp::sql_varchar,           name, 
-    mysqlpp::sql_varchar,           password, 
-    mysqlpp::sql_tinyint_unsigned,  gender, 
-    mysqlpp::sql_bigint_unsigned,   birthday
-);
+namespace DB{
     
 DBConvert::DBConvert( std::string_view confFile ) : 
     m_configFile( confFile ), 
@@ -44,21 +38,129 @@ DBConvert::DBConvert( std::string_view confFile ) :
             m_dbConfMgr.get_port() 
         );
     } catch ( mysqlpp::Exception& e ) {
-        throw EIMTerminationException( "database", e.what() );
+        throw EdcTerminationException(
+            ERROR_CONNECT, "database info : %s | Connect to the database abnormal, mysqlpp exception : %s", 
+            m_dbConfMgr.debug_info().c_str(), e.what()
+        );
     }
 }
 
-//获取所有用户数据
-std::vector<EIMStruct::User> DBConvert::get_all_user() {
+
+void DBConvert::init() {
     mysqlpp::Query query( &m_connector );
-    query << SQL_QUERY_ALL_USER;
-    std::vector<User> dbUserList;
-    std::vector<EIMStruct::User> userList;
-    for ( auto& dbUser : dbUserList ) {
-        userList.emplace_back( dbUser.ID, dbUser.account, dbUser.name, dbUser.password, dbUser.gender, dbUser.birthday );
-    }
-    query.storein( dbUserList );
-    return std::move( userList );
+    build_user_map( query );
+    LOG_INFO( "DBConvert init fini!" );
 }
+
+void DBConvert::build_user_map( mysqlpp::Query& query ) {
+    LOG_INFO( "Start build user map : start query all user..." );
+    query << SQL_QUERY_ALL_USER;
+    LOG_INFO( "Query all user fini; start build user map" );
+    std::vector<User> oUserVec;
+    query.storein( oUserVec );
+    for ( auto &oDBUser : oUserVec ) {
+        auto oInsertRes = m_oUserMap.emplace( oDBUser.ID, std::make_pair( false, std::move( oDBUser ) ) );
+        if ( !oInsertRes.second ) {
+            LOG_ERR( "Error building user table,  please check database!, user id : %lu", oDBUser.ID );
+            throw EdcTerminationException( -1, 
+                "A conflict occurred while building a hash table!, user id : %lu", oDBUser.ID 
+            );
+        }
+    }
+    LOG_INFO( "Build user map fini, map size : %u", m_oUserMap.size() );
+}
+
+//获取所有用户数据
+int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
+    for ( auto &[_, oProxy] : m_oUserMap ) {
+        oPBUserList.Add( db_to_proto( oProxy.second ) );
+    }
+    return 0;
+}
+
+int DBConvert::save_user( const PBUserList& oPBUserList ) {
+    for ( auto & oPBUser : oPBUserList ) {
+        auto oTarget = m_oUserMap.find( oPBUser.userid() );
+        auto& [bUpdate, oDBUser] = oTarget->second;
+        bUpdate = true; //更新字段置为true;
+        db_update( oDBUser, oPBUser );
+    }
+    return 0;
+}
+
+std::vector<std::string> DBConvert::generate_update_seq( const PBUserList& oPBUserList ) noexcept {
+    std::vector<std::string> sqlList;
+    std::stringstream idSql, nameSql, passwordSql, genderSql, birthdaySql;
+    uint32_t uCouter = 0;
+    for ( auto& oUser : oPBUserList ) {
+        idSql << oUser.userid() << ',';
+        nameSql << "where" << oUser.userid() << "then \'" << oUser.username() << '\'';
+        passwordSql << "where" << oUser.userid() << "then \'" << oUser.passowrd() << '\'';
+        genderSql << "where" << oUser.userid() << "then " << oUser.gender();
+        birthdaySql << "where" << oUser.userid() << "then " << oUser.birthday();
+        if ( uCouter >= MAX_UPATE_SQL_RECORD ) {
+            // 生成实际的sql语句
+            std::string idSqlStr = idSql.str();
+            //移除最后一个','
+            idSqlStr.pop_back();
+            std::stringstream sql;
+            sql << "update User set name = case ID " << nameSql.str()
+                << " end, password = case ID " << passwordSql.str()
+                << " end, gender = case ID " << genderSql.str()
+                << " end, birthday = case ID " << birthdaySql.str()
+                << " end where ID in ( " << idSql.str() << ')';
+            idSql.str(""), nameSql.str(""), passwordSql.str(""), genderSql.str(""), birthdaySql.str("");
+            sqlList.push_back( std::move( idSqlStr ) );
+            uCouter = 0;
+        }
+        ++uCouter;
+    }
+    if ( uCouter ) {
+        // 生成实际的sql语句
+        std::string idSqlStr = idSql.str();
+        //移除最后一个, 
+        idSqlStr.pop_back();
+        std::stringstream sql;
+        sql << "update User set name = case ID " << nameSql.str()
+            << " end, password = case ID " << passwordSql.str()
+            << " end, gender = case ID " << genderSql.str()
+            << " end, birthday = case ID " << birthdaySql.str()
+            << " end where ID in ( " << idSql.str() << ')';
+        sqlList.push_back( std::move( idSqlStr ) );
+    }
+    return sqlList;
+}
+
+int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
+    std::pair<bool, User> oProxy = { true, proto_to_db( oPBUser ) };
+    auto oInsertRes = m_oUserMap.insert( std::make_pair( oPBUser.userid(), std::move( oProxy ) ) );
+    if ( !oInsertRes.second ) {
+        LOG_ERR( "A hash table insert conflict occurred, user id : %lu", oPBUser.userid() );
+        return -1;
+    }
+    return 0;
+}
+
+void DBConvert::save_user_to_database() {
+    mysqlpp::Query oUpdate( &m_connector );
+    //TODO 待优化, 暂时的解决方案是拷贝需要更新的字段到数组当中
+    std::vector<User> oUserVec;
+    for( auto &[_, oProxy] : m_oUserMap ) {
+        auto& [bUpdate, oDBUser] = oProxy;
+        oUserVec.push_back( oDBUser );
+    }
+    //TODO 开始操作数据库
+    mysqlpp::Transaction oTrans( m_connector ); //事务管理
+    try {
+        oUpdate.replace( oUserVec.begin(), oUserVec.end() ); //更新数据到数据库
+        auto oUpdateRes = oUpdate.execute();
+        LOG_INFO( "Updating User Data : %s", oUpdateRes.info() );
+    } catch ( std::exception& e ) {
+        LOG_ERR( "An exception occurred while saving data!, error info : %s", e.what() );
+        oTrans.rollback();
+    }
+    oTrans.commit();
+}
+
 
 }

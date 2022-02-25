@@ -12,7 +12,7 @@
 #include <string>
 #include <string_view>
 
-namespace database{
+namespace DB{
 
 class DBConfMgr{
 //Constant
@@ -54,6 +54,7 @@ public:
     const char* get_username() const noexcept { return m_info[POS_USERNAME].c_str(); }
     const char* get_password() const noexcept { return m_info[POS_PASSWORD].c_str(); }
     uint32_t get_port() const noexcept { return m_port; }
+    std::string debug_info() const noexcept;
 
 //Static Member Function
 public:

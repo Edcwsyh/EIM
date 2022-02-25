@@ -16,6 +16,7 @@ enum FrameErrorClass {
     ENM_BASE_CONFIG_START = 902000,       //配置器错误码段
     ENM_BASE_MEGMGR_START = 903000,       //消息管理器错误码段
     ENM_BASE_SERVER_MGR_START = 904000,   //服务器管理器错误码段
+    ENM_BASE_USER_MGR_START = 905000,   //服务器管理器错误码段
 };
     
 }

@@ -9,7 +9,6 @@
 #define __MESSAGEMGR_EDC__
 
 #include "base/Singleton.hpp"
-#include "base_message.pb.h"
 #include "cs_enum.pb.h"
 #include "exception/LogException.hpp"
 #include "network/Socket.hpp"
@@ -67,11 +66,11 @@ public:
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     // 断开某一连接
-    void disconnect( Socket* socket );
+    virtual void disconnect( Socket* socket );
     // 消息ID转换函数
     //virtual uint32_t request_to_result( uint32_t uMessageID ) { return uMessageID + cs::CS_ENUM_REVISED_VALUE; };
     // epoll处理逻辑
-    virtual void handle_epoll( int events, Socket* socket );
+    virtual void handle_epoll( int events, Socket& socket );
     //处理新连接请求
     virtual void handle_connect_request( Socket& socket );
     //处理业务请求

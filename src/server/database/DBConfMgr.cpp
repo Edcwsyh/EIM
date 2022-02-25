@@ -12,9 +12,11 @@
 #include <fstream>
 #include <unordered_map>
 #include <utility>
-#include "EIMException.hpp"
+#include "exception/EdcBaseException.hpp"
+#include "log/LogMgr.hpp"
+#include "DataBaseError.h"
 
-namespace database {
+namespace DB{
 
 DBConfMgr::DBConfMgr( std::string_view config ): m_port( DEFAULT_PORT ) {
     m_info[POS_HOST] = DEFAULT_HOST;
@@ -31,32 +33,32 @@ void DBConfMgr::read( std::string_view config ) {
         auto keyStart = buffer.begin();
         for ( ;keyStart != buffer.end() && *keyStart != '['; ++keyStart );
         if ( buffer.end() == keyStart ) {
-            throw EIMTerminationException( "The configuration file format is incorrect" );
+            throw EdcTerminationException( -1, "The configuration file format is incorrect" );
         }
         auto keyEnd = keyStart;
         for ( ;keyEnd != buffer.end() && *keyEnd != ']'; ++keyEnd );
         if ( buffer.end() == keyEnd ) {
-            throw EIMTerminationException( "The configuration file format is incorrect" );
+            throw EdcTerminationException( -1, "The configuration file format is incorrect" );
         }
         auto valueStart = keyEnd;
         for ( ;valueStart != buffer.end() && *valueStart != ':'; ++valueStart );
         ++valueStart;
         if ( buffer.end() >= valueStart ) {
-            throw EIMTerminationException( "The configuration file format is incorrect" );
+            throw EdcTerminationException( -1, "The configuration file format is incorrect" );
         }
         mapReadData.emplace( std::string( keyStart, keyEnd ), std::string() );
     }
     for ( uint32_t index = 0; index < NUM_MEMBER; ++index ) {
         auto finder = mapReadData.find( s_key[index].data() );
         if ( mapReadData.end() == finder ) {
-            throw EIMTerminationException( "The configuration file format is incorrect" );
+            throw EdcTerminationException( -1, "The configuration file format is incorrect" );
         }
         m_info[index] = finder->second;
     }
     if ( auto finder = mapReadData.find( KEY_PORT.data() ); mapReadData.end() != finder ) {
         m_port = std::stoul( finder->second );
     } else {
-        throw EIMTerminationException( "The configuration file format is incorrect" );
+        throw EdcTerminationException( -1, "The configuration file format is incorrect" );
     }
 }
 

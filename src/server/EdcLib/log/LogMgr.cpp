@@ -8,21 +8,22 @@
 #include "LogMgr.hpp"
 #include "Logger.hpp"
 #include "LogErrorCode.h"
+#include <iostream>
 #include <string_view>
 #include <cstdarg>
 #include <utility>
 
 namespace Edc {
 
-void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) {
+void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) noexcept {
     if ( logLevel > m_uLogLevel ) {
         return;
     }
 //若定义日志安全宏，则进行判断
 #ifdef __EDC_LOG_SECURITY__
     if ( !m_oLoggerList[logLevel].first ) {
-        throw EdcTerminationException( LogError::ERROR_LOGGER_NO_REGISTER, 
-                "Unregistered log level, level : %u", logLevel );
+        std::cerr << "Unregistered log level,  level : " << logLevel << std::endl;
+        return;
     }
 #endif
     char buffer[Edc::Logger::SIZE_FMT_BUF];

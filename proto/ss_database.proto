@@ -1,0 +1,45 @@
+syntax="proto3";
+
+package ss;
+
+import "base_user.proto";
+
+// 与数据库通信协议
+
+// 查询所有用户请求
+message SSQueryAllUserReq {
+    
+}
+
+// 查询所有用户结果
+message SSQueryAllUserRes {
+    int32 RetCode = 1;
+    repeated baseproto.UserInfo UserList = 2;
+}
+
+// 保存用户数据到数据库请求
+message SSSaveUserReq {
+    repeated baseproto.UserInfo UserList = 1;
+}
+
+// 保存用户数据到数据库结果
+message SSSaveUserRes {
+    int32 RetCode = 1;
+}
+
+// 新增用户请求
+message SSAddUserReq {
+    //注册用户的SocketID
+    uint64 socketID = 1;
+    //需要新增的用户信息
+    baseproto.UserInfo UserInfo = 2;
+}
+
+// 新增用户结果
+message SSAddUserRes {
+    int32 RetCode = 1;
+    //新增的用户信息
+    baseproto.UserInfo UserInfo = 2;
+    //注册用户的SocketID
+    uint64 socketID = 3;
+}

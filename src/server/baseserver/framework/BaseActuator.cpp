@@ -16,15 +16,10 @@
 
 namespace Edc {
 
-void BaseActuator::register_message( uint32_t uMessageID, ::google::protobuf::Message* pReq ) 
+void BaseActuator::register_message( uint32_t uMessageID, std::unique_ptr<BaseProtocol> pReq ) 
 { 
     if ( auto target = m_oEntryMap.find( uMessageID ); m_oEntryMap.end() == target ) {
-        auto result = m_oEntryMap.insert( 
-            std::make_pair( 
-                uMessageID, 
-                std::move( std::unique_ptr<::google::protobuf::Message>( pReq ) )
-            ) 
-        );
+        auto result = m_oEntryMap.insert( std::make_pair( uMessageID, std::move( pReq ) ) );
         if ( !result.second ) {
             throw EdcTerminationException( FrameError::ERROR_MSG_REGISTER_FAIL, 
                 "Failed to register the protocol, message id : %u", uMessageID );

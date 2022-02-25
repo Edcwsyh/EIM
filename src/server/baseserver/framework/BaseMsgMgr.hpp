@@ -69,7 +69,7 @@ public:
 
     //将Socket添加到消息管理器
     //插入成功后返回新的Socket位置
-    Socket& add_socket( Socket&& socket );
+    Socket* add_socket( Socket&& socket ) noexcept;
     //断开某个套接字
     void disconnect_socket( uint64_t ullSocketID ) noexcept;
     void disconnect_socket( Socket& socket ) noexcept;
@@ -112,7 +112,7 @@ public:
      */
     uint64_t verify_seqID( uint64_t ullSeqID ) noexcept;
     /**
-     * @description get_seqID 获取一个服务器间唯一的SeqID
+     * @description get_seqID 获取一个服务器间唯一的SeqID( 对于本进程而言 )
      *
      * @return 
      */
@@ -126,18 +126,15 @@ public:
     
 };
 
-inline Socket& BaseMsgMgr::add_socket( Socket&& socket ) {
+inline Socket* BaseMsgMgr::add_socket( Socket&& socket ) noexcept {
     std::string strIp = socket.get_ipaddress();
     int iPort = socket.get_address_data().second;
     uint64_t ullSocketID = get_socket_id( socket );
     auto oInsertRet = m_oSocketMap.insert( std::make_pair( ullSocketID, std::move( socket ) ) );
     if ( !oInsertRet.second ) {
-        throw EdcTerminationException( 
-                FrameError::ERROR_SOCKET_ALREADY_EXITS, 
-                "The socket already exists, ip : %s, port : %d", 
-                strIp.c_str(), iPort );
+        return nullptr;
     }
-    return oInsertRet.first->second;
+    return &oInsertRet.first->second;
 }
 
 inline void BaseMsgMgr::disconnect_socket( Socket& socket ) noexcept {

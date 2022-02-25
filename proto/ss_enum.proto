@@ -25,8 +25,16 @@ enum SSMessageID {
     // 服务器请求
     SS_LOGIN_REQ            = 40000; //登录请求
     SS_LOGOUT_REQ           = 40001; //登出请求
+    // 数据库相关
+    SS_QUERY_ALL_USER_REQ   = 40100; // 查询所有用户请求
+    SS_SAVE_USER_REQ        = 40101; // 保存用户数据到数据库请求
+    SS_ADD_USER_REQ         = 40102; // 新增用户请求
 
     // 服务器回包
     SS_LOGIN_RES            = 50000; //登录回包
     SS_LOGOUT_RES           = 50001; //登出回包
+    // 数据库相关
+    SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求
+    SS_SAVE_USER_RES        = 50101; // 保存用户数据到数据库请结果
+    SS_ADD_USER_RES         = 50102; // 新增用户结果
 }

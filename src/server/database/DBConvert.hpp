@@ -8,32 +8,52 @@
 #ifndef __DBCONVERT_EDC__
 #define __DBCONVERT_EDC__
 
+
+#include "user/User.hpp"
+#include "base/Singleton.hpp"
 #include "DBConfMgr.hpp"
+#include "DataBaseError.h"
+#include "base_user.pb.h"
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
+#include <mysql++/query.h>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
-namespace EIMStruct {
-    class User;
-    class Group;
-}
+//DB struct
+#include "struct/DBUser.h"
 
-namespace database{
+namespace DB{
 
-class User;
 
-class DBConvert{
+class DBConvert : public Edc::Singleton<DBConvert> {
+//Type
+public :
+    enum ErrorCode {
+        ERROR_CONNECT = DataBaseError::ENM_DB_CONVER_BEGIN, 
+    };
+
+private:
+    typedef std::pair<bool, User> package_user;
+
+    typedef ::google::protobuf::RepeatedPtrField< ::baseproto::UserInfo> PBUserList;
 //SQL statements
 private:
     constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户
     constexpr static std::string_view SQL_QUERY_ALL_GROUP = "select * from Group"; //查询所有群组
     constexpr static std::string_view SQL_QUERY_USER_DATA = "select * from UserData where ID = %u"; //查询用户数据
+
+    // 数据库相关限制
+    constexpr static uint32_t MAX_UPATE_SQL_RECORD = 100; //更新语句每次最大更新记录限制
 //Member Variables
 private:
     std::string m_configFile;
     mysqlpp::Connection m_connector;
     DBConfMgr m_dbConfMgr;
+
+    //用户哈希表
+    std::unordered_map<uint64_t, package_user> m_oUserMap;
     
 //Static Member Variables
 private:
@@ -49,29 +69,30 @@ public:
     DBConvert& operator=( DBConvert& ) = delete;
     DBConvert& operator=( DBConvert&& ) = delete;
 
-    DBConvert& instance() noexcept;
+    void init();
 
     //获取所有用户数据
-    std::vector<EIMStruct::User> get_all_user();
+    int get_all_user( PBUserList& oPBUserList ) noexcept;
+    //保存用户数据
+    // 该函数仅保存到缓存表当中，缓存表再定时写入数据库
+    int save_user( const PBUserList& oPBUserList) ;
     
-    /**
-     * @description get_chat_info 获取聊天数据
-     *
-     * @param key 聊天的数据的键值，私聊为两用户的组合键，群聊为群聊ID
-     *
-     * @return 
-     */
-    EIMStruct::ChatInfo& get_chat_info( uint64_t key );
+    //新增一个用户
+    int insert_user( const baseproto::UserInfo& oPBUser ) ;
+private :
+    //生成更新的sql语句集合 该接口暂时废弃...
+    std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;
+    //构建用户表
+    void build_user_map( mysqlpp::Query& query );
+    //入库函数
+    void save_user_to_database();
+
+    
 //Static Member Function
 public:
     
 };
 
-inline DBConvert& DBConvert::instance() noexcept {
-    // C++11后保证 static是线程安全的
-    static DBConvert dbConvert( FILE_CONFIGURE );
-    return dbConvert;
-}
 
 }
 #endif

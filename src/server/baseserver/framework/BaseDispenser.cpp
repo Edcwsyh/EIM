@@ -6,7 +6,7 @@
 */
 
 #include "BaseMsgMgr.hpp"
-#include "base_message.pb.h"
+#include "base/Singleton.hpp"
 #include "cs_enum.pb.h"
 #include "BaseDispenser.hpp"
 #include "BaseActuator.hpp"
@@ -39,7 +39,7 @@ void BaseDispenser::run() {
         try {
             auto msg = m_oEPollMgr.wait( 10 );
             for ( auto [ events, socket ] : msg ) {
-                handle_epoll( events, socket );
+                handle_epoll( events, *socket );
             }
         } catch ( BaseException& e ) {
             BASE_LOG_ERR( "error code %d | %s", e.get_error_code(), e.what() );
@@ -50,15 +50,15 @@ void BaseDispenser::run() {
 }
 
 // epoll处理
-void BaseDispenser::handle_epoll( int events, Socket* socket ) {
-    if ( socket->get_fd() == m_oServer.get_fd() ) {
-        handle_connect_request( *socket );
+void BaseDispenser::handle_epoll( int events, Socket& socket ) {
+    if ( socket.get_fd() == m_oServer.get_fd() ) {
+        handle_connect_request( socket );
     } else  if ( events & EPOLLOUT ){
         // 处理业务请求
-        handle_business_request( *socket );
+        handle_business_request( socket );
     } else {
         LOG_ERR( "Framework exception, socket fd : %d, id address : %s, error no : %d", 
-                socket->get_fd(), socket->get_ipaddress().c_str(), errno );
+                socket.get_fd(), socket.get_ipaddress().c_str(), errno );
     }
 }
 
@@ -80,7 +80,7 @@ void BaseDispenser::handle_business_request( Socket& client ) {
     BaseActuator& oActuator = get_actuator( oCSPkg.head().megid() );
     ::google::protobuf::Message& oCSReq = oActuator.get_request_entry( oCSPkg.head().megid() );
     oCSReq.ParseFromString( oCSPkg.data() ); //反序列化实体请求
-    oActuator.handle_message( oCSPkg.head().megid(), oCSPkg.head().seqid(), oCSReq, client); //处理请求
+    oActuator.handle_message( oCSPkg.head(), oCSReq, client); //处理请求
     //构建回包数据 回包由处理函数发送
     //cs::CSHead *pCSHead = oCSPkg.mutable_head();
     //if ( !pCSHead ) {
@@ -99,16 +99,20 @@ void BaseDispenser::handle_business_request( Socket& client ) {
 
 //处理新连接请求
 void BaseDispenser::handle_connect_request( Socket& socket ) {
-    //使用智能指针，确保离开该作用域时一定会释放Socket对象
-    std::unique_ptr<Socket> pAutoClient( new Socket( std::move( socket.accept() ) ) );
-    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, *pAutoClient );
-    //注册到epoll时未发生异常，此时释放智能指针对Socket对象的所有权
-    Socket* pClient = pAutoClient.release();
+    Socket* pSocket = Singleton<BaseMsgMgr>::instance().add_socket( std::move( socket ) );
+    if ( !pSocket ) {
+        LOG_ERR( "Failed to add a socket, ip : %s", socket.get_ipaddress().c_str() );
+        return;
+    }
+    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, *pSocket );
 }
 
 //断开某一连接
 void BaseDispenser::disconnect( Socket* socket  ) {
+    //先从epoll中移除
     m_oEPollMgr.delete_event( *socket  );
+    //从消息管理器中移除
+    Singleton<BaseMsgMgr>::instance().disconnect_socket( *socket );
     delete socket;
 }
 

@@ -49,7 +49,7 @@ protected:
     //将通过ID获取用户
     BaseUser* get_base_user( uint64_t ullUserID ) const noexcept;
     //将某个用户添加到哈希表
-    void add_base_user( std::unique_ptr<BaseUser> user ) ;
+    BaseUser* add_base_user( std::unique_ptr<BaseUser> user ) noexcept;
     //将某个用户用哈希表中移除
 //Static Member Function
 public:
@@ -61,12 +61,14 @@ inline BaseUser* BaseUserMgr::get_base_user( uint64_t ullUserID ) const noexcept
     return m_oUserMap.end() == oTarget ? nullptr : oTarget->second.get();
 }
 
-inline void BaseUserMgr::add_base_user( std::unique_ptr<BaseUser> user ) {
+inline BaseUser* BaseUserMgr::add_base_user( std::unique_ptr<BaseUser> user ) noexcept {
     auto oRes = m_oUserMap.insert( std::make_pair( user->get_userid(), std::move( user ) ) );
     if ( !oRes.second ) {
-        throw EdcLogException( -1, "A conflict occurred while inserting a user hash table, user id : %llu", 
-                oRes.first->second->get_userid() );
+        LOG_ERR( "A conflict occurred while inserting a user hash table, user info : %s", 
+                oRes.first->second->debug_info().c_str() );
+        return nullptr;
     }
+    return oRes.first->second.get();
 }
 
 }
