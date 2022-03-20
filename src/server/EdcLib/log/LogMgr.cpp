@@ -21,7 +21,7 @@ void LogMgr::write( Edc::Logger::LogLevel logLevel, const char* fmt, ... ) noexc
     }
 //若定义日志安全宏，则进行判断
 #ifdef __EDC_LOG_SECURITY__
-    if ( !m_oLoggerList[logLevel].first ) {
+    if ( !m_oLoggerList[logLevel].get() ) {
         std::cerr << "Unregistered log level,  level : " << logLevel << std::endl;
         return;
     }

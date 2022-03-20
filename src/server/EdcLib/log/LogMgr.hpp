@@ -35,9 +35,9 @@ protected:
     uint16_t m_uLogLevel;
     //地址验证器，辅助验证某个日志对象是否重复注册
     //定义日志安全宏时生效
-#ifdef __EDC_LOG_SECURITY__
-    std::unordered_set<Logger*> m_oValidator;
-#endif
+//#ifdef __EDC_LOG_SECURITY__
+//    std::unordered_set<Logger*> m_oValidator;
+//#endif
     
 //Static Member Variables
 protected:
@@ -45,7 +45,7 @@ protected:
 //Member Function
 public:
     LogMgr() = default;
-    virtual ~LogMgr();
+    virtual ~LogMgr() = default;
     /**
      * @description register_level 注册一个日志等级
      *

@@ -8,7 +8,6 @@
 #include "EPoll.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
-#include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 #include <sys/epoll.h>
 #include <unistd.h>

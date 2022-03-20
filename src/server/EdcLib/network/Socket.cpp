@@ -11,7 +11,6 @@
 #include <sys/socket.h>
 #include <utility>
 #include "exception/LogException.hpp"
-#include "exception/NetworkException.hpp"
 #include "Socket.hpp"
 
 namespace Edc{
