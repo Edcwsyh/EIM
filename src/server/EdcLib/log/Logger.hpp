@@ -16,6 +16,7 @@
 #include <locale>
 #include <mutex>
 #include <initializer_list>
+#include "tools/TimeTools/TimeTools.hpp"
 
 namespace Edc{
 
@@ -36,12 +37,13 @@ public:
 public :
     static constexpr size_t SIZE_BUF = 64;
     static constexpr size_t SIZE_FMT_BUF = 1024;
+    static constexpr const char* TIME_FMT = "[%Y-%m_%d %H:%M:%S] : ";
 
 //Member Variables
 private:
     std::ofstream m_writer; //输出文件
     std::string m_logPath;   //文件路径
-    std::array<char, SIZE_BUF> m_buf;  //缓冲区
+    //std::array<char, SIZE_BUF> m_buf;  //缓冲区
 
     std::mutex *m_bufferLock; //缓冲锁
     std::mutex *m_writerLock; //文件锁
@@ -86,7 +88,7 @@ public:
     /**
      * @descripe 格式化当前时间, 并把结果保存为字符串s_buf
      */
-    const char* fmt_current_time() noexcept;
+    std::string fmt_current_time() noexcept;
     
     /**
      * @description 启用或禁用某个锁, 
@@ -99,7 +101,7 @@ public:
     const std::string& get_file_path() const noexcept { return m_logPath; }
 private :
      //@descripe 格式化当前时间, 并把结果保存为字符串s_buf
-    const char* _fmt_current_time() noexcept;
+    //const char* _fmt_current_time() noexcept;
 //Static Member Function
 public:
 };
@@ -109,12 +111,8 @@ inline void Logger::clear() noexcept {
     m_writer.open( m_logPath, std::ios::out | std::ios::trunc );
 }
 
-inline const char* Logger::fmt_current_time() noexcept {
-    if ( m_bufferLock ) {
-        std::lock_guard<std::mutex> bufferLock( *m_bufferLock );
-        return _fmt_current_time();
-    }
-    return _fmt_current_time();
+inline std::string Logger::fmt_current_time() noexcept {
+    return TimeTools::instance().strfmttime_safe( ::time(0), TIME_FMT );
 }
 
 }

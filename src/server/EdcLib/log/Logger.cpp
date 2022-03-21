@@ -48,16 +48,16 @@ Logger::~Logger(){
     }
 }
 
-const char* Logger::_fmt_current_time() noexcept {
-    time_t currentTime = time( nullptr );
-    currentTime += 28800;
-    struct tm* sysTime = gmtime( &currentTime );
-    snprintf( m_buf.data(), sizeof(char) * SIZE_BUF, "[%d-%02d-%02d %02d:%02d:%02d] : ", 
-                sysTime->tm_year + 1900, sysTime->tm_mon + 1, 
-                sysTime->tm_mday, sysTime->tm_hour, 
-                sysTime->tm_min, sysTime->tm_sec);
-    return m_buf.data();
-}
+//const char* Logger::_fmt_current_time() noexcept {
+//    time_t currentTime = time( nullptr );
+//    currentTime += 28800;
+//    struct tm* sysTime = gmtime( &currentTime );
+//    snprintf( m_buf.data(), sizeof(char) * SIZE_BUF, "[%d-%02d-%02d %02d:%02d:%02d] : ", 
+//                sysTime->tm_year + 1900, sysTime->tm_mon + 1, 
+//                sysTime->tm_mday, sysTime->tm_hour, 
+//                sysTime->tm_min, sysTime->tm_sec);
+//    return m_buf.data();
+//}
 
 void Logger::write( std::initializer_list<std::string_view> infoList , LogLevel logLevel ) {
     //判断日志等级是否合法
