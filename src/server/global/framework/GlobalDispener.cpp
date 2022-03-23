@@ -6,9 +6,12 @@
 */
 
 #include "GlobalDispener.hpp"
+#include "BaseMsgMgr.hpp"
 #include "GlobalMsgMgr.hpp"
 #include "ConfigMgr.hpp"
+#include "base/Singleton.hpp"
 #include "network/Socket.hpp"
+#include "login/LoginActuator.hpp"
 
 namespace EIM {
 
@@ -18,17 +21,9 @@ void GlobalDispener::init() {
     int iPort = stConfigMgr.get_ivalue("port");
     m_oServer = std::move( Edc::Socket( strIp, iPort ) );
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
-}
 
-void GlobalDispener::handle_connect_request( Edc::Socket& oServer ) {
-    //将client Socket放到MgsMgr当中
-    Edc::Socket& oClient = GlobalMsgMgr::instance().add_socket( std::move( oServer.accept() ) );
-    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, oClient );
-}
-
-void GlobalDispener::disconnect( Edc::Socket* socket ) {
-    m_oEPollMgr.delete_event( *socket ); //从epoll中删除
-    GlobalMsgMgr::instance().delete_socket( *socket ); //从消息管理器当中删除
+    // TODO 执行器初始化
+    LoginActuator::instance().init();
 }
 
 }

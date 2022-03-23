@@ -60,9 +60,11 @@ public:
 private:
     // 处理登录回包实体
     void proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, cs::CSLoginRes& stRes ) const;
+    //database 进程回包
+    void proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode );
 
     //处理注册请求实体
-    int proc_register( const cs::CSRegisterReq& oCSReq, cs::CSRegisterRes& oCSRes, uint32_t uSeqID );
+    int proc_register( const cs::CSRegisterReq& oCSReq, uint64_t ullSocketID, uint32_t uSeqID );
     //处理登录请求实体
     int proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, uint64_t ullSocketID, uint32_t uSeqID );
     //处理登出请求实体

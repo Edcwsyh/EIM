@@ -46,7 +46,9 @@ public:
 
     bool is_online() const noexcept { return m_ullSocketID; }
 
-    std::string debug_info() const noexcept;
+    virtual std::string debug_info() const noexcept override;
+    virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
+    virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
 
     //setter
 private:

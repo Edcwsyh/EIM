@@ -45,6 +45,7 @@ protected:
     ServerList m_oServerList; //服务器集合
     std::unordered_map<uint64_t, BaseServer*> m_oMaskMap; //服务器ID集合
     ServerList::iterator m_pIter; //服务器集合迭代器
+    std::string m_password; //服务器密码
     
 //Static Member Variables
 protected:
@@ -57,6 +58,8 @@ public:
     virtual ~BaseServerMgr() = default;
     BaseServerMgr& operator=( BaseServerMgr& ) = default;
     BaseServerMgr& operator=( BaseServerMgr&& ) = default;
+
+    const std::string& get_server_password() const noexcept { return m_password; }
 
     // 获取一个空闲的服务器
     virtual BaseServer& get_server() { return get_base_server(); };

@@ -7,6 +7,7 @@
 
 #include "LoginActuator.hpp"
 #include "BaseActuator.hpp"
+#include "base_message.pb.h"
 #include "cs_enum.pb.h"
 #include "ss_enum.pb.h"
 #include "cs_login.pb.h"
@@ -30,20 +31,20 @@ void LoginActuator::init() {
     LoginMgr::instance().init();
 }
 
-void LoginActuator::handle_message( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket ) {
+void LoginActuator::handle_message( const baseproto::DataHead& oCSHead, const BaseProtocol& oCSReq, Edc::Socket& socket ) {
     try {
-        uint32_t uProtocolType = get_protocol_type( uMessageID );
+        uint32_t uProtocolType = get_protocol_type( oCSHead.megid() );
         switch ( uProtocolType ) {
             case Edc::BaseActuator::ENM_TYPE_CLIENT_REQUEST : 
-                handle_request( uSeqID, uMessageID, oCSReq, socket );
+                handle_request( oCSHead.seqid(), oCSHead.megid(), oCSReq, socket );
                 break;
             case Edc::BaseActuator::ENM_TYPE_SERVER_RESULT :
-                handle_back_package( uSeqID, uMessageID, oCSReq, GlobalMsgMgr::instance().get_socket_id( socket ) );
+                handle_back_package( oCSHead.seqid(), oCSHead.megid(), oCSReq, GlobalMsgMgr::instance().get_socket_id( socket ) );
             default : 
                 throw EdcLogException(
                     LoginError::ERROR_REFUSED_PROTOCOL_TYPE, 
                     "Refuse to process this type of protocol, protocol type : %u, message id : %u", 
-                    uProtocolType, uMessageID
+                    uProtocolType, oCSHead.megid()
                 );
         }
     } catch ( Edc::BaseException& e ) {
@@ -54,7 +55,7 @@ void LoginActuator::handle_message( uint32_t uSeqID, uint32_t uMessageID, BasePr
     }
 }
 
-void LoginActuator::handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket) {
+void LoginActuator::handle_request(uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, Edc::Socket& socket) {
     uint64_t uSocketID = GlobalMsgMgr::instance().get_socket_id( socket );
     switch ( uMessageID ) {
         case cs::CS_REGISTER_REQ: //注册请求
@@ -78,7 +79,7 @@ void LoginActuator::handle_request(uint32_t uSeqID, uint32_t uMessageID, BasePro
     }
 }
 
-void LoginActuator::handle_back_package( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSRes, uint32_t ullSocketID )
+void LoginActuator::handle_back_package( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint32_t ullSocketID )
 {
     switch ( uMessageID ) {
         case ss::SS_LOGIN_RES : 

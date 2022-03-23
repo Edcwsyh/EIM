@@ -10,6 +10,7 @@
 
 #include "BaseUser.hpp"
 #include "BaseUserMgr.hpp"
+#include "database/GlobalDBMgr.hpp"
 #include "framework/GlobalErrorCode.h"
 #include "GlobalUser.hpp"
 #include "base/Singleton.hpp"
@@ -67,11 +68,14 @@ public:
     void update_socket_id( GlobalUser& oUser, uint64_t ullNewSocketID ) noexcept;
     //删除SocketID
     void erase_socket_id( uint64_t ullSocketID ) noexcept;
+    //删除用户
     virtual void erase_user(uint64_t ullUserID) noexcept override;
+    void erase_user( const std::string& account ) noexcept;
+    //插入用户
     void insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept;
 
     void build_account_and_socket(); //构建账号表和Socket表
-    void build_base(); //构建基础表
+    void build_base( const GlobalDBMgr::PBUserList& oPBUserList ); //构建基础表
 //Static Member Function
 public:
     

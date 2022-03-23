@@ -5,14 +5,17 @@
     > Created Time: 2022年01月26日 星期三 14时38分33秒
 */
 
+#include "BaseMsgMgr.hpp"
 #include "BaseServer.hpp"
 #include "LoginActuator.hpp"
 #include "LoginMgr.hpp"
+#include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_enum.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "framework/GlobalServer.hpp"
+#include "database/GlobalDBMgr.hpp"
 #include "ss_enum.pb.h"
 #include "cs_login.pb.h"
 #include "ss_login.pb.h"
@@ -31,19 +34,18 @@ namespace EIM {
 void LoginMgr::init() {
     LoginActuator& oActuator = LoginActuator::instance();
     //TODO 注册请求函数
-    oActuator.register_message( cs::CS_REGISTER_REQ, new cs::CSRegisterReq);
-    oActuator.register_message( cs::CS_LOGIN_REQ, new cs::CSLoginReq);
-    oActuator.register_message( cs::CS_LOGOUT_REQ, new cs::CSLogoutReq);
+    oActuator.register_message( cs::CS_REGISTER_REQ, std::make_unique<cs::CSRegisterReq>() );
+    oActuator.register_message( cs::CS_LOGIN_REQ, std::make_unique<cs::CSLoginReq>() );
+    oActuator.register_message( cs::CS_LOGOUT_REQ, std::make_unique<cs::CSLogoutReq>() );
 }
 
 //注册请求
 void LoginMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSRegisterReq& stReq ) 
 {
-    //先判断账号是否重复注册
-    cs::CSRegisterRes stRes;
-    int iRet = proc_register( stReq, stRes, uSeqID );
+    int iRet = proc_register( stReq, ullSocketID, uSeqID );
     //若发生错误, 则填充并回包
     if ( iRet ) {
+        cs::CSRegisterRes stRes;
         stRes.set_error( iRet );
         GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_REGISTER_RES, uSeqID, stRes ); //发送数据
     }
@@ -80,7 +82,7 @@ void LoginMgr::handle_logout_req( uint32_t uSeqID, uint64_t ullSocketID, const c
 }
 
 //处理注册请求
-int LoginMgr::proc_register( const cs::CSRegisterReq& oCSReq, cs::CSRegisterRes& oCSRes, uint32_t uSeqID ) {
+int LoginMgr::proc_register( const cs::CSRegisterReq& oCSReq, uint64_t ullSocketID, uint32_t uSeqID ) {
     auto oUserInfo = oCSReq.userinfo();
     //先查找是否存在相同的用户
     GlobalUser* pUser = 
@@ -90,11 +92,8 @@ int LoginMgr::proc_register( const cs::CSRegisterReq& oCSReq, cs::CSRegisterRes&
                 oUserInfo.account().c_str() );
         return ERR_EXIST_USER;
     }
-    //先新增一User对象(占位), 后续注册完成后完善信息
-    std::unique_ptr<GlobalUser> pNewUser( new GlobalUser );
-    pNewUser->set_account( oUserInfo.account() );
-    GlobalUserMgr::instance().insert_user( std::move( pNewUser ) );
-    //TODO 请求数据库注册新的用户
+    //请求数据库注册新的用户
+    GlobalDBMgr::instance().create_user( ullSocketID, uSeqID, oUserInfo );
     return 0;
 }
 
@@ -189,7 +188,6 @@ void LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& st
 }
 
 void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq ) const noexcept {
-    //TODO 继续完善
     GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( stReq.userid() );
     if ( !pUser ) {
         //理论上不可能执行到这
@@ -215,6 +213,13 @@ void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq 
         // 用户登录Service进程
         user_login_to_service( uSeqID, pUser->get_userid() );
     }
+}
+
+
+void LoginMgr::proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode ) {
+    cs::CSRegisterRes oCSRes;
+    oCSRes.set_error( iRetCode );
+    Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( ullClientSocketID, cs::CS_REGISTER_RES, uSeqID, oCSRes );
 }
 
 }

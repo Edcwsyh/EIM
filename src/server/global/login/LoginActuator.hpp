@@ -10,6 +10,7 @@
 
 #include "BaseActuator.hpp"
 #include "base/Singleton.hpp"
+#include "base_message.pb.h"
 #include "network/Socket.hpp"
 #include "framework/GlobalErrorCode.h"
 #include <functional>
@@ -54,15 +55,15 @@ public:
     ~LoginActuator() = default;
     LoginActuator& operator=( LoginActuator& ) = default;
 
-    virtual void handle_message(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket );
+    virtual void handle_message(const baseproto::DataHead& oCSHead, const BaseProtocol& oCSReq, Edc::Socket& socket ) override;
 
     //处理请求类协议
-    void handle_request(uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSReq, Edc::Socket& socket);
+    void handle_request(uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, Edc::Socket& socket);
 
     //处理回包类协议
-    void handle_back_package( uint32_t uSeqID, uint32_t uMessageID, BaseProtocol& oCSRes, uint32_t ullSocketID );
+    void handle_back_package( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint32_t ullSocketID );
 
-    virtual void init();
+    virtual void init() override;
 //Static Member Function
 public:
     

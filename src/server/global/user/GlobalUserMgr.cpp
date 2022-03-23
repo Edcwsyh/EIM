@@ -6,20 +6,31 @@
 */
 
 #include "GlobalUserMgr.hpp"
+#include "database/GlobalDBMgr.hpp"
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "user/GlobalUser.hpp"
+#include <memory>
 #include <utility>
 
 namespace EIM {
 
 void GlobalUserMgr::init() {
-    build_base();
-    build_account_and_socket();
+    GlobalDBMgr::instance().query_all_user();
 }
 
-void GlobalUserMgr::build_base() {
-    //TODO 从数据库中读取用户数据
+void GlobalUserMgr::build_base( const GlobalDBMgr::PBUserList& oPBUserList ) {
+    for ( auto& oUser : oPBUserList ) {
+        auto pUser = std::make_unique<GlobalUser>();
+        pUser->from_protocol_user( oUser );
+        auto oInsertRes = m_oUserMap.emplace( pUser->get_userid(), std::move( pUser ) );
+        if ( oInsertRes.second ) {
+            LOG_ERR( "A conflict occurred while building a hash table, user id : %lu, insert : %s, exits : %s", 
+                oUser.userid(), oUser.ShortDebugString().c_str(), 
+                oInsertRes.first->second->debug_info().c_str() 
+            );
+        }
+    }
 }
 
 void GlobalUserMgr::build_account_and_socket() {
@@ -93,6 +104,12 @@ void GlobalUserMgr::update_socket_id( GlobalUser& oUser, uint64_t ullNewSocketID
 }
 
 void GlobalUserMgr::erase_socket_id( uint64_t ullSocketID ) noexcept {
+    GlobalUser* pUser = get_user_by_socketid( ullSocketID );
+    if ( !pUser ) {
+        LOG_ERR( "User not found, socketid : %lu", ullSocketID );
+        return;
+    }
+    pUser->set_socket_id( 0 );
     m_oUserSocketMap.erase( ullSocketID );
 }
 
@@ -107,6 +124,13 @@ void GlobalUserMgr::erase_user( uint64_t ullUserID ) noexcept {
     m_oUserAccountMap.erase( pUser->get_account() );
     //最后删除主表
     m_oUserMap.erase( ullUserID );
+}
+
+void GlobalUserMgr::erase_user( const std::string& account ) noexcept {
+    GlobalUser* pUser = get_user_by_account( account );
+    if ( pUser ) {
+        erase_user( pUser->get_userid() );
+    }
 }
 
 }

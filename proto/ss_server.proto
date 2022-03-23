@@ -1,0 +1,16 @@
+syntax="proto3";
+
+package ss;
+
+// SS_REGISTER_SERVER_REQ 注册服务器
+message SSRegisterServerReq {
+    //注册的服务器类型
+    uint32 ServerType = 1;
+    //服务器密码(暂时使用密码验证...)
+    string password = 2;
+}
+
+// SS_REGISTER_SERVER_RES 注册服务器
+message SSRegisterServerRes {
+    int32 RetCode = 1; //错误码
+}

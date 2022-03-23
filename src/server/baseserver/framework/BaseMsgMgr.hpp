@@ -62,9 +62,8 @@ protected:
 protected:
     
 //Member Function
-protected:
-    BaseMsgMgr() = default;
 public:
+    BaseMsgMgr() = default;
     ~BaseMsgMgr() = default;
 
     //将Socket添加到消息管理器

@@ -17,7 +17,7 @@ Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
     //前4字节记录该消息的总长度
     //读取消息结构
     if ( readSize > NETWORK_MAX_SOCKET_BUFFER ) {
-        throw EdcLogException( "The received data exceeded the system limit, max data : %u, current data : %u", 
+        throw EdcLogException( -1, "The received data exceeded the system limit, max data : %u, current data : %u", 
                 NETWORK_MAX_SOCKET_BUFFER, readSize );
     }
     readSize = socket.read( buffer, dataSize );
@@ -30,7 +30,7 @@ Socket& operator<<( Socket& socket, const baseproto::DataPkg& csPkg ) {
     size_t writeSize = csPkg.ByteSizeLong();
     if ( writeSize > NETWORK_MAX_SOCKET_BUFFER ) {
         throw EdcLogException( 
-                "Too much data needs to be written, max : %u, write data : %u, message info : %s, ip : %s", 
+                -1, "Too much data needs to be written, max : %u, write data : %u, message info : %s, ip : %s", 
                 NETWORK_MAX_SOCKET_BUFFER, writeSize, csPkg.ShortDebugString().c_str(), 
                 socket.get_ipaddress().c_str() );
     }

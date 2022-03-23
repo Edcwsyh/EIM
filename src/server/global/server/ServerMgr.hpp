@@ -1,0 +1,62 @@
+/*
+    > File Name: ServerMgr.hpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: 2022年03月23日 星期三 14时22分56秒
+*/
+
+#ifndef __SERVERMGR_EDC__
+#define __SERVERMGR_EDC__
+
+#include "FrameworkErrorCode.h"
+#include "ServerActuator.hpp"
+#include "base/Singleton.hpp"
+#include "framework/GlobalServer.hpp"
+#include "ss_server.pb.h"
+#include <memory>
+
+namespace EIM {
+
+class ServerMgr : public Edc::Singleton<ServerMgr> {
+//Type
+public:
+private:
+    enum ErrorCode {
+        //验证密码错误 803000
+        ERR_PASSWORD = ::ErrorCode::ENM_BASE_SERVER_MGR_START,
+        ERR_SERVER_TYPE, // 803001 服务器类型错误
+        ERR_SERVER_ALREADY_EXIST, //803002 服务器已存在
+    };
+    
+//Constant
+public:
+protected:
+    
+//Member Variables
+protected:
+    
+//Static Member Variables
+protected:
+    
+//Member Function
+public:
+    ServerMgr() = default;
+    explicit ServerMgr( ServerMgr& ) = delete;
+    explicit ServerMgr( ServerMgr&& ) = delete;
+    ~ServerMgr() = default;
+    ServerMgr& operator=( ServerMgr& ) = delete;
+    ServerMgr& operator=( ServerMgr&& ) = delete;
+
+    void handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq );
+    int proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes oRes, uint64_t ullSocketID );
+
+    //注册Database进程
+    int register_database_server( std::unique_ptr<GlobalServer>&& pServer );
+//Static Member Function
+public:
+    
+};
+
+}
+
+#endif

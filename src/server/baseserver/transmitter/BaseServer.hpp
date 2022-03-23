@@ -30,7 +30,7 @@ protected:
     //uint64_t ullServerID; //服务器ID
     //服务器的ID便是套接字ID
     uint64_t m_ullSocketID; //套接字ID
-    ServerType m_uServerType; //服务器类型
+    uint32_t m_uServerType; //服务器类型
     
 //Static Member Variables
 protected:
@@ -47,11 +47,11 @@ public:
     //setter 
     void set_server_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };
     void set_socket_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };
-    void set_server_type( ServerType uServerType ) noexcept { m_uServerType = uServerType; };
+    void set_server_type( uint32_t uServerType ) noexcept { m_uServerType = uServerType; };
     //getter
     uint64_t get_server_id() const noexcept { return m_ullSocketID; };
     uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
-    ServerType get_server_type() const noexcept { return m_uServerType; };
+    uint32_t get_server_type() const noexcept { return m_uServerType; };
 
 //Static Member Function
 public:

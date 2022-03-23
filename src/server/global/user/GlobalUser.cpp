@@ -17,4 +17,10 @@ std::string GlobalUser::debug_info() const noexcept {
     return buffer;
 }
 
+void GlobalUser::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept {
+    oCSUser.set_userid( m_ullUserID );
+    oCSUser.set_account( m_account );
+    oCSUser.set_passowrd( m_password );
+}
+
 }

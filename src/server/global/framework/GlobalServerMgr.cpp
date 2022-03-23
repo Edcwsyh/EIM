@@ -20,7 +20,7 @@ GlobalServer& GlobalServerMgr::get_server_by_id( uint64_t ullServerID ) const {
 }
 
 void GlobalServerMgr::close_server_socket( uint64_t ullSocketID ) {
-    GlobalMsgMgr::instance().delete_socket( ullSocketID );
+    GlobalMsgMgr::instance().disconnect_socket( ullSocketID );
 }
 
 }
