@@ -1,0 +1,64 @@
+/*
+    > File Name: InitTools.cpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: Fri Mar 25 17:36:43 2022
+*/
+
+#include "InitTools.hpp"
+#include "exception/EdcBaseException.hpp"
+#include "exception/LogException.hpp"
+#include "log/LogMgr.hpp"
+#include "log/Logger.hpp"
+#include "ConfigMgr.hpp"
+#include <array>
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <memory>
+
+namespace Edc {
+
+void InitTools::system_init() const noexcept {
+    try {
+        config_init();
+        log_module_init();
+    } catch ( Edc::BaseException& e ) {
+        e.exec();
+        exit( EXIT_FAILURE );
+    } catch ( std::exception& e ) {
+        std::cout << "System error " << e.what() << std::endl;
+        exit( EXIT_FAILURE );
+    }
+}
+
+//配置器初始化
+void InitTools::config_init() const {
+    ConfigMgr::instance().read_file( m_oConfigFilePath, true );
+}
+
+// begin: 日志模块初始化
+#define make_shared_logger( logLevel, bThread ) std::make_shared<Logger>( oFiles[logLevel], logLevel, bThread )
+
+void InitTools::log_module_init() const  {
+    std::array<std::string, Logger::__ENM_LOG_LEVEL_NUM> oFiles = {
+        nullptr, //none日志没有文件
+        "/tmp/" + m_oProcessName + "_error.log", 
+        "/tmp/" + m_oProcessName + "_warning.log", 
+        "/tmp/" + m_oProcessName + "_info.log", 
+        "/tmp/" + m_oProcessName + "_info.log", 
+    };
+    std::shared_ptr<Logger> pInfo = make_shared_logger( Logger::ENM_LOG_LEVEL_INFO, true );
+    std::shared_ptr<Logger> pWarning = make_shared_logger( Logger::ENM_LOG_LEVEL_WARNING, true );
+    std::shared_ptr<Logger> pError = make_shared_logger( Logger::ENM_LOG_LEVEL_ERROR, true );
+    LogMgr::instance().register_level( Logger::ENM_LOG_LEVEL_INFO, pInfo );
+    LogMgr::instance().register_level( Logger::ENM_LOG_LEVEL_DEBUG, pInfo ); //debug日志与info共用
+    LogMgr::instance().register_level( Logger::ENM_LOG_LEVEL_WARNING, pWarning );
+    LogMgr::instance().register_level( Logger::ENM_LOG_LEVEL_ERROR, pError );
+    const std::string& sLogLevel = ConfigMgr::instance().get_value( "log_level" ); //根据配置文件设置日志等级
+    LogMgr::instance().set_log_level( Logger::get_log_level( sLogLevel.c_str() ) );
+}
+
+//end : 日志模块初始化
+
+}

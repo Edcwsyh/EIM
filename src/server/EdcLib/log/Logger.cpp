@@ -7,7 +7,9 @@
 
 #include "Logger.hpp"
 #include "LogErrorCode.h"
+#include "base/Singleton.hpp"
 #include "exception/EdcBaseException.hpp"
+#include "tools/String/StringTools.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cwchar>
@@ -23,19 +25,32 @@ namespace Edc{
 
 Logger::Logger():m_bufferLock( nullptr ), m_writerLock( nullptr ), m_logLevel( Logger::ENM_LOG_LEVEL_INFO ) {  }
 
-Logger::Logger( const char* logPath, Logger::LogLevel logLevel, bool multithreading ):
+Logger::Logger( std::string_view logPath, Logger::LogLevel logLevel, bool multithreading ):
     m_logPath( logPath ), m_bufferLock( nullptr ), m_writerLock( nullptr ), m_logLevel( logLevel )
 {
     m_writer.open( m_logPath, std::ios::app );
     if ( !m_writer ) {
         throw EdcTerminationException( LogError::ERROR_OPEN_FILE, 
-            "File opening failure, file : %s ", logPath );
+            "File opening failure, file : %s ", m_logPath.c_str() );
     }
     //若指定线程安全，则初始化锁
     if ( multithreading ) {
         m_bufferLock = new std::mutex;
         m_writerLock = new std::mutex;
     }
+}
+
+Logger::LogLevel Logger::get_log_level( const char* level) noexcept {
+    uint32_t logLevel = ENM_LOG_LEVEL_NONE;
+    std::string tmp;
+    for ( ;logLevel < __ENM_LOG_LEVEL_NUM; ++logLevel ) {
+        tmp = m_logLevelMap[logLevel];
+        tmp = Edc::Singleton<StringTools>::instance().midstr( tmp, "\\[", "]" );
+        if ( tmp == level ) {
+            break;
+        }
+    }
+    return static_cast<LogLevel>( logLevel );
 }
 
 Logger::~Logger(){

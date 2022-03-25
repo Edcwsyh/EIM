@@ -40,8 +40,12 @@
              2.修复EdcLib中的部分问题
 2022-03-21 : 1.新增时间工具模块
              2.将EdcLib::Log中的时间替换成新的时间模块
-2022-03-21 : 1.新增Global::ServerMgr模块
+2022-03-23 : 1.新增Global::ServerMgr模块
              2.修改Global部分基础代码, 使其兼容新的框架
+2022-03-25 : 1.新增Edclib::StringTools工具类
+             2.修改ConfigMgr代码, 使其使用StringTools处理字符串
+             3.重写Exception与Log模块的部分逻辑
+             4.新增InitTools, 用于初始化服务器系统
 
 
 

@@ -1,0 +1,79 @@
+/*
+    > File Name: User.hpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: 2022年02月21日 星期一 11时34分31秒
+*/
+
+#ifndef __USER_EDC__
+#define __USER_EDC__
+
+#include "BaseUser.hpp"
+#include <cstdint>
+#include <string>
+#include <string_view>
+
+namespace Edc {
+
+class User : public BaseUser {
+//Type
+public:
+    
+//Constant
+public:
+protected:
+    
+//Member Variables
+protected:
+    std::string m_sAccount;
+    std::string m_sName;
+    std::string m_sPassword;
+    uint8_t     m_bGender;
+    uint64_t    m_ullBirthday;
+    uint64_t    m_ullSocketID;
+    
+//Static Member Variables
+protected:
+    
+//Member Function
+public:
+    User() = default;
+    User( User& ) = delete;
+    explicit User( User&& ) = default;
+    ~User() = default;
+    User& operator=( User& ) = default;
+    User& operator=( User&& ) = default;
+
+    User( uint32_t ID, std::string_view account, std::string_view name, std::string_view password, 
+          uint32_t m_gender, uint64_t m_birthday  );
+
+    // get
+    const std::string& get_account() const noexcept { return m_sAccount; };
+    const std::string& get_name() const noexcept { return m_sName; };
+    const std::string& get_password() const noexcept { return m_sPassword; };
+    uint8_t get_gender() const noexcept { return m_bGender; };
+    uint64_t get_birthday() const noexcept { return m_ullBirthday; };
+    uint64_t get_socketid() const noexcept { return m_ullSocketID; };
+
+    // set
+    void set_account( std::string_view account ) noexcept { m_sAccount = account; };
+    void set_name( std::string_view name ) noexcept { m_sName = name; };
+    void set_password( std::string_view password ) noexcept { m_sPassword = password; };
+    void set_gender( uint8_t gender ) noexcept { m_bGender = gender; };
+    void set_birthday( uint64_t birthday ) noexcept { m_ullBirthday = birthday; };
+    void set_socketid( uint64_t socketid ) noexcept { m_ullSocketID = socketid; };
+
+    //转化为协议对象
+    virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
+    // 从协议对象转换
+    virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
+    //调试信息
+    virtual std::string debug_info() const noexcept override;
+
+//Static Member Function
+public:
+    
+};
+
+}
+#endif

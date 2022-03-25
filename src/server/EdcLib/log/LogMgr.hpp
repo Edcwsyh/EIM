@@ -78,10 +78,15 @@ inline void LogMgr::register_level( Logger::LogLevel logLevel, std::shared_ptr<L
     }                                                               \
 }
 
-#define LOG_ERR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_ERROR, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_WAR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_WARNING,"%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_DBG( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_DEBUG, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
-#define LOG_INFO( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_INFO, "%s::%s:%u : " _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_ERR( _fmt, _args... ) __LOG_ERR( _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_WAR( _fmt, _args... ) __LOG_WAR( _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_DBG( _fmt, _args... ) __LOG_DBG( _fmt, __FILE__, __func__, __LINE__, ##_args )
+#define LOG_INFO( _fmt, _args... ) __LOG_INFO( _fmt, __FILE__, __func__, __LINE__, ##_args )
+
+#define __LOG_ERR( _fmt, _file, _func, _line, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_ERROR, "%s::%s:%u : " _fmt, _file, _func, _line, ##_args )
+#define __LOG_WAR( _fmt, _file, _func, _line, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_WARNING, "%s::%s:%u : " _fmt, _file, _func, _line, ##_args )
+#define __LOG_DBG( _fmt, _file, _func, _line, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_DEBUG, "%s::%s:%u : " _fmt, _file, _func, _line, ##_args )
+#define __LOG_INFO( _fmt, _file, _func, _line, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_INFO, "%s::%s:%u : " _fmt, _file, _func, _line, ##_args )
 
 // 以下接口不带文件名等信息
 #define BASE_LOG_ERR( _fmt, _args... ) __BASE_LOG( Edc::Logger::ENM_LOG_LEVEL_ERROR,  _fmt, ##_args )

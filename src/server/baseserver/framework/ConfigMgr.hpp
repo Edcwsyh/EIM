@@ -61,20 +61,10 @@ public:
     void clear() noexcept { m_configMap.clear(); };
     //读取某个文件的配置信息
     //bClear : 是否清空旧的信息集合？
+    //该函数会调用build()函数
     void read_file( std::string_view file, bool bClear = false );
     //获取配置集合
     const std::unordered_map<std::string, std::string>& get_config_map() const noexcept { return m_configMap; }
-    
-private:
-    /**
-     * @description get_quotes_value 提取引号中的文本，例如"str" 得到str
-     *
-     * @param str
-     *
-     * @return 
-     */
-    std::string get_quotes_value( std::string& str ) const;
-    std::vector<std::string> split( std::string& str, char word ) const noexcept ;
     
 //Static Member Function
 public:
@@ -83,7 +73,7 @@ public:
 
 inline void ConfigMgr::read_file( std::string_view file, bool bClear ) {
     if ( bClear ) {
-        m_configMap.clear();
+        clear();
     }
     m_configFile = file;
     build();

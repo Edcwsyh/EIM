@@ -25,11 +25,11 @@ class Logger{
 public:
     //日志等级
     enum LogLevel {
-        ENM_LOG_LEVEL_ERROR = 0,    //错误信息
+        ENM_LOG_LEVEL_NONE = 0, //空日志(不输出日志信息)
+        ENM_LOG_LEVEL_ERROR,    //错误信息
         ENM_LOG_LEVEL_WARNING,  //警告信息
         ENM_LOG_LEVEL_DEBUG,    //调试信息
         ENM_LOG_LEVEL_INFO,     //常规信息
-        ENM_LOG_LEVEL_NONE, //空日志(不输出日志信息)
         __ENM_LOG_LEVEL_NUM, 
     };
 
@@ -50,11 +50,11 @@ private:
     LogLevel m_logLevel;    //日志等级
 
     constexpr static std::array<std::string_view, __ENM_LOG_LEVEL_NUM> m_logLevelMap = {
+        "[NONE]    : ", 
         "[ERROR]   : ", 
         "[WARNING] : ", 
         "[DEBUG]   : ", 
         "[INFO]    : ", 
-        "[NONE]    : ", 
     };
 //Member Function
 public:
@@ -65,8 +65,7 @@ public:
      * @param multithreading 是否使用线程安全
      */
     Logger();
-    Logger( const char* logPath, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO, bool multithreading = false );
-    
+    Logger( std::string_view logPath, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO, bool multithreading = false );
     Logger ( Logger& ) = delete;
     Logger ( Logger&& ) = delete;
     Logger& operator=( Logger& ) = delete;
@@ -97,6 +96,7 @@ public:
     void set_buffer_lock( bool enable = true );
     void set_writer_lock( bool enable = true );
 
+
     //获取日志文件路径
     const std::string& get_file_path() const noexcept { return m_logPath; }
 private :
@@ -104,6 +104,7 @@ private :
     //const char* _fmt_current_time() noexcept;
 //Static Member Function
 public:
+    static LogLevel get_log_level( const char* level ) noexcept;
 };
 
 inline void Logger::clear() noexcept {

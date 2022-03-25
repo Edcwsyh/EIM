@@ -22,11 +22,12 @@ private:
 
 public:
     LogException() = delete;
-    explicit LogException( int errorCode, std::string_view error ) : BaseException( errorCode, error ) {  };
-    explicit LogException( int errorCode, std::string&& error ) : BaseException ( errorCode, std::move( error ) ) {  };
+    explicit LogException( int errorCode, std::string_view error, std::string_view file, 
+        uint32_t line, std::string_view func ) : 
+        BaseException( errorCode, error, file, line, func ) {  }
 
     virtual void exec() { 
-        LogMgr::instance().write( Logger::ENM_LOG_LEVEL_ERROR, m_error.c_str() );
+        __LOG_ERR( "%s", m_file.c_str(), m_func.c_str(), m_line, m_error.c_str() );
     };
 };
 

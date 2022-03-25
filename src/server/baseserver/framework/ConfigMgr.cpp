@@ -6,8 +6,10 @@
 */
 
 #include "ConfigMgr.hpp"
+#include "base/Singleton.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "FrameworkErrorCode.h"
+#include "tools/String/StringTools.hpp"
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -32,51 +34,26 @@ void ConfigMgr::build() {
     std::string buffer;
     while ( std::getline( inFile, buffer ) ) {
         //分割字符串
-        auto strs = split( buffer, ':' );
+        auto strs = Singleton<StringTools>::instance().split( buffer, ":" );
         if ( 2 != strs.size() ) {
             throw EdcTerminationException(  
                 FrameError::ERROR_FORMAT_CONFIG_FILE, 
                 "The configuration file format is incorrect, read info : %s", 
                 buffer.c_str() );
         }
-        std::string key = get_quotes_value( strs[0] );
-        std::string value = get_quotes_value( strs[1] );
+        std::string key = 
+            Singleton<StringTools>::instance().midstr( strs[0], "\\[", "]" );
+        std::string value = 
+            Singleton<StringTools>::instance().midstr( strs[1], "\"", "\"" );
+        if ( key.empty() || value.empty() ) {
+            throw EdcTerminationException( 
+                FrameError::ERROR_FORMAT_CONFIG_FILE, 
+                "Read key or value fail, key : %s, value : %s", 
+                strs[0].c_str(), strs[1].c_str()
+            );
+        }
         m_configMap[key] = value;
     }
-}
-
-std::string ConfigMgr::get_quotes_value( std::string& str ) const {
-    auto keyStart = str.begin(); 
-    for ( ;keyStart != str.end() && *keyStart != '\"'; ++keyStart ); //找到第一个引号
-    if ( str.end() == keyStart ) {
-        throw EdcTerminationException(  
-            FrameError::ERROR_FORMAT_CONFIG_FILE, 
-            "The configuration file format is incorrect, read info : %s", str.c_str() );
-    }
-    auto keyEnd = keyStart + 1;
-    for ( ;keyEnd != str.end() && *keyEnd != '\"'; ++keyEnd ); //找到第二个引号
-    if ( str.end() == keyEnd ) {
-        throw EdcTerminationException( 
-            FrameError::ERROR_FORMAT_CONFIG_FILE, 
-            "The configuration file format is incorrect, read info : %s", str.c_str() );
-    }
-    if ( keyEnd - 1 < keyStart + 1 ){
-        throw EdcTerminationException( 
-            FrameError::ERROR_FORMAT_CONFIG_FILE, 
-            "There's nothing in quotes, read info : %s", str.c_str() );
-    }
-    return std::string( keyStart + 1, keyEnd );
-}
-
-std::vector<std::string> ConfigMgr::split( std::string& str, char word ) const noexcept {
-    // 默认启用RVO，无需move返回值
-    std::vector<std::string> result;
-    std::stringstream ss( str );
-    std::string temp;
-    while ( std::getline( ss, temp, word ) ) {
-        result.push_back( std::move( temp ) );
-    }
-    return result;
 }
 
 const std::string& ConfigMgr::get_value( const char* key ) const {

@@ -29,6 +29,9 @@ public:
     static constexpr size_t BUF_SIZE = 512;
 //Member Variables
 protected:
+    std::string m_file; //发生错误的文件
+    uint32_t    m_line; //发生错误的代码行数
+    std::string m_func; //发生错误的函数
     std::string m_error; //错误消息
     int m_illErrorCode; //错误码
     
@@ -38,8 +41,9 @@ private:
 //Member Function
 public:
     BaseException() = default;
-    BaseException( int errorCode, std::string_view error ) : m_error( error ) {  };
-    BaseException( int errorCode, std::string&& error ) : m_error( std::move( error ) ) {  };
+    BaseException( int errorCode, std::string_view error, std::string_view file, 
+                   uint32_t line, std::string_view func ) : 
+                   m_file( file ), m_line(line), m_func(func), m_error( error ) {  };
     virtual ~BaseException() = default;
     
     //执行异常处理
@@ -60,8 +64,6 @@ inline std::string BaseException::build_error( const char* fmt, ... ) {
     return buffer;
 }
 
-
-
 /**
  * @description 终止异常，抛出此异常时终止进程
  */
@@ -70,8 +72,9 @@ private:
 public:
     TerminationException() = delete;
     virtual ~TerminationException() = default;
-    explicit TerminationException( int errorCode, std::string_view error ) : BaseException( errorCode, error ) {  };
-    explicit TerminationException( int errorCode, std::string&& error ) : BaseException( errorCode, std::move( error ) ) {  };
+    explicit TerminationException( int errorCode, std::string_view error, std::string_view file, 
+        uint32_t line, std::string_view func ) : 
+        BaseException( errorCode, error, file, line, func ) {  }
 
     virtual void exec() { 
         std::cerr << m_error << std::endl;
@@ -81,7 +84,7 @@ public:
 };
 
 #define EdcException( _exception, _errorCode, _error, args... ) \
-    Edc::_exception( _errorCode, Edc::BaseException::build_error( "%s::%s:%u : " _error, __FILE__, __func__, __LINE__, ##args ) ) 
+    Edc::_exception( _errorCode, Edc::BaseException::build_error( _error, ##args ), __FILE__, __LINE__, __func__ ) 
 
 #define EdcTerminationException( _errorCode, _error, args... ) EdcException( TerminationException, _errorCode, _error, ##args )
 
