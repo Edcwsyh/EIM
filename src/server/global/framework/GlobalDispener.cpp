@@ -15,15 +15,8 @@
 
 namespace EIM {
 
-void GlobalDispener::init() {
-    Edc::ConfigMgr& stConfigMgr = Edc::ConfigMgr::instance();
-    const std::string& strIp = stConfigMgr.get_value("ip");
-    int iPort = stConfigMgr.get_ivalue("port");
-    m_oServer = std::move( Edc::Socket( strIp, iPort ) );
-    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
-
-    // TODO 执行器初始化
-    LoginActuator::instance().init();
+void GlobalDispener::actuator_init() {
+    LoginActuator::instance().init(); //登录模块初始化
 }
 
 }

@@ -33,8 +33,8 @@ private:
     GlobalDispener() = default;
 public:
     virtual ~GlobalDispener() = default;
-    // 初始化
-    virtual void init() override;
+    // 重写执行器初始化函数
+    virtual void actuator_init() override;
     // 处理新的请求
 //Static Member Function
 public:

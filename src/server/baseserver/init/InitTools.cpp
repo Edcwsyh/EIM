@@ -21,11 +21,12 @@ namespace Edc {
 
 void InitTools::system_init() const noexcept {
     try {
-        config_init();
-        log_module_init();
+        config_init();      // 第一步, 初始化配置器
+        log_module_init();  // 第二部, 初始化日志模块
+        m_pDispenser->init(); //分发器初始化
     } catch ( Edc::BaseException& e ) {
         e.exec();
-        exit( EXIT_FAILURE );
+        exit( EXIT_FAILURE ); //初始化出现异常直接退出进程
     } catch ( std::exception& e ) {
         std::cout << "System error " << e.what() << std::endl;
         exit( EXIT_FAILURE );

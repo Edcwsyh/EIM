@@ -57,7 +57,10 @@ public:
     BaseDispenser& operator=( BaseDispenser& ) = delete;
 
     //初始化
-    virtual void init();
+    void init();
+
+    // 执行器初始化( 将被init调用 )
+    virtual void actuator_init() {  }
 
     //运行分发器
     void run();

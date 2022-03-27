@@ -32,6 +32,9 @@ void BaseDispenser::init() {
     int iPort = stConfMgr.get_ivalue( "port" );
     m_oServer = std::move( Socket( strIp, iPort ) );
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
+
+    //执行器初始化
+    actuator_init();
 }
 
 void BaseDispenser::run() {

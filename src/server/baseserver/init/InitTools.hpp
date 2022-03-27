@@ -9,6 +9,7 @@
 #define __INITTOOLS_EDC__
 
 #include <string>
+#include "BaseDispenser.hpp"
 
 namespace Edc {
 
@@ -24,13 +25,16 @@ protected:
 protected:
     std::string m_oProcessName;
     std::string m_oConfigFilePath;
+    BaseDispenser* m_pDispenser;
     
 //Static Member Variables
 protected:
     
 //Member Function
 public:
-    InitTools() = default;
+    InitTools() = delete;
+    InitTools( std::string_view oProcessname, std::string_view oConfigFile, BaseDispenser& oDispenser ) : 
+        m_oProcessName( oProcessname ), m_oConfigFilePath( oConfigFile ), m_pDispenser( &oDispenser ) {  }
     explicit InitTools( InitTools& ) = default;
     explicit InitTools( InitTools&& ) = default;
     ~InitTools() = default;
