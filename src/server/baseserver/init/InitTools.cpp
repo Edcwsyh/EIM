@@ -42,12 +42,14 @@ void InitTools::config_init() const {
 #define make_shared_logger( logLevel, bThread ) std::make_shared<Logger>( oFiles[logLevel], logLevel, bThread )
 
 void InitTools::log_module_init() const  {
+    const std::string& oProcessName = ConfigMgr::instance().get_value( "process_name" ); //进程名
+    const std::string& oProgramName = ConfigMgr::instance().get_value( "program_name" ); //程序名
     std::array<std::string, Logger::__ENM_LOG_LEVEL_NUM> oFiles = {
         "", //none日志没有文件
-        "/tmp/" + m_oProcessName + "_error.log", 
-        "/tmp/" + m_oProcessName + "_warning.log", 
-        "/tmp/" + m_oProcessName + "_info.log", 
-        "/tmp/" + m_oProcessName + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + "_error.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + "_warning.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
     };
     std::shared_ptr<Logger> pInfo = make_shared_logger( Logger::ENM_LOG_LEVEL_INFO, true );
     std::shared_ptr<Logger> pWarning = make_shared_logger( Logger::ENM_LOG_LEVEL_WARNING, true );

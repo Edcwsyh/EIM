@@ -23,7 +23,6 @@ protected:
     
 //Member Variables
 protected:
-    std::string m_oProcessName;
     std::string m_oConfigFilePath;
     BaseDispenser* m_pDispenser;
     
@@ -33,8 +32,8 @@ protected:
 //Member Function
 public:
     InitTools() = delete;
-    InitTools( std::string_view oProcessname, std::string_view oConfigFile, BaseDispenser& oDispenser ) : 
-        m_oProcessName( oProcessname ), m_oConfigFilePath( oConfigFile ), m_pDispenser( &oDispenser ) {  }
+    InitTools( std::string_view oConfigFile, BaseDispenser& oDispenser ) : 
+        m_oConfigFilePath( oConfigFile ), m_pDispenser( &oDispenser ) {  }
     explicit InitTools( InitTools& ) = default;
     explicit InitTools( InitTools&& ) = default;
     ~InitTools() = default;
