@@ -28,7 +28,7 @@ void InitTools::system_init() const noexcept {
         e.exec();
         exit( EXIT_FAILURE ); //初始化出现异常直接退出进程
     } catch ( std::exception& e ) {
-        std::cout << "System error " << e.what() << std::endl;
+        std::cout << "System error : " << e.what() << std::endl;
         exit( EXIT_FAILURE );
     }
 }
@@ -43,7 +43,7 @@ void InitTools::config_init() const {
 
 void InitTools::log_module_init() const  {
     std::array<std::string, Logger::__ENM_LOG_LEVEL_NUM> oFiles = {
-        nullptr, //none日志没有文件
+        "", //none日志没有文件
         "/tmp/" + m_oProcessName + "_error.log", 
         "/tmp/" + m_oProcessName + "_warning.log", 
         "/tmp/" + m_oProcessName + "_info.log", 

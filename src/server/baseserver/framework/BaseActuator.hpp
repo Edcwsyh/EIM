@@ -85,6 +85,7 @@ private:
     // Entry& get_message_entry( uint32_t uMessageID );
 
 public:
+    BaseActuator() = delete;
     BaseActuator( BaseDispenser& oDispenser, std::string_view strName = "Unknow" ) : 
         m_strName( strName ), m_pDispenser( &oDispenser ) {  }
     BaseActuator( BaseActuator& ) = delete;

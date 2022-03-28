@@ -28,10 +28,11 @@ namespace Edc {
 void BaseDispenser::init() {
     ConfigMgr& stConfMgr = ConfigMgr::instance();
     //默认读取ip与port创建套接字
-    const std::string& strIp = stConfMgr.get_value( "ip" );
     int iPort = stConfMgr.get_ivalue( "port" );
-    m_oServer = std::move( Socket( strIp, iPort ) );
+    m_oServer = std::move( Socket( iPort ) );
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
+    LOG_INFO( "Init server socket : { ip : %s, port : (%d)%d }", 
+        m_oServer.get_ipaddress().c_str(), iPort,  m_oServer.get_address_data().second )
 
     //执行器初始化
     actuator_init();
@@ -45,7 +46,7 @@ void BaseDispenser::run() {
                 handle_epoll( events, *socket );
             }
         } catch ( BaseException& e ) {
-            BASE_LOG_ERR( "error code %d | %s", e.get_error_code(), e.what() );
+            LOG_ERR( "error code %d | %s", e.get_error_code(), e.what() );
         } catch ( std::exception& e ) {
             LOG_ERR( "The epoll processing is abnormal : %s", e.what() );
         } 

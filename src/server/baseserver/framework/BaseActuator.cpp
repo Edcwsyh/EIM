@@ -31,7 +31,7 @@ void BaseActuator::register_message( uint32_t uMessageID, std::unique_ptr<BasePr
                 "Failed to register the protocol, the protocol already exists : %u", 
                 uMessageID );
     }
-    LOG_INFO( "Registering the protocol succeeded. protocol id : %u", uMessageID );
+    LOG_INFO( "Registering protocol : %u", uMessageID );
 }
 
 BaseActuator::ProtocolType BaseActuator::get_protocol_type( uint32_t uMessageID ) const noexcept {

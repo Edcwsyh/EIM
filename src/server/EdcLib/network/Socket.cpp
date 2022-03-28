@@ -128,12 +128,12 @@ std::pair<int, int> Socket::get_address_data() const {
         case AF_INET : 
         {
             const sockaddr_in* ipInfo = reinterpret_cast<const sockaddr_in*>( &m_address );
-            return std::make_pair( ipInfo->sin_addr.s_addr, ipInfo->sin_port );
+            return std::make_pair( decoding(ipInfo->sin_addr.s_addr), decoding( ipInfo->sin_port ) );
         }
         case AF_INET6 :
         {
             const sockaddr_in6* ipInfo = reinterpret_cast<const sockaddr_in6*>( &m_address );
-            return std::make_pair( 0, ipInfo->sin6_port ); //TODO IPV6为128字节，暂时不反回地址数据，后续优化
+            return std::make_pair( 0, decoding(ipInfo->sin6_port) ); //TODO IPV6为128字节，暂时不反回地址数据，后续优化
         }
         default:
         {

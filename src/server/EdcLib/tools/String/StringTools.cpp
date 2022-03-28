@@ -18,7 +18,7 @@ std::string StringTools::midstr( const std::string& oldStr, std::string_view beg
     ( ( ( resourse += beginStr ) += "(.*?)" ) += endStr ) += ".*?";
     m_pattern.assign( resourse );
     if ( !std::regex_match( oldStr, result, m_pattern ) ) {
-        throw std::runtime_error( "Regular expression error!" );
+        throw std::runtime_error( "Regular expression error! : " + resourse + ", string : " + oldStr );
     }
     if ( result.size() >= 2 ) {
         return result[1];

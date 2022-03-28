@@ -54,6 +54,7 @@ void ConfigMgr::build() {
         }
         m_configMap[key] = value;
     }
+    inFile.close();
 }
 
 const std::string& ConfigMgr::get_value( const char* key ) const {
