@@ -6,6 +6,7 @@
 */
 
 #include "DBMgr.hpp"
+#include "DBConfMgr.hpp"
 #include "base/Singleton.hpp"
 #include "log/LogMgr.hpp"
 #include "ss_database.pb.h"
@@ -44,6 +45,7 @@ void DBMgr::handle_save_user_req( uint64_t ullSocketID, const baseproto::DataHea
             ullSocketID, ss::SS_SAVE_USER_RES, oSSHead.seqid(), oSSRes );
 }
 
+//保存实体函数
 int DBMgr::proc_save_user( const ss::SSSaveUserReq& oSSReq, ss::SSSaveUserRes& oSSRes ) {
     return DBConvert::instance().save_user( oSSReq.userlist() );
 }
@@ -56,9 +58,11 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, const baseproto::DataHead
     oSSRes.set_retcode( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
             ullSocketID, ss::SS_SAVE_USER_RES, oSSHead.seqid(), oSSRes );
-
 }
 
-int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes );
+//新增实体函数
+int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
+    return DBConvert::instance().insert_user( oSSReq.userinfo() );
+}
 
 }

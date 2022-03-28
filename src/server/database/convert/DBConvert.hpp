@@ -9,7 +9,6 @@
 #define __DBCONVERT_EDC__
 
 
-#include "user/User.hpp"
 #include "base/Singleton.hpp"
 #include "DBConfMgr.hpp"
 #include "DataBaseError.h"
@@ -17,6 +16,7 @@
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
 #include <mysql++/query.h>
+#include <shared_mutex>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -30,8 +30,15 @@ namespace DB{
 class DBConvert : public Edc::Singleton<DBConvert> {
 //Type
 public :
+    //错误码
     enum ErrorCode {
         ERROR_CONNECT = DataBaseError::ENM_DB_CONVER_BEGIN, 
+    };
+
+    enum TableType {
+        ENM_TABLE_USER = 0, 
+        ENM_TABLE_GROUP, 
+        ENM_TABLE_MAX, 
     };
 
 private:
@@ -51,6 +58,7 @@ private:
     std::string m_configFile;
     mysqlpp::Connection m_connector;
     DBConfMgr m_dbConfMgr;
+    std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
 
     //用户哈希表
     std::unordered_map<uint64_t, package_user> m_oUserMap;
@@ -58,6 +66,7 @@ private:
 //Static Member Variables
 private:
     constexpr static std::string_view FILE_CONFIGURE = "config";
+    constexpr static uint32_t SAVE_INTERVAL = 3600; // 一小时
     
 //Member Function
 private:

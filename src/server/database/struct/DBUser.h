@@ -27,6 +27,7 @@ sql_create_6(
 
 baseproto::UserInfo db_to_proto( const User& oUser );
 User proto_to_db( const baseproto::UserInfo& oPBUser );
+std::string debug_info( User& oUser );
 
 void db_update( User& oUser, const baseproto::UserInfo& oPBUser );
 

@@ -20,28 +20,23 @@ public :
     constexpr static int DEFAULT_PORT = 3306;
     constexpr static std::string_view DEFAULT_HOST = "127.0.0.1";
 private :
-    constexpr static uint32_t NUM_MEMBER = 4;
-    constexpr static uint32_t POS_DATABASE = 0;
-    constexpr static uint32_t POS_HOST = 1;
-    constexpr static uint32_t POS_USERNAME = 2;
-    constexpr static uint32_t POS_PASSWORD = 3;
-
-    constexpr static std::array<std::string_view, NUM_MEMBER> s_key = { 
-        "[database]", "[host]", "[username]", "[password]" 
+    enum InfoIndex{
+        POS_DATABASE = 0, 
+        POS_HOST, 
+        POS_USERNAME, 
+        POS_PASSWORD, 
+        __INFO_INDEX_NUM_MEMBER
     };
-    constexpr static std::string_view KEY_PORT = "[port]";
-
 //Member Variables
 private:
     
 //Static Member Variables
 private:
-    std::array<std::string, NUM_MEMBER> m_info;
+    std::array<std::string, __INFO_INDEX_NUM_MEMBER> m_info;
     uint32_t    m_port;
 //Member Function
 public:
-    DBConfMgr() = delete;
-    DBConfMgr( std::string_view config );
+    DBConfMgr();
     ~DBConfMgr();
     DBConfMgr& operator=( DBConfMgr& ) = delete;
     DBConfMgr& operator=( DBConfMgr&& ) = delete;

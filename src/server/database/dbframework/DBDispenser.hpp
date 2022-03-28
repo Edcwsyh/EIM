@@ -32,7 +32,7 @@ public:
     DBDispener() = default;
     virtual ~DBDispener() = default;
 
-    virtual void init() override;
+    virtual void actuator_init() override;
 //Static Member Function
 public:
     

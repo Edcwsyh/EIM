@@ -6,19 +6,24 @@
 */
 
 #include "DBConvert.hpp"
+#include "base/Singleton.hpp"
 #include "base_user.pb.h"
-#include "struct/DBUser.h"
-#include "user/User.hpp"
 #include "log/LogMgr.hpp"
 #include "exception/EdcBaseException.hpp"
+#include "tools/TimedTask/TimedTask.hpp"
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <functional>
 #include <list>
+#include <mutex>
 #include <my_command.h>
 #include <mysql++/exceptions.h>
 #include <mysql++/query.h>
 #include <mysql++/transaction.h>
+#include <shared_mutex>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -50,6 +55,9 @@ void DBConvert::init() {
     mysqlpp::Query query( &m_connector );
     build_user_map( query );
     LOG_INFO( "DBConvert init fini!" );
+    Edc::TimedTask& oTimedTask = Edc::Singleton<Edc::TimedTask>::instance();
+    //注册保存用户的定时任务
+    oTimedTask.register_task( 1000, "save user", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
 }
 
 void DBConvert::build_user_map( mysqlpp::Query& query ) {
@@ -72,6 +80,7 @@ void DBConvert::build_user_map( mysqlpp::Query& query ) {
 
 //获取所有用户数据
 int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
+    std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
     for ( auto &[_, oProxy] : m_oUserMap ) {
         oPBUserList.Add( db_to_proto( oProxy.second ) );
     }
@@ -79,10 +88,13 @@ int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
 }
 
 int DBConvert::save_user( const PBUserList& oPBUserList ) {
+    LOG_INFO( "Start update user, will update user num : %u", oPBUserList.size() );
     for ( auto & oPBUser : oPBUserList ) {
         auto oTarget = m_oUserMap.find( oPBUser.userid() );
         auto& [bUpdate, oDBUser] = oTarget->second;
         bUpdate = true; //更新字段置为true;
+        //TODO 完善日志
+        LOG_INFO( "Old user data : %s, new user data : %s" )
         db_update( oDBUser, oPBUser );
     }
     return 0;
@@ -132,23 +144,36 @@ std::vector<std::string> DBConvert::generate_update_seq( const PBUserList& oPBUs
 }
 
 int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
+    // <是否修改, 用户对象>
     std::pair<bool, User> oProxy = { true, proto_to_db( oPBUser ) };
-    auto oInsertRes = m_oUserMap.insert( std::make_pair( oPBUser.userid(), std::move( oProxy ) ) );
+    std::pair<std::unordered_map<uint64_t, package_user>::iterator, bool> oInsertRes;
+    LOG_INFO( "Will insert user : %s", oPBUser.ShortDebugString().c_str() );
+    {
+        // 锁定资源
+        std::unique_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
+        oInsertRes = m_oUserMap.insert( std::make_pair( oPBUser.userid(), std::move( oProxy ) ) );
+    }
     if ( !oInsertRes.second ) {
-        LOG_ERR( "A hash table insert conflict occurred, user id : %lu", oPBUser.userid() );
+        LOG_ERR( "A hash table insert conflict occurred, user info", oPBUser.ShortDebugString().c_str() );
         return -1;
     }
     return 0;
 }
 
 void DBConvert::save_user_to_database() {
+    LOG_INFO( "Start save user table to database" );
     mysqlpp::Query oUpdate( &m_connector );
     //TODO 待优化, 暂时的解决方案是拷贝需要更新的字段到数组当中
     std::vector<User> oUserVec;
-    for( auto &[_, oProxy] : m_oUserMap ) {
-        auto& [bUpdate, oDBUser] = oProxy;
-        oUserVec.push_back( oDBUser );
+    {
+        //锁定用户表
+        std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
+        for( auto &[_, oProxy] : m_oUserMap ) {
+            auto& [bUpdate, oDBUser] = oProxy;
+            oUserVec.push_back( oDBUser );
+        }
     }
+    LOG_INFO( "Check fini, will save user num : %u", oUserVec.size() );
     //TODO 开始操作数据库
     mysqlpp::Transaction oTrans( m_connector ); //事务管理
     try {
