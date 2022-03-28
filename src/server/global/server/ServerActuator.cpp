@@ -12,9 +12,14 @@
 #include "log/LogMgr.hpp"
 #include "ss_enum.pb.h"
 
+#include "ServerMgr.hpp"
+
 namespace EIM {
 
 ServerActuator::ServerActuator() : Edc::BaseActuator( GlobalDispener::instance(), "ServerActuator" ) {  }
+
+void ServerActuator::init() {
+}
 
 void ServerActuator::handle_message(const baseproto::DataHead& oCSHead, const BaseProtocol& oCSReq, Edc::Socket& socket )
 {

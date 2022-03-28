@@ -23,4 +23,10 @@ void GlobalUser::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept
     oCSUser.set_passowrd( m_password );
 }
 
+void GlobalUser::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
+    m_ullUserID = oCSUser.userid();
+    m_account = oCSUser.account();
+    m_password = oCSUser.passowrd();
+}
+
 }

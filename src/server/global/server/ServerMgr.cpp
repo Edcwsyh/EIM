@@ -20,6 +20,9 @@
 
 namespace EIM {
 
+void init() noexcept {
+}
+
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
     ss::SSRegisterServerRes oRes;
     int iRet = 0;

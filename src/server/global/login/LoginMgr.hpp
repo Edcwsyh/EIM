@@ -86,7 +86,7 @@ private:
      */
     int user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID = 0 );
 
-    // 通知客户端重复登陆，该函数会断开被顶掉的客户端
+    // 通知客户端重复登陆
     void notify_repeat_login( uint32_t ullOldSocketID, uint64_t ullNewSocketID ) const noexcept;
 
     

@@ -36,7 +36,6 @@ namespace EIM{
 class LoginActuator : public Edc::BaseActuator, public Edc::Singleton<LoginActuator> {
 //Type
 public:
-    typedef ::google::protobuf::Message BaseProtocol;
     
 //Constant
 public:
@@ -49,9 +48,8 @@ protected:
 protected:
     
 //Member Function
-private:
-    LoginActuator();
 public:
+    LoginActuator();
     ~LoginActuator() = default;
     LoginActuator& operator=( LoginActuator& ) = default;
 

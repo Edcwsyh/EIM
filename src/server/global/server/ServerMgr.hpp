@@ -47,6 +47,8 @@ public:
     ServerMgr& operator=( ServerMgr& ) = delete;
     ServerMgr& operator=( ServerMgr&& ) = delete;
 
+    void init() noexcept;
+
     void handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq );
     int proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes oRes, uint64_t ullSocketID );
 

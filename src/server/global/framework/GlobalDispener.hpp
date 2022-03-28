@@ -29,10 +29,9 @@ protected:
 protected:
     
 //Member Function
-private:
-    GlobalDispener() = default;
 public:
     virtual ~GlobalDispener() = default;
+    GlobalDispener() = default;
     // 重写执行器初始化函数
     virtual void actuator_init() override;
     // 处理新的请求

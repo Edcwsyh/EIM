@@ -83,8 +83,10 @@ void LoginActuator::handle_back_package( uint32_t uSeqID, uint32_t uMessageID, c
 {
     switch ( uMessageID ) {
         case ss::SS_LOGIN_RES : 
+            LoginMgr::instance().handle_login_res( uSeqID, dynamic_cast<const ss::SSLoginRes&>(oCSRes) );
             break;
         case ss::SS_LOGOUT_RES : 
+            LoginMgr::instance().handle_logout_res( uSeqID, dynamic_cast<const ss::SSLogoutRes&>(oCSRes) );
             break;
         default : 
             LOG_ERR( "The message does not belong to the server login module, message id : %u", uMessageID );

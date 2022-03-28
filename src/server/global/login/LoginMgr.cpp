@@ -197,7 +197,7 @@ void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq 
     //先保存退出方的SocketID
     uint64_t ullExitSocketID = pUser->get_socket_id();
     //判断请求退出的SocketID与用户当前绑定的SocketID是否一致
-    if ( stReq.socketid() == pUser->get_socket_id() ) {
+    if ( stReq.socketid() == ullExitSocketID ) {
         // 正常退出流程
         GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
         cs::CSLogoutRes oRes;
@@ -210,6 +210,8 @@ void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq 
         GlobalUserMgr::instance().update_socket_id( *pUser, stReq.socketid() );
         // 通知旧的连接登录被顶掉
         notify_repeat_login( ullExitSocketID, ullExitSocketID );
+        // 断开旧连接
+        GlobalMsgMgr::instance().disconnect_socket( ullExitSocketID );
         // 用户登录Service进程
         user_login_to_service( uSeqID, pUser->get_userid() );
     }
@@ -219,7 +221,14 @@ void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq 
 void LoginMgr::proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode ) {
     cs::CSRegisterRes oCSRes;
     oCSRes.set_error( iRetCode );
-    Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( ullClientSocketID, cs::CS_REGISTER_RES, uSeqID, oCSRes );
+    GlobalMsgMgr::instance().send_message( ullClientSocketID, cs::CS_REGISTER_RES, uSeqID, oCSRes );
+}
+
+
+void LoginMgr::notify_repeat_login( uint32_t ullOldSocketID, uint64_t ullNewSocketID ) const noexcept {
+    cs::CSRepeatLoginNotify oCSNotify;
+    oCSNotify.set_address( ullNewSocketID );
+    GlobalMsgMgr::instance().send_notify( ullOldSocketID, cs::CS_REPEAT_LOGIN_NOTIFY, oCSNotify );
 }
 
 }
