@@ -46,6 +46,8 @@ public:
     void query_all_user() noexcept;
     // 处理查询所有用户结果
     void handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) ;
+    // 初始化数据库相关数据
+    virtual void init_data_from_database() override;
 //Static Member Function
 public:
     

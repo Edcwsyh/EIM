@@ -42,7 +42,12 @@ public:
     BaseDBMgr& operator=( BaseDBMgr&& ) = delete;
 
     inline uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
-    inline void set_socket_id( uint64_t ullSocketID ) { m_ullSocketID = ullSocketID; };
+    //inline void set_socket_id( uint64_t ullSocketID ) { m_ullSocketID = ullSocketID; };
+
+    // 注册数据库服务器
+    void register_database( uint64_t ullSocketID );
+
+    virtual void init_data_from_database() = 0;
 
     void save_user( BaseUser& oUser );
 

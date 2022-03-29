@@ -32,6 +32,7 @@ protected:
 public:
     virtual ~GlobalDispener() = default;
     GlobalDispener() = default;
+    virtual void system_manager_init() override;
     // 重写执行器初始化函数
     virtual void actuator_init() override;
     // 处理新的请求

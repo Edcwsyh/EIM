@@ -12,11 +12,18 @@
 #include "base/Singleton.hpp"
 #include "network/Socket.hpp"
 #include "login/LoginActuator.hpp"
+#include "server/ServerActuator.hpp"
+#include "framework/GlobalServerMgr.hpp"
 
 namespace EIM {
 
+void GlobalDispener::system_manager_init() {
+    GlobalServerMgr::instance().init();
+}
+
 void GlobalDispener::actuator_init() {
     LoginActuator::instance().init(); //登录模块初始化
+    ServerActuator::instance().init(); //服务器管理初始化
 }
 
 }

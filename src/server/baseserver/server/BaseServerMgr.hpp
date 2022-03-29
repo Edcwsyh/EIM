@@ -59,6 +59,10 @@ public:
     BaseServerMgr& operator=( BaseServerMgr& ) = default;
     BaseServerMgr& operator=( BaseServerMgr&& ) = default;
 
+    // 初始化
+    void init();
+    virtual void init_after() {  }
+
     const std::string& get_server_password() const noexcept { return m_password; }
 
     // 获取一个空闲的服务器

@@ -34,6 +34,8 @@ void BaseDispenser::init() {
     LOG_INFO( "Init server socket : { ip : %s, port : (%d)%d }", 
         m_oServer.get_ipaddress().c_str(), iPort,  m_oServer.get_address_data().second )
 
+    //先初始化系统管理器
+    system_manager_init();
     //执行器初始化
     actuator_init();
 }

@@ -19,6 +19,7 @@ namespace EIM {
 ServerActuator::ServerActuator() : Edc::BaseActuator( GlobalDispener::instance(), "ServerActuator" ) {  }
 
 void ServerActuator::init() {
+    ServerMgr::instance().init();
 }
 
 void ServerActuator::handle_message(const baseproto::DataHead& oCSHead, const BaseProtocol& oCSReq, Edc::Socket& socket )

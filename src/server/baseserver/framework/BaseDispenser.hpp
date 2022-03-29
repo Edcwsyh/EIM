@@ -59,6 +59,9 @@ public:
     //初始化
     void init();
 
+    // 系统管理器初始化
+    virtual void system_manager_init() {  }
+
     // 执行器初始化( 将被init调用 )
     virtual void actuator_init() {  }
 

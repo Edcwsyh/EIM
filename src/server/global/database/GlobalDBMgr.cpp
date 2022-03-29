@@ -56,7 +56,14 @@ void GlobalDBMgr::handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) {
         throw EdcTerminationException ( 
             -1, "An error occurred when adding a user, error code : %d", oSSRes.retcode() );
     }
+    // 初始化用户管理器
     GlobalUserMgr::instance().build_base( oSSRes.userlist() );
+    GlobalUserMgr::instance().build_account_and_socket();
 }
+
+void GlobalDBMgr::init_data_from_database() {
+    GlobalUserMgr::instance().init(); //拉取数据库用户数据
+}
+
 
 }

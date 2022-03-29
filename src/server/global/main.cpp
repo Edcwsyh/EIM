@@ -16,7 +16,7 @@
 int main( int argc, char** argv ) {
     try {
         std::cout << "Start init GlobalServer" << std::endl;
-        Edc::InitTools oInitTools( "/home/edcwsyh//.EIMConf/Global.conf", EIM::GlobalDispener::instance() );
+        Edc::InitTools oInitTools( "/home/edcwsyh/.EIMConf/Global.conf", EIM::GlobalDispener::instance() );
         oInitTools.system_init();
         std::cout << "init GlobalServer fini" << std::endl;
     } catch ( Edc::BaseException& e ) {

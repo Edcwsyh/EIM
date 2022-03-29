@@ -11,6 +11,7 @@
 #include "framework/GlobalServerMgr.hpp"
 #include "database/GlobalDBMgr.hpp"
 #include "log/LogMgr.hpp"
+#include "server/ServerActuator.hpp"
 #include "ss_server.pb.h"
 #include "ss_enum.pb.h"
 #include "framework/GlobalMsgMgr.hpp"
@@ -20,7 +21,9 @@
 
 namespace EIM {
 
-void init() noexcept {
+void ServerMgr::init() noexcept {
+    ServerActuator& oActuator = ServerActuator::instance();
+    oActuator.register_message( ss::SS_REGIST_SERVER_REQ, std::make_unique<ss::SSRegisterServerReq>() );
 }
 
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
@@ -30,7 +33,7 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
         iRet = proc_register( oReq, oRes, ullSocketID);
         oRes.set_retcode( iRet );
     } catch ( Edc::BaseException& e ) {
-        BASE_LOG_ERR( "%s", e.what() );
+        e.exec();
         oRes.set_retcode( e.get_error_code() );
     } catch ( std::exception& e ) {
         LOG_ERR( "std error : %s", e.what() );
@@ -71,8 +74,9 @@ int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer
                 GlobalDBMgr::instance().get_socket_id(), pServer->get_socket_id() );
         return ERR_SERVER_ALREADY_EXIST;
     }
-    GlobalDBMgr::instance().set_socket_id( pServer->get_socket_id() );
+    GlobalDBMgr::instance().register_database( pServer->get_socket_id() );
     GlobalServerMgr::instance().register_server( std::move( pServer ) );
+    // Database进程注册完成后初始化GlobalDbMgr
     return 0;
 }
 

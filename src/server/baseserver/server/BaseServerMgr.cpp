@@ -8,12 +8,18 @@
 #include "BaseServerMgr.hpp"
 #include "BaseServer.hpp"
 #include "exception/LogException.hpp"
+#include "ConfigMgr.hpp"
 #include "log/LogMgr.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <sstream>
 
 namespace Edc {
+
+void BaseServerMgr::init() {
+    m_password = ConfigMgr::instance().get_value( "server.password" );
+    init_after();
+}
 
 BaseServer& BaseServerMgr::get_base_server() {
     //TODO 当前策略 : 循环遍历链表返回服务器
