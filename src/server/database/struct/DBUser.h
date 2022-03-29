@@ -17,7 +17,7 @@ namespace DB {
 // User Table
 sql_create_6(
     User, 1, 6, 
-    mysqlpp::sql_bigint_unsigned,      ID, 
+    mysqlpp::sql_bigint_unsigned,   ID, 
     mysqlpp::sql_varchar,           account, 
     mysqlpp::sql_varchar,           name, 
     mysqlpp::sql_varchar,           password, 
@@ -25,7 +25,7 @@ sql_create_6(
     mysqlpp::sql_bigint_unsigned,   birthday
 );
 
-baseproto::UserInfo db_to_proto( const User& oUser );
+void db_to_proto( const User& oUser, baseproto::UserInfo& oPBUser );
 User proto_to_db( const baseproto::UserInfo& oPBUser );
 std::string debug_info( User& oUser );
 
@@ -36,7 +36,7 @@ void db_update( User& oUser, const baseproto::UserInfo& oPBUser );
 namespace std {
 
 template<>
-class std::hash<DB::User> {
+class hash<DB::User> {
 public:
     uint64_t operator()( const DB::User& oUser ) {
         return oUser.ID;

@@ -32,7 +32,8 @@ int DBMgr::proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllU
         LOG_ERR( "Protocol exception" );
         return -1;
     }
-    return DBConvert::instance().get_all_user( *pPBUserList );
+    //return DBConvert::instance().get_all_user( *pPBUserList );
+    return 0;
 }
 
 //保存请求
@@ -47,7 +48,8 @@ void DBMgr::handle_save_user_req( uint64_t ullSocketID, const baseproto::DataHea
 
 //保存实体函数
 int DBMgr::proc_save_user( const ss::SSSaveUserReq& oSSReq, ss::SSSaveUserRes& oSSRes ) {
-    return DBConvert::instance().save_user( oSSReq.userlist() );
+    //return DBConvert::instance().save_user( oSSReq.userlist() );
+    return 0;
 }
 
 // 新增请求
@@ -61,7 +63,7 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, const baseproto::DataHead
 }
 
 //新增实体函数
-int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
+int DBMgr::proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
     return DBConvert::instance().insert_user( oSSReq.userinfo() );
 }
 

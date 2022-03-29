@@ -29,10 +29,8 @@
 
 namespace DB{
     
-DBConvert::DBConvert( std::string_view confFile ) : 
-    m_configFile( confFile ), 
-    m_connector( true ), 
-    m_dbConfMgr( confFile ) 
+DBConvert::DBConvert() : 
+    m_connector( true )
 {
     try {
         m_connector.connect( 
@@ -49,7 +47,6 @@ DBConvert::DBConvert( std::string_view confFile ) :
         );
     }
 }
-
 
 void DBConvert::init() {
     mysqlpp::Query query( &m_connector );
@@ -82,7 +79,12 @@ void DBConvert::build_user_map( mysqlpp::Query& query ) {
 int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
     std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
     for ( auto &[_, oProxy] : m_oUserMap ) {
-        oPBUserList.Add( db_to_proto( oProxy.second ) );
+        auto pPBUser = oPBUserList.Add();
+        if ( !pPBUser ) {
+            LOG_ERR( "Add to protobuf user list error, user info : %s", debug_info( oProxy.second ).c_str() );
+            continue;
+        }
+        db_to_proto( oProxy.second, *pPBUser );
     }
     return 0;
 }

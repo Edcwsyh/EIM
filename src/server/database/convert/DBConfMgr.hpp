@@ -37,7 +37,7 @@ private:
 //Member Function
 public:
     DBConfMgr();
-    ~DBConfMgr();
+    ~DBConfMgr() = default;
     DBConfMgr& operator=( DBConfMgr& ) = delete;
     DBConfMgr& operator=( DBConfMgr&& ) = delete;
     DBConfMgr( DBConfMgr& ) = delete;

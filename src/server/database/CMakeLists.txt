@@ -40,7 +40,8 @@ target_link_libraries( Database.server
     libbaseserver
     libproto
     libedc
-    libmysql++
+    mysqlpp
+    mysqlclient
     pthread
     protobuf
     stdc++

@@ -9,7 +9,7 @@
 #define __SSQLS_HEADER_SUPPORT_EDC__
 
 //定义该宏避免ssqls定义静态变量
-#ifndef MYSQLPP_SSQLS_NO_STATICS
+#if !defined( EXPAND_MY_SSQLS_STATICS )
 
 #define MYSQLPP_SSQLS_NO_STATICS
 

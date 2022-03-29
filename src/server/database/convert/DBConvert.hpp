@@ -12,7 +12,7 @@
 #include "base/Singleton.hpp"
 #include "DBConfMgr.hpp"
 #include "DataBaseError.h"
-#include "base_user.pb.h"
+#include "ss_database.pb.h"
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
 #include <mysql++/query.h>
@@ -44,7 +44,7 @@ public :
 private:
     typedef std::pair<bool, User> package_user;
 
-    typedef ::google::protobuf::RepeatedPtrField< ::baseproto::UserInfo> PBUserList;
+    typedef ::google::protobuf::RepeatedPtrField<::baseproto::UserInfo> PBUserList;
 //SQL statements
 private:
     constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户
@@ -55,7 +55,6 @@ private:
     constexpr static uint32_t MAX_UPATE_SQL_RECORD = 100; //更新语句每次最大更新记录限制
 //Member Variables
 private:
-    std::string m_configFile;
     mysqlpp::Connection m_connector;
     DBConfMgr m_dbConfMgr;
     std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
@@ -70,10 +69,9 @@ private:
     
 //Member Function
 private:
-    DBConvert( std::string_view confFile );
 public:
-    DBConvert() = delete;
-    ~DBConvert();
+    DBConvert();
+    ~DBConvert() = default;
 
     DBConvert& operator=( DBConvert& ) = delete;
     DBConvert& operator=( DBConvert&& ) = delete;

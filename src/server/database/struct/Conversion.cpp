@@ -5,22 +5,20 @@
     > Created Time: 2022年02月25日 星期五 15时31分29秒
 */
 
+#define EXPAND_MY_SSQLS_STATICS
+
 #include "DBUser.h"
 #include "base_user.pb.h"
 
 namespace DB {
 
-baseproto::UserInfo db_to_proto( const User& oUser ) {
-    baseproto::UserInfo oPBUser;
+void db_to_proto( const User& oUser, baseproto::UserInfo& oPBUser ) {
     oPBUser.set_userid( oUser.ID );
     oPBUser.set_account( oUser.account );
     oPBUser.set_username( oUser.name );
     oPBUser.set_passowrd( oUser.password );
     oPBUser.set_gender( (uint8_t)oUser.gender );
     oPBUser.set_birthday( oUser.birthday );
-    //RVO 优化, 直接返回即可
-    return oPBUser;
-
 }
 
 User proto_to_db( const baseproto::UserInfo& oPBUser ) {
