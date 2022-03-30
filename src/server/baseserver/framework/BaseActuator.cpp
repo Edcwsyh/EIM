@@ -7,8 +7,13 @@
 
 #include "BaseActuator.hpp"
 #include "BaseDispenser.hpp"
+#include "BaseMsgMgr.hpp"
+#include "base/Singleton.hpp"
+#include "exception/EdcBaseException.hpp"
+#include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "ss_enum.pb.h"
+#include <exception>
 #include <google/protobuf/message.h>
 #include <memory>
 #include <tuple>
@@ -62,5 +67,46 @@ BaseActuator::ProtocolType BaseActuator::get_protocol_type( uint32_t uMessageID 
 //        return target->second;
 //    }
 //}
+
+void BaseActuator::handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Socket& socket ) 
+{
+    try {
+
+        uint32_t ullSocketID = Edc::Singleton<BaseMsgMgr>::instance().get_socket_id( socket );
+        uint32_t uProtocolType = get_protocol_type( oPBHead.megid() );
+        switch( uProtocolType ) {
+            case ENM_TYPE_CLIENT_NOTIFY : 
+                handle_client_notify( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_CLIENT_RESULT :
+                handle_client_result( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_SERVER_NOTIFY :
+                handle_server_notify( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_SERVER_RESULT :
+                handle_server_result( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_CLIENT_REQUEST :
+                handle_client_request( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_SERVER_REQUEST :
+                handle_server_request( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
+                break;
+            case ENM_TYPE_UNKNOW :
+                LOG_ERR("Unknow message type, message id : %u", oPBHead.megid() )
+                break;
+            default : 
+                LOG_ERR( "Unknow type!, message id : %u, message type : %u", oPBHead.megid(), uProtocolType );
+                break;
+        }
+    } catch ( TerminationException& e ) {
+        // TODO 此处特殊处理, 终止异常变为日志异常
+    } catch ( BaseException& e ) {
+        e.exec();
+    } catch ( std::exception& e ) {
+        LOG_ERR( "System exception : %s", e.what() );
+    }
+}
 
 }

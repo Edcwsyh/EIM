@@ -9,11 +9,12 @@
 #include "base/Singleton.hpp"
 #include "framework/ConfigMgr.hpp"
 #include "tools/TimedTask/TimedTask.hpp"
+#include "transmission/DBActuator.hpp"
 
 namespace DB {
 
 void DBDispener::actuator_init() {
-
+    DBActuator::instance().init();
 }
 
 }

@@ -46,7 +46,12 @@
              2.修改ConfigMgr代码, 使其使用StringTools处理字符串
              3.重写Exception与Log模块的部分逻辑
              4.新增InitTools, 用于初始化服务器系统
-
+2022-03-28 : 1.优化EdcLib及baseserver的部分代码
+             2.新增Global进程和Database进程的构建脚本
+             3.调整database进程的源代码结构
+2022-03-29 : 1.修复Database进程的编译报错
+             2.完善Global进程的部分初始化流程
+2022-03-29 : 1.修改底层执行器, 并且让Global进程与Database进程兼容新的执行器
 
 
 ## 下个版本的目标

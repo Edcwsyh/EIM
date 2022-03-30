@@ -18,17 +18,6 @@
 
 namespace Edc {
 
-void BaseDBMgr::save_user( BaseUser& oUser ) {
-    ss::SSSaveUserReq oReq;
-    auto pPBUser = oReq.add_userlist();
-    if ( !pPBUser ) {
-        throw EdcLogException( -1, "Protobuf exception!" );
-    }
-    oUser.to_protocol_user( *pPBUser );
-    Singleton<BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_SAVE_USER_REQ, 0, oReq );
-}
-
-
 void BaseDBMgr::register_database( uint64_t ullSocketID ) {
     m_ullSocketID = ullSocketID;
     init_data_from_database();

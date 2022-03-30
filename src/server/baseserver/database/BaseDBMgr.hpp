@@ -49,8 +49,6 @@ public:
 
     virtual void init_data_from_database() = 0;
 
-    void save_user( BaseUser& oUser );
-
 //Static Member Function
 public:
     

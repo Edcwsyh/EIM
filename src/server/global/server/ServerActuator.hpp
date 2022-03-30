@@ -39,9 +39,9 @@ public:
 
     virtual void init() override;
 
-    virtual void handle_message(const baseproto::DataHead& oCSHead, const BaseProtocol& oCSReq, Edc::Socket& socket ) override;
-    void handle_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID );
-    void handle_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID );
+    virtual void handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) override;
+    virtual void handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) override;
+    virtual void handle_server_notify( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) override;
 
 //Static Member Function
 public:

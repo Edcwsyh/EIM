@@ -36,7 +36,11 @@ public:
     DBActuator& operator=( DBActuator& ) = default;
     DBActuator& operator=( DBActuator&& ) = delete;
 
-    virtual void handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Edc::Socket& socket ) override;
+    virtual void init() override;
+
+    virtual void handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) override;
+    virtual void handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) override;
+
 //Static Member Function
 public:
     

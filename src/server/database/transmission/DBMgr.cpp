@@ -13,17 +13,25 @@
 #include "ss_enum.pb.h"
 #include "framework/BaseMsgMgr.hpp"
 #include "DBConvert.hpp"
+#include "DBActuator.hpp"
 
 namespace DB {
 
+void DBMgr::init() {
+    auto& oActuator = DBActuator::instance();
+    oActuator.register_message( ss::SS_QUERY_ALL_USER_REQ, std::make_unique<ss::SSQueryAllUserReq>() );
+    oActuator.register_message( ss::SS_UPDATE_USER_REQ, std::make_unique<ss::SSUpdateUserReq>() );
+    oActuator.register_message( ss::SS_ADD_USER_REQ, std::make_unique<ss::SSAddUserReq>() );
+}
+
 //查询请求
-void DBMgr::handle_query_all_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSQueryAllUserReq& oSSReq )
+void DBMgr::handle_query_all_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSQueryAllUserReq& oSSReq )
 {
     ss::SSQueryAllUserRes oSSRes;
     int iRet = proc_query_user( oSSReq, oSSRes );
     oSSRes.set_retcode( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_QUERY_ALL_USER_REQ, oSSHead.seqid(), oSSRes );
+            ullSocketID, ss::SS_QUERY_ALL_USER_REQ, uSeqID, oSSRes );
 }
 
 int DBMgr::proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllUserRes& oSSRes ) {
@@ -37,29 +45,29 @@ int DBMgr::proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllU
 }
 
 //保存请求
-void DBMgr::handle_save_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSSaveUserReq& oSSReq )
+void DBMgr::handle_save_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSUpdateUserReq& oSSReq )
 {
-    ss::SSSaveUserRes oSSRes;
+    ss::SSUpdateUserRes oSSRes;
     int iRet = proc_save_user( oSSReq, oSSRes );
     oSSRes.set_retcode( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_SAVE_USER_RES, oSSHead.seqid(), oSSRes );
+            ullSocketID, ss::SS_UPDATE_USER_RES, uSeqID, oSSRes );
 }
 
 //保存实体函数
-int DBMgr::proc_save_user( const ss::SSSaveUserReq& oSSReq, ss::SSSaveUserRes& oSSRes ) {
-    //return DBConvert::instance().save_user( oSSReq.userlist() );
+int DBMgr::proc_save_user( const ss::SSUpdateUserReq& oSSReq, ss::SSUpdateUserRes& oSSRes ) {
+    return DBConvert::instance().save_user( oSSReq.userlist() );
     return 0;
 }
 
 // 新增请求
-void DBMgr::handle_add_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSAddUserReq& oSSReq )
+void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSAddUserReq& oSSReq )
 {
     ss::SSAddUserRes oSSRes;
     int iRet = proc_add_user( oSSReq, oSSRes );
     oSSRes.set_retcode( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_SAVE_USER_RES, oSSHead.seqid(), oSSRes );
+            ullSocketID, ss::SS_UPDATE_USER_REQ, uSeqID, oSSRes );
 }
 
 //新增实体函数

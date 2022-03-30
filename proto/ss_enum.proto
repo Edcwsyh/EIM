@@ -13,8 +13,8 @@ enum CSPublicEnum {
     SS_ENUM_SERVER_REQUEST_END =   49999; //服务器请求字段结束值
     SS_ENUM_SERVER_RESULT_BEGIN =  50000; //服务器回包字段起始值
     SS_ENUM_SERVER_RESULT_END =    59999; //服务器回包字段结束值
-    SS_ENUM_SERVER_NOTIFY_BEGIN =  60000; //服务器回包字段起始值
-    SS_ENUM_SERVER_NOTIFY_END =    69999; //服务器回包字段结束值
+    SS_ENUM_SERVER_NOTIFY_BEGIN =  60000; //服务器通知字段起始值
+    SS_ENUM_SERVER_NOTIFY_END =    69999; //服务器通知字段结束值
 
     //CS_ENUM_REVISED_VALUE = 10000; //协议段的修正值
 }
@@ -28,7 +28,7 @@ enum SSMessageID {
     SS_REGIST_SERVER_REQ    = 40002; //注册服务器
     // 数据库相关
     SS_QUERY_ALL_USER_REQ   = 40100; // 查询所有用户请求
-    SS_SAVE_USER_REQ        = 40101; // 保存用户数据到数据库请求
+    SS_UPDATE_USER_REQ      = 40101; // 保存用户数据到数据库请求
     SS_ADD_USER_REQ         = 40102; // 新增用户请求
 
     // 服务器回包
@@ -37,6 +37,9 @@ enum SSMessageID {
     SS_REGIST_SERVER_RES    = 50002; //注册服务器回包
     // 数据库相关
     SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求
-    SS_SAVE_USER_RES        = 50101; // 保存用户数据到数据库请结果
+    SS_UPDATE_USER_RES      = 50101; // 保存用户数据到数据库请结果
     SS_ADD_USER_RES         = 50102; // 新增用户结果
+
+    //通知
+    SS_UPDATE_USER_NOTIFY   = 60000; //通知服务器更新用户数据
 }

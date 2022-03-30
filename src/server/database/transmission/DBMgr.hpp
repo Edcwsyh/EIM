@@ -38,16 +38,18 @@ public:
     DBMgr& operator=( DBMgr& ) = default;
     DBMgr& operator=( DBMgr&& ) = delete;
 
+    void init();
+
     //查询请求
-    void handle_query_all_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSQueryAllUserReq& oSSReq );
+    void handle_query_all_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSQueryAllUserReq& oSSReq );
     int proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllUserRes& oSSRes );
 
     //保存用户请求
-    void handle_save_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSSaveUserReq& oSSReq );
-    int proc_save_user( const ss::SSSaveUserReq& oSSReq, ss::SSSaveUserRes& oSSRes );
+    void handle_save_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSUpdateUserReq& oSSReq );
+    int proc_save_user( const ss::SSUpdateUserReq& oSSReq, ss::SSUpdateUserRes& oSSRes );
 
     //添加用户请求
-    void handle_add_user_req( uint64_t ullSocketID, const baseproto::DataHead& oSSHead, const ss::SSAddUserReq& oSSReq );
+    void handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSAddUserReq& oSSReq );
     int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes );
 //Static Member Function
 public:

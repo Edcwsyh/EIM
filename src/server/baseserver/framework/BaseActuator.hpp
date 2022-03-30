@@ -10,6 +10,7 @@
 
 #include "base_message.pb.h"
 #include "exception/EdcBaseException.hpp"
+#include "log/LogMgr.hpp"
 #include "network/Socket.hpp"
 #include "exception/LogException.hpp"
 #include "FrameworkErrorCode.h"
@@ -26,6 +27,7 @@ namespace FrameError {
 enum ActuatorError {
     ERROR_MSG_NOT_REGISTER = ErrorCode::ENM_BASE_ACTUATOR_START,  // 消息未注册 901000
     ERROR_MSG_REGISTER_FAIL,                                      // 消息注册失败 901001
+    ERROR_MSG_NO_SUPPORT_MESSAGE,                                 // 不支持的消息 901002
 };
 
 }
@@ -140,12 +142,27 @@ public:
      * @param oCSRes 请求回包
      * @param socket 套接字对象
      */
-    virtual void handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Socket& socket ) = 0;
+    virtual void handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Socket& socket );
+    //处理客户端请求类协/uint
+    virtual void handle_client_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) { no_support_msg_error( uMessageID ); };
+    //处理客户端请求结果类协议
+    virtual void handle_client_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) { no_support_msg_error( uMessageID ); };
+    //处理客户端通知类协议
+    virtual void handle_client_notify( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) { no_support_msg_error( uMessageID ); };
+    //处理服务器请求类协议
+    virtual void handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) { no_support_msg_error( uMessageID ); };
+    //处理服务器请求结果类协议
+    virtual void handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ){ no_support_msg_error( uMessageID ); };
+    //处理服务器通知类协议
+    virtual void handle_server_notify( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) { no_support_msg_error( uMessageID ); };
     //获取执行器名称
     const std::string& get_name() const noexcept;
 
     // 获取协议的类型
     ProtocolType get_protocol_type( uint32_t uMessageID ) const noexcept;
+private :
+    // 抛出不支持消息的异常
+    void no_support_msg_error( uint32_t uMessageID ) const noexcept;
 //Static Member Function
 public:
     
@@ -164,6 +181,10 @@ inline ::google::protobuf::Message& BaseActuator::get_request_entry( uint32_t uM
         return *oTarget->second;
     }
     throw EdcTerminationException( -1, "System exception!" );
+}
+
+inline void BaseActuator::no_support_msg_error( uint32_t uMessageID ) const noexcept {
+    LOG_ERR("The message is not supported, message id : %u, actuator name : %s", uMessageID, m_strName.c_str() );
 }
 
 ////获取消息ID对应的回包实体

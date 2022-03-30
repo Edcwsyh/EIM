@@ -14,11 +14,20 @@
 #include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
 #include "BaseMsgMgr.hpp"
+#include "server/ServerActuator.hpp"
 #include <algorithm>
 #include <memory>
 #include <type_traits>
 
+
 namespace EIM {
+
+void GlobalDBMgr::init() {
+    auto& oActuator = ServerActuator::instance();
+    oActuator.register_message( ss::SS_QUERY_ALL_USER_RES, std::make_unique<ss::SSQueryAllUserRes> () );
+    oActuator.register_message( ss::SS_ADD_USER_RES, std::make_unique<ss::SSAddUserRes> () );
+    oActuator.register_message( ss::SS_UPDATE_USER_NOTIFY, std::make_unique<ss::SSUpdateUserNotify> () );
+}
 
 void GlobalDBMgr::query_all_user() noexcept {
     ss::SSQueryAllUserReq oSSReq;
@@ -36,6 +45,7 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
     oSSReq.set_socketid( ullClientSocketID );
     *pPBUser = oPBUser;;
     Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
+    LOG_DBG( "Create user req : %s", oSSReq.ShortDebugString().c_str() );
 }
     
 void GlobalDBMgr::handle_create_user_res( const ss::SSAddUserRes& oSSRes ) {
@@ -48,6 +58,7 @@ void GlobalDBMgr::handle_create_user_res( const ss::SSAddUserRes& oSSRes ) {
     auto pUser = std::make_unique<GlobalUser>();
     pUser->from_protocol_user( oPBUser );
     GlobalUserMgr::instance().insert_user( std::move( pUser ) );
+    LOG_DBG( "Create user res : %s", oSSRes.ShortDebugString().c_str() );
 }
 
 void GlobalDBMgr::handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) {
@@ -59,11 +70,23 @@ void GlobalDBMgr::handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) {
     // 初始化用户管理器
     GlobalUserMgr::instance().build_base( oSSRes.userlist() );
     GlobalUserMgr::instance().build_account_and_socket();
+    LOG_DBG( "Query all user res : %s", oSSRes.ShortDebugString().c_str() );
 }
 
 void GlobalDBMgr::init_data_from_database() {
     GlobalUserMgr::instance().init(); //拉取数据库用户数据
 }
 
+
+void GlobalDBMgr::handle_updaye_user_notify( const ss::SSUpdateUserNotify& oSSNotify ) {
+    for ( auto& oPBUser : oSSNotify.userlist() ) {
+        auto pUser = GlobalUserMgr::instance().get_user_by_id( oPBUser.userid() );
+        if ( !pUser ) {
+            LOG_ERR( "User not found!, user info : %s", oPBUser.ShortDebugString().c_str() );
+            continue;
+        }
+        pUser->from_protocol_user( oPBUser );
+    }
+}
 
 }

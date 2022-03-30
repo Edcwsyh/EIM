@@ -5,33 +5,58 @@
 */
 
 #include "DBActuator.hpp"
+#include "BaseActuator.hpp"
 #include "base/Singleton.hpp"
 #include "base_message.pb.h"
 #include "framework/BaseMsgMgr.hpp"
+#include "dbframework/DBDispenser.hpp"
 #include "ss_database.pb.h"
 #include "ss_enum.pb.h"
 #include "DBMgr.hpp"
+#include "GlobalConnect.hpp"
 #include <functional>
 
 namespace DB {
 
-void DBActuator::handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Edc::Socket& socket ) {
-    uint64_t ullSocketID = Edc::Singleton<Edc::BaseMsgMgr>::instance().get_socket_id( socket );
-    switch ( oPBHead.megid() ) {
+DBActuator::DBActuator() : Edc::BaseActuator( DBDispener::instance(), "DBActuator" ) {  }
+
+void DBActuator::init() {
+    DBMgr::instance().init();
+    GlobalConnect::instance().init();
+}
+
+void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) 
+{
+    switch ( uMessageID ) {
         //查询所有用户
         case ss::SS_QUERY_ALL_USER_REQ : 
-            DBMgr::instance().handle_query_all_user_req( ullSocketID, oPBHead, 
+            DBMgr::instance().handle_query_all_user_req( ullSocketID, uSeqID, 
                 dynamic_cast<const ss::SSQueryAllUserReq&>( oCSReq ) );
             break;
         case ss::SS_ADD_USER_REQ :
+            //TODO 新增用户
+            DBMgr::instance().handle_add_user_req( ullSocketID, uSeqID, 
+                dynamic_cast<const ss::SSAddUserReq&>( oCSReq ) );
             break;
         //保存用户
-        case ss::SS_SAVE_USER_REQ :
-            DBMgr::instance().handle_save_user_req( ullSocketID, oPBHead, 
-                dynamic_cast<const ss::SSSaveUserReq&>( oCSReq ) );
+        case ss::SS_UPDATE_USER_REQ:
+            DBMgr::instance().handle_save_user_req( ullSocketID, uSeqID, 
+                dynamic_cast<const ss::SSUpdateUserReq&>( oCSReq ) );
             break;
         default:
-            LOG_ERR( "Unknown request, message id : %u", oPBHead.megid() );
+            LOG_ERR( "Unknown request, message id : %u", uMessageID );
+            break;
+    }
+}
+
+void DBActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) 
+{
+    switch ( uMessageID ) {
+        //注册服务器请求
+        case ss::SS_REGIST_SERVER_RES : 
+            break;
+        default:
+            LOG_ERR( "Unknown request, message id : %u", uMessageID );
             break;
     }
 }

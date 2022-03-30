@@ -18,12 +18,12 @@ message SSQueryAllUserRes {
 }
 
 // 保存用户数据到数据库请求
-message SSSaveUserReq {
+message SSUpdateUserReq {
     repeated baseproto.UserInfo UserList = 1;
 }
 
 // 保存用户数据到数据库结果
-message SSSaveUserRes {
+message SSUpdateUserRes {
     int32 RetCode = 1;
 }
 
