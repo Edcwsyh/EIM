@@ -66,6 +66,7 @@ private:
 private:
     constexpr static std::string_view FILE_CONFIGURE = "config";
     constexpr static uint32_t SAVE_INTERVAL = 3600; // 一小时
+    constexpr static uint32_t TIMETASK_WORK_INTERVAL = 600; //十分钟
     
 //Member Function
 private:
@@ -77,6 +78,8 @@ public:
     DBConvert& operator=( DBConvert&& ) = delete;
 
     void init();
+    //构建用户表
+    void init_user_table();
 
     //获取所有用户数据
     int get_all_user( PBUserList& oPBUserList ) noexcept;
@@ -89,8 +92,6 @@ public:
 private :
     //生成更新的sql语句集合 该接口暂时废弃...
     std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;
-    //构建用户表
-    void build_user_map( mysqlpp::Query& query );
     //入库函数
     void save_user_to_database();
 

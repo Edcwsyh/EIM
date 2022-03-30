@@ -25,6 +25,8 @@ GlobalConnect::GlobalConnect() {
     //保存SocketID并将注册Socket对象到MsgMgr中
     Edc::Socket oGlobalSocket( oIp, uPort );
     m_ullSocketID = Edc::Singleton<Edc::BaseMsgMgr>::instance().get_socket_id( oGlobalSocket );
+    std::cout << "Request a connection to Global..."<< std::endl;
+    oGlobalSocket.connect();
     Edc::Singleton<Edc::BaseMsgMgr>::instance().add_socket( std::move( oGlobalSocket ) );
     //读取服务器密码
     m_oPassword = Edc::ConfigMgr::instance().get_value( "Global.password" );
@@ -37,6 +39,7 @@ void GlobalConnect::init() {
     ss::SSRegisterServerReq oReq;
     oReq.set_password( m_oPassword );
     oReq.set_servertype( Edc::BaseServer::ENM_SERVER_DATABASE );
+    std::cout << "Request registration to Global..." << std::endl;
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_REGIST_SERVER_REQ, 0, oReq );
 }
 

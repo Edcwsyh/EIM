@@ -48,16 +48,21 @@ DBConvert::DBConvert() :
     }
 }
 
+#define oTimedTask Edc::Singleton<Edc::TimedTask>::instance()
+
 void DBConvert::init() {
-    mysqlpp::Query query( &m_connector );
-    build_user_map( query );
-    LOG_INFO( "DBConvert init fini!" );
-    Edc::TimedTask& oTimedTask = Edc::Singleton<Edc::TimedTask>::instance();
-    //注册保存用户的定时任务
-    oTimedTask.register_task( 1000, "save user", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
+    // 第一步, 初始化定时任务模块
+    oTimedTask.set_listen_interval( TIMETASK_WORK_INTERVAL );
+
+    // 第二步, 初始化各表
+    init_user_table(); //初始化用户表
+
+    // 第三步, 开始执行定时任务
+    oTimedTask.start_task();
 }
 
-void DBConvert::build_user_map( mysqlpp::Query& query ) {
+void DBConvert::init_user_table() {
+    mysqlpp::Query query( &m_connector );
     LOG_INFO( "Start build user map : start query all user..." );
     query << SQL_QUERY_ALL_USER;
     LOG_INFO( "Query all user fini; start build user map" );
@@ -73,6 +78,8 @@ void DBConvert::build_user_map( mysqlpp::Query& query ) {
         }
     }
     LOG_INFO( "Build user map fini, map size : %u", m_oUserMap.size() );
+    //注册保存用户的定时任务
+    oTimedTask.register_task( 1000, "save user", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
 }
 
 //获取所有用户数据

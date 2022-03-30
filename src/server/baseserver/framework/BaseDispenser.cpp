@@ -30,6 +30,8 @@ void BaseDispenser::init() {
     //默认读取ip与port创建套接字
     int iPort = stConfMgr.get_ivalue( "port" );
     m_oServer = std::move( Socket( iPort ) );
+    m_oServer.bind();
+    m_oServer.listen();
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );
     LOG_INFO( "Init server socket : { ip : %s, port : (%d)%d }", 
         m_oServer.get_ipaddress().c_str(), iPort,  m_oServer.get_address_data().second )
@@ -48,7 +50,7 @@ void BaseDispenser::run() {
                 handle_epoll( events, *socket );
             }
         } catch ( BaseException& e ) {
-            LOG_ERR( "error code %d | %s", e.get_error_code(), e.what() );
+            e.exec();
         } catch ( std::exception& e ) {
             LOG_ERR( "The epoll processing is abnormal : %s", e.what() );
         } 
@@ -59,12 +61,12 @@ void BaseDispenser::run() {
 void BaseDispenser::handle_epoll( int events, Socket& socket ) {
     if ( socket.get_fd() == m_oServer.get_fd() ) {
         handle_connect_request( socket );
-    } else  if ( events & EPOLLOUT ){
+    } else  if ( events & EPOLLIN ){
         // 处理业务请求
         handle_business_request( socket );
     } else {
-        LOG_ERR( "Framework exception, socket fd : %d, id address : %s, error no : %d", 
-                socket.get_fd(), socket.get_ipaddress().c_str(), errno );
+        LOG_ERR( "Framework exception, socket fd : %d, id address : %s, error no : %d, event : %d", 
+                socket.get_fd(), socket.get_ipaddress().c_str(), errno, events );
     }
 }
 
@@ -105,7 +107,9 @@ void BaseDispenser::handle_business_request( Socket& client ) {
 
 //处理新连接请求
 void BaseDispenser::handle_connect_request( Socket& socket ) {
-    Socket* pSocket = Singleton<BaseMsgMgr>::instance().add_socket( std::move( socket ) );
+    Socket* pSocket = Singleton<BaseMsgMgr>::instance().add_socket( socket.accept() );
+    LOG_INFO( "Handling new connections : ip : %s, port : %u", 
+            pSocket->get_ipaddress().c_str(), pSocket->get_address_data().second );
     if ( !pSocket ) {
         LOG_ERR( "Failed to add a socket, ip : %s", socket.get_ipaddress().c_str() );
         return;
