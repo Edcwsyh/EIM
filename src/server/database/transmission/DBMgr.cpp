@@ -31,7 +31,7 @@ void DBMgr::handle_query_all_user_req( uint64_t ullSocketID, uint32_t uSeqID, co
     int iRet = proc_query_user( oSSReq, oSSRes );
     oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_QUERY_ALL_USER_REQ, uSeqID, oSSRes );
+            ullSocketID, ss::SS_QUERY_ALL_USER_RES, uSeqID, oSSRes );
 }
 
 int DBMgr::proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllUserRes& oSSRes ) {
@@ -67,7 +67,7 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss
     int iRet = proc_add_user( oSSReq, oSSRes );
     oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_UPDATE_USER_REQ, uSeqID, oSSRes );
+            ullSocketID, ss::SS_UPDATE_USER_RES, uSeqID, oSSRes );
 }
 
 //新增实体函数

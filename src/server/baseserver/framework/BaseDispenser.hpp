@@ -46,13 +46,14 @@ protected:
     Socket m_oServer;
     EPoll m_oEPollMgr;
     std::unordered_map<uint32_t, BaseActuator*> m_oActuatorMap;
+    BaseMsgMgr* m_pMsgMgr;
     
 //Static Member Variables
 protected:
     
 //Member Function
 public:
-    BaseDispenser() = default;
+    BaseDispenser() : m_pMsgMgr( &Singleton<BaseMsgMgr>::instance() ) {  };
     virtual ~BaseDispenser() = default;
     BaseDispenser& operator=( BaseDispenser& ) = delete;
 
@@ -69,6 +70,10 @@ public:
     void run();
     //注册执行器
     void register_actuator( uint32_t uMessageID, BaseActuator& oActuator );
+    // 设置分发器的内置MsgMgr
+    void set_msg_mgr( BaseMsgMgr& oMsgMgr ) { m_pMsgMgr = &oMsgMgr;};
+    // 获取内置分发器
+    BaseMsgMgr& get_msg_mgr() const noexcept { return *m_pMsgMgr; };
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     // 断开某一连接
@@ -81,6 +86,9 @@ public:
     virtual void handle_connect_request( Socket& socket );
     //处理业务请求
     virtual void handle_business_request( Socket& socket );
+    // 注册一个新的Socket到分发器中
+    // 返回新的Socket地址
+    Socket& register_new_socket( Socket&& socket );
 
 
 //Static Member Function
@@ -95,6 +103,15 @@ inline BaseActuator& BaseDispenser::get_actuator( uint32_t uMessageID ) {
             "No corresponding actuator was found, meesgae id : %u", uMessageID );
     }
     return *pTarget->second;
+}
+
+inline Socket& BaseDispenser::register_new_socket( Socket&& socket ) {
+    Socket* pSocket = m_pMsgMgr->add_socket( std::move(socket) );
+    if ( !pSocket ) {
+        throw EdcLogException( -1, "Failed to add a socket, ip : %s", socket.get_ipaddress().c_str() );
+    }
+    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, *pSocket );
+    return *pSocket;
 }
 
 }

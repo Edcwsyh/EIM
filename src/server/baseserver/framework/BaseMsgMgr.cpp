@@ -46,6 +46,7 @@ void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64
     std::string oBinData;
     oData.SerializeToString( &oBinData );
     oDataPkg.set_data( std::move( oBinData ) );
+    LOG_DBG( "Send message : { %s }", oDataPkg.ShortDebugString().c_str() );
     //发送数据
     oSocket << oDataPkg;
 }

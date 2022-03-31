@@ -8,6 +8,7 @@
 #include "exception/EdcBaseException.hpp"
 #include "framework/GlobalDispener.hpp"
 #include "InitTools.hpp"
+#include "framework/GlobalMsgMgr.hpp"
 #include <cstdlib>
 #include <memory>
 #include <stdexcept>
@@ -26,6 +27,7 @@ int main( int argc, char** argv ) {
         std::cout << e.what() << std::endl;
         return EXIT_FAILURE;
     }
+    EIM::GlobalDispener::instance().set_msg_mgr( EIM::GlobalMsgMgr::instance() );
     EIM::GlobalDispener::instance().run();
     return EXIT_SUCCESS;
 }

@@ -14,6 +14,7 @@
 #include "ss_server.pb.h"
 #include "server/BaseServer.hpp"
 #include "DBActuator.hpp"
+#include "dbframework/DBDispenser.hpp"
 #include <memory>
 
 namespace DB {
@@ -27,7 +28,7 @@ GlobalConnect::GlobalConnect() {
     m_ullSocketID = Edc::Singleton<Edc::BaseMsgMgr>::instance().get_socket_id( oGlobalSocket );
     std::cout << "Request a connection to Global..."<< std::endl;
     oGlobalSocket.connect();
-    Edc::Singleton<Edc::BaseMsgMgr>::instance().add_socket( std::move( oGlobalSocket ) );
+    DBDispener::instance().register_new_socket( std::move(oGlobalSocket) );
     //读取服务器密码
     m_oPassword = Edc::ConfigMgr::instance().get_value( "Global.password" );
 }

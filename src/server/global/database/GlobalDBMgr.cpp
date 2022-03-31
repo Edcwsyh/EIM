@@ -13,7 +13,7 @@
 #include "ss_enum.pb.h"
 #include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
-#include "BaseMsgMgr.hpp"
+#include "framework/GlobalMsgMgr.hpp"
 #include "server/ServerActuator.hpp"
 #include <algorithm>
 #include <memory>
@@ -31,7 +31,7 @@ void GlobalDBMgr::init() {
 
 void GlobalDBMgr::query_all_user() noexcept {
     ss::SSQueryAllUserReq oSSReq;
-    Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_QUERY_ALL_USER_REQ, 0, oSSReq );
+    GlobalMsgMgr::instance().send_request( m_ullSocketID, ss::SS_QUERY_ALL_USER_REQ, 0, oSSReq );
 }
 
 //创建用户
@@ -44,7 +44,7 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
     }
     oSSReq.set_socketid( ullClientSocketID );
     *pPBUser = oPBUser;;
-    Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
+    GlobalMsgMgr::instance().send_request( m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
     LOG_DBG( "Create user req : %s", oSSReq.ShortDebugString().c_str() );
 }
     

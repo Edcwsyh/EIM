@@ -36,7 +36,7 @@ enum SSMessageID {
     SS_LOGOUT_RES           = 50001; //登出回包
     SS_REGIST_SERVER_RES    = 50002; //注册服务器回包
     // 数据库相关
-    SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求
+    SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求结果
     SS_UPDATE_USER_RES      = 50101; // 保存用户数据到数据库请结果
     SS_ADD_USER_RES         = 50102; // 新增用户结果
 

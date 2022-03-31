@@ -85,6 +85,7 @@ void BaseDispenser::register_actuator( uint32_t uMessageID, BaseActuator& oActua
 void BaseDispenser::handle_business_request( Socket& client ) {
     baseproto::DataPkg oCSPkg;
     client >> oCSPkg;
+    LOG_DBG( "Received message : { %s }", oCSPkg.ShortDebugString().c_str() );
     BaseActuator& oActuator = get_actuator( oCSPkg.head().megid() );
     ::google::protobuf::Message& oCSReq = oActuator.get_request_entry( oCSPkg.head().megid() );
     oCSReq.ParseFromString( oCSPkg.data() ); //反序列化实体请求
@@ -107,14 +108,10 @@ void BaseDispenser::handle_business_request( Socket& client ) {
 
 //处理新连接请求
 void BaseDispenser::handle_connect_request( Socket& socket ) {
-    Socket* pSocket = Singleton<BaseMsgMgr>::instance().add_socket( socket.accept() );
-    LOG_INFO( "Handling new connections : ip : %s, port : %u", 
-            pSocket->get_ipaddress().c_str(), pSocket->get_address_data().second );
-    if ( !pSocket ) {
-        LOG_ERR( "Failed to add a socket, ip : %s", socket.get_ipaddress().c_str() );
-        return;
-    }
-    m_oEPollMgr.register_event( EPOLLIN | EPOLLET, *pSocket );
+    Socket& oSocket = register_new_socket( socket.accept() );
+    LOG_INFO( "Handling new connections : ip : %s, port : %u, socket id : %lu", 
+            oSocket.get_ipaddress().c_str(), oSocket.get_address_data().second, 
+            m_pMsgMgr->get_socket_id( oSocket ) );
 }
 
 //断开某一连接
