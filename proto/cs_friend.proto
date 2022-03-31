@@ -12,7 +12,7 @@ message CSQueryFriendReq {
 // CS_QUERY_FRIEND_RES 获取好友列表结果
 message CSQueryFriendRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     //用户好友列表
     repeated baseproto.UserInfo friendList = 2;
 }
@@ -34,7 +34,7 @@ message CSAddFriendReq {
 // CS_ADD_FRIEND_RES 添加好友结果
 message CSAddFriendRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     // 对方应答结果( true : 接受，false : 拒绝 )
     uint32 result = 2;
     // 对方的信息
@@ -62,7 +62,7 @@ message CSResponAddReq {
 // CS_RESPOND_ADD_REQ 回应好友添加结果
 message CSResponAddRes {
     // 错误码
-    uint32 error = 1;
+    int32 error = 1;
     // 对方的信息
     baseproto.UserInfo userInfo = 2;
 }
@@ -75,5 +75,5 @@ message CSDeleteFriendReq {
 
 // CS_DELETE_FRIEND_RES 删除好友结果
 message CSDeleteFriendRes {
-    uint32 error = 1;
+    int32 error = 1;
 }

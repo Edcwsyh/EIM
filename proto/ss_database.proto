@@ -13,7 +13,7 @@ message SSQueryAllUserReq {
 
 // 查询所有用户结果
 message SSQueryAllUserRes {
-    int32 RetCode = 1;
+    int32 error = 1;
     repeated baseproto.UserInfo UserList = 2;
 }
 
@@ -24,7 +24,7 @@ message SSUpdateUserReq {
 
 // 保存用户数据到数据库结果
 message SSUpdateUserRes {
-    int32 RetCode = 1;
+    int32 error = 1;
 }
 
 // 新增用户请求
@@ -37,7 +37,7 @@ message SSAddUserReq {
 
 // 新增用户结果
 message SSAddUserRes {
-    int32 RetCode = 1;
+    int32 error = 1;
     //新增的用户信息
     baseproto.UserInfo UserInfo = 2;
     //注册用户的SocketID

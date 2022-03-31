@@ -37,7 +37,7 @@ message CSQueryGroupListReq {
 // CS_QUERY_GROUP_LIST_RES 查询群聊列表结果
 message CSQueryGroupListRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     //群聊列表
     repeated CSGroupInfo groupList = 2;
 }
@@ -53,7 +53,7 @@ message CSInviteGroupReq {
 // CS_INVITE_GROUP_RES 邀请入群结果
 message CSInviteGroupRes {
     // 错误码
-    uint32 error = 1;
+    int32 error = 1;
     // 应答结果( true : 接受，false : 拒绝 )
     uint32 result = 2;
 }
@@ -69,7 +69,7 @@ message CSCreateGroupReq {
 // CS_CREATE_GREOUP_REQ 创建群聊结果
 message CSCreateGroupRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     // 群聊信息
     CSGroupInfo groupInfo = 2;
 }
@@ -103,7 +103,7 @@ message CSKickGroupReq {
 // CS_KICK_GROUP_RES 踢出群聊结果
 message CSKickGroupRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
 }
 
 // CS_UPDATE_GREOUP_NODIFY 更新群聊信息通知
@@ -128,5 +128,5 @@ message CSSetGroupAdminReq {
 // CS_SET_GROUP_ADMIN_RES 设置管理员请求结果
 message CSSetGroupAdminReS {
     // 错误码
-    uint32 error = 1;
+    int32 error = 1;
 }

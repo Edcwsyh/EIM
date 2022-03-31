@@ -44,7 +44,7 @@ message CSSendChatInfoReq {
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
 message CSSendChatInfoReS {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
 }
 
 // CS_CHAT_INFO_NODIFY 聊天消息通知
@@ -68,7 +68,7 @@ message CSQueryChatInfoReq {
 // CS_QUERY_CHAT_INFO_RES 查询聊天记录请求结果
 message CSQueryChatInfoRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     //聊天记录列表
     repeated CSChatInfo chatInfo = 2;
 }

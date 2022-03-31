@@ -12,5 +12,5 @@ message SSRegisterServerReq {
 
 // SS_REGISTER_SERVER_RES 注册服务器
 message SSRegisterServerRes {
-    int32 RetCode = 1; //错误码
+    int32 error = 1; //错误码
 }

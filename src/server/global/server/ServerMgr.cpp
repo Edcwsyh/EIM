@@ -31,13 +31,13 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
     int iRet = 0;
     try {
         iRet = proc_register( oReq, oRes, ullSocketID);
-        oRes.set_retcode( iRet );
+        oRes.set_error( iRet );
     } catch ( Edc::BaseException& e ) {
         e.exec();
-        oRes.set_retcode( e.get_error_code() );
+        oRes.set_error( e.get_error_code() );
     } catch ( std::exception& e ) {
         LOG_ERR( "std error : %s", e.what() );
-        oRes.set_retcode( -1 );
+        oRes.set_error( -1 );
     }
     GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_REGIST_SERVER_RES, uSeqID, oRes );
 }

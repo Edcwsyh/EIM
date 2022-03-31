@@ -13,7 +13,7 @@ message CSRegisterReq {
 // CS_REGISTER_RES 注册返回结果
 message CSRegisterRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
 }
 
 // CS_LOGIN_REQ 登录请求
@@ -27,7 +27,7 @@ message CSLoginReq {
 // CS_LOGIN_RES 登录请求结果
 message CSLoginRes {
     //错误码
-    uint32 error = 1;
+    int32 error = 1;
     // 用户详细信息
     baseproto.UserInfo userInfo = 2;
     // 用户所在的服务器IP地址
@@ -43,7 +43,7 @@ message CSLogoutReq {
 
 // CS_LOGOUT_RES 登出请求结果
 message CSLogoutRes {
-    uint32 error = 1;
+    int32 error = 1;
 }
 
 // CS_REPEAT_LOGIN_NOFTIFY 玩家重复登录通知

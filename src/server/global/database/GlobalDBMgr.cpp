@@ -51,8 +51,8 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
 void GlobalDBMgr::handle_create_user_res( const ss::SSAddUserRes& oSSRes ) {
     // 若database进程发生错误
     auto oPBUser = oSSRes.userinfo();
-    if ( oSSRes.retcode() ) {
-        LOG_ERR( "An error occurred when adding a user, error code : %d", oSSRes.retcode() );
+    if ( oSSRes.error() ) {
+        LOG_ERR( "An error occurred when adding a user, error code : %d", oSSRes.error() );
         return;
     }
     auto pUser = std::make_unique<GlobalUser>();
@@ -63,9 +63,9 @@ void GlobalDBMgr::handle_create_user_res( const ss::SSAddUserRes& oSSRes ) {
 
 void GlobalDBMgr::handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) {
     // 若database进程发生错误
-    if ( oSSRes.retcode() ) {
+    if ( oSSRes.error() ) {
         throw EdcTerminationException ( 
-            -1, "An error occurred when adding a user, error code : %d", oSSRes.retcode() );
+            -1, "An error occurred when adding a user, error code : %d", oSSRes.error() );
     }
     // 初始化用户管理器
     GlobalUserMgr::instance().build_base( oSSRes.userlist() );

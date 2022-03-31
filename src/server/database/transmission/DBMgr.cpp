@@ -29,7 +29,7 @@ void DBMgr::handle_query_all_user_req( uint64_t ullSocketID, uint32_t uSeqID, co
 {
     ss::SSQueryAllUserRes oSSRes;
     int iRet = proc_query_user( oSSReq, oSSRes );
-    oSSRes.set_retcode( iRet );
+    oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
             ullSocketID, ss::SS_QUERY_ALL_USER_REQ, uSeqID, oSSRes );
 }
@@ -49,7 +49,7 @@ void DBMgr::handle_save_user_req( uint64_t ullSocketID, uint32_t uSeqID, const s
 {
     ss::SSUpdateUserRes oSSRes;
     int iRet = proc_save_user( oSSReq, oSSRes );
-    oSSRes.set_retcode( iRet );
+    oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
             ullSocketID, ss::SS_UPDATE_USER_RES, uSeqID, oSSRes );
 }
@@ -65,7 +65,7 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss
 {
     ss::SSAddUserRes oSSRes;
     int iRet = proc_add_user( oSSReq, oSSRes );
-    oSSRes.set_retcode( iRet );
+    oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
             ullSocketID, ss::SS_UPDATE_USER_REQ, uSeqID, oSSRes );
 }
