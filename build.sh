@@ -7,7 +7,8 @@ SRC_ROOT=$PROJECT_ROOT/src
 PROTO_CS_PATH=$PROJECT_ROOT/proto
 
 #源文件目录
-PROTO_CS_CPP_OUT=$SRC_ROOT/proto
+PROTO_CS_CPP_OUT=$SRC_ROOT/proto #proto生成的C++目录
+PROTO_LAST_GENERATE_TIME=$PROTO_CS_CPP_OUT/.last_generate_time.tmp
 PROJECT_SERVER=$PROJECT_ROOT/src/server
 SRC_EDCLIB=$PROJECT_SERVER/EdcLib
 SRC_BASE_SERVER=$PROJECT_SERVER/baseserver
@@ -26,27 +27,51 @@ BUILD_DEMO_SERVER=$BUILD_ROOT/demo
 BUILD_GLOBAL=$BUILD_ROOT/global
 BUILD_DATABASE=$BUILD_ROOT/database
 
+#生成c++ protobuf文件
 function proto_generate() {
+    last_generate_time=0; #上一次生成proto的时间戳
     if [ ! -d $PROTO_CS_CPP_OUT ]
     then
         mkdir -p $PROTO_CS_CPP_OUT
         echo -e "\e[1;32mSuccess\e[0m : Cpp path no exits, It was create!";
-    else
-        proto_clear;
+    elif [ -f $PROTO_LAST_GENERATE_TIME ]
+    then
+        last_generate_time=$(cat $PROTO_LAST_GENERATE_TIME)
+        echo -e "\e[1;32mSuccess\e[0m : Last generate protobuf at `date -d @$last_generate_time +"%Y-%m-%H:%M:%S"` ";
     fi
 
     echo -e "\e[1;32mSuccess\e[0m : Generate protobuf at `date +"%Y-%m-%H:%M:%S"` ";
-    proto_list=`find $PROTO_CS_PATH -name "*.proto"`;
+    proto_list=`find $PROTO_CS_PATH -name "*.proto"`; #读取所有的proto文件
+    generate_file_num=0;
     for file in $proto_list;
     do
-        protoc --cpp_out=$PROTO_CS_CPP_OUT/. $file --proto_path=$PROTO_CS_PATH
+        #读取文件最后修改时间
+        last_modify_time=`stat -c %Y  $file`
+        if [ $last_modify_time -gt $last_generate_time ]
+        then
+            #echo "generate file : ${file}"
+            protoc --cpp_out=$PROTO_CS_CPP_OUT/. $file --proto_path=$PROTO_CS_PATH
+            generate_file_num=$[$generate_file_num+1];
+        #else
+            #echo "no need generate ${file}"
+        fi
     done
+    last_generate_time=`date '+%s'`; #当前时间戳
+    echo $last_generate_time > $PROTO_LAST_GENERATE_TIME
+    echo -e "\e[1;32mSuccess\e[0m : The generation is complete. Generate file num : $generate_file_num";
 }
 
+#清空C++ protobuf文件
 function proto_clear() {
     rm -rf $PROTO_CS_CPP_OUT/*.h
     rm -rf $PROTO_CS_CPP_OUT/*.cc
+    rm $PROTO_LAST_GENERATE_TIME
     echo -e "\e[1;32mSuccess\e[0m : Clear old protobuf!";
+}
+
+function dep_install_apt() {
+    sudo apt install cmake gcc g++ protobuf-compiler libprotobuf-dev
+    libmysql++-*
 }
 
 #param : build_path : 构建路径
@@ -77,6 +102,7 @@ function make_clear() {
 }
 
 function build_all_base() {
+    proto_generate
     project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
     project_build $BUILD_EDCLIB $SRC_EDCLIB
     project_build $BUILD_BASESERVER $SRC_BASE_SERVER
@@ -99,19 +125,21 @@ case $input in
     "--proto")
         proto_generate
         ;;
-    "--clear-proto")
+    "--proto-clear")
         proto_clear
         ;;
     "--help")
         help
         ;;
     "--make-proto")
+        proto_generate
         project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
         ;;
     "--make-edclib")
         project_build $BUILD_EDCLIB $SRC_EDCLIB
         ;;
     "--make-baseserver")
+        proto_generate
         project_build $BUILD_BASESERVER $SRC_BASE_SERVER
         ;;
     "--make-demo")
