@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <string>
 #include "base/Singleton.hpp"
+#include "log/LogMgr.hpp"
+#include "ss_server.pb.h"
 
 namespace DB {
 
@@ -39,11 +41,21 @@ public:
     GlobalConnect& operator=( GlobalConnect& ) = default;
     GlobalConnect& operator=( GlobalConnect&& ) = delete;
 
+    void hanlde_register_res( const ss::SSRegisterServerRes& oCSRes );
+
     void init();
 //Static Member Function
 public:
     
 };
+
+inline void GlobalConnect::hanlde_register_res( const ss::SSRegisterServerRes& oCSRes ) {
+    if ( oCSRes.error() ) {
+        LOG_ERR( "Failed to register the server, error : %d", oCSRes.error() );
+    } else {
+        LOG_INFO( "Registering the server succeeded!" );
+    }
+}
 
 }
 #endif

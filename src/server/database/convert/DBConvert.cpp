@@ -46,6 +46,7 @@ DBConvert::DBConvert() :
             m_dbConfMgr.debug_info().c_str(), e.what()
         );
     }
+    LOG_DBG( "Connect to database : %s", m_dbConfMgr.debug_info().c_str() );
 }
 
 #define oTimedTask Edc::Singleton<Edc::TimedTask>::instance()

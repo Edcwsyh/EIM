@@ -14,6 +14,7 @@
 #include "ss_enum.pb.h"
 #include "DBMgr.hpp"
 #include "GlobalConnect.hpp"
+#include "ss_server.pb.h"
 #include <functional>
 
 namespace DB {
@@ -49,11 +50,12 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
     }
 }
 
-void DBActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID ) 
+void DBActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint64_t ullSocketID ) 
 {
     switch ( uMessageID ) {
-        //注册服务器请求
+        //注册服务器请求回包
         case ss::SS_REGIST_SERVER_RES : 
+            GlobalConnect::instance().hanlde_register_res( ( const ss::SSRegisterServerRes& )oCSRes );
             break;
         default:
             LOG_ERR( "Unknown request, message id : %u", uMessageID );
