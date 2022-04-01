@@ -6,6 +6,7 @@
 */
 
 #include <cerrno>
+#include <cstdio>
 #include <iostream>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -144,5 +145,11 @@ std::pair<int, int> Socket::get_address_data() const {
     return std::make_pair( -1, -1 ); //不可能执行到这
 }
 
+
+std::string Socket::debug_info() const noexcept {
+    char buffer[BUFSIZ];
+    snprintf( buffer, BUFSIZ, "ip : %s, port : %u", get_ipaddress().c_str(), get_address_data().second );
+    return buffer;
+}
 
 }

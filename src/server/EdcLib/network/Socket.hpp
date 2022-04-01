@@ -156,13 +156,15 @@ public:
     //关闭Socket
     void close();
     //获取点分10进制格式的IP地址
-    std::string get_ipaddress();
+    std::string get_ipaddress() const ;
     //获取套接字地址数据
     std::pair<int, int> get_address_data() const ;
     // 获取文件描述符
     int get_fd() const noexcept { return m_fd; }
     // 释放文件描述符所有权并返回
     int release_fd() noexcept { int fd = m_fd; m_fd = -1; return fd; }
+    // 获取调试信息
+    std::string debug_info() const noexcept;
 
 //Static Member Function
 public:
@@ -290,7 +292,7 @@ inline Socket& Socket::operator=( Socket&& socket ) noexcept {
     return *this;
 }
 
-inline std::string Socket::get_ipaddress() {
+inline std::string Socket::get_ipaddress() const {
     char dst[INET6_ADDRSTRLEN];
     const sockaddr_in* ipInfo = reinterpret_cast<const sockaddr_in*>( &m_address );
     int size = m_address.sa_family == AF_INET6 ? INET6_ADDRSTRLEN : INET_ADDRSTRLEN;
