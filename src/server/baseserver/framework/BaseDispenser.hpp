@@ -77,7 +77,7 @@ public:
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     // 断开某一连接
-    virtual void disconnect( Socket* socket );
+    virtual void disconnect( uint64_t ullSocketID );
     // 消息ID转换函数
     //virtual uint32_t request_to_result( uint32_t uMessageID ) { return uMessageID + cs::CS_ENUM_REVISED_VALUE; };
     // epoll处理逻辑

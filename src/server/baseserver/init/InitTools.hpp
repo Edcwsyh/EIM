@@ -44,7 +44,7 @@ public:
     void system_init() const noexcept;
 
     //系统初始化扩展
-    virtual void system_init_plus() const noexcept {  };
+    virtual void system_init_plus() const {  };
 
     // 配置器初始化
     void config_init() const;

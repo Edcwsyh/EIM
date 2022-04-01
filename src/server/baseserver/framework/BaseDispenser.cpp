@@ -115,12 +115,17 @@ void BaseDispenser::handle_connect_request( Socket& socket ) {
 }
 
 //断开某一连接
-void BaseDispenser::disconnect( Socket* socket  ) {
+void BaseDispenser::disconnect( uint64_t ullSocketID  ) {
     //先从epoll中移除
-    m_oEPollMgr.delete_event( *socket  );
+    Socket* pSocket = m_pMsgMgr->get_socket_by_id( ullSocketID );
+    if ( !pSocket ) {
+        LOG_ERR( "The Socket object was not found, socket id : %lu", ullSocketID );
+        return;
+    }
+    LOG_DBG( "Globbal disconnects actively : socket info : %s", pSocket->debug_info().c_str() );
+    m_oEPollMgr.delete_event( *pSocket  );
     //从消息管理器中移除
-    Singleton<BaseMsgMgr>::instance().disconnect_socket( *socket );
-    delete socket;
+    m_pMsgMgr->disconnect_socket( *pSocket );
 }
 
 }

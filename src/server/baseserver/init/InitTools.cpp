@@ -22,8 +22,9 @@ namespace Edc {
 void InitTools::system_init() const noexcept {
     try {
         config_init();      // 第一步, 初始化配置器
-        log_module_init();  // 第二部, 初始化日志模块
-        m_pDispenser->init(); //分发器初始化
+        log_module_init();  // 第二步, 初始化日志模块
+        system_init_plus(); // 第二步, 自定义系统模块初始化
+        m_pDispenser->init(); //最后分发器初始化
     } catch ( Edc::BaseException& e ) {
         e.exec();
         exit( EXIT_FAILURE ); //初始化出现异常直接退出进程

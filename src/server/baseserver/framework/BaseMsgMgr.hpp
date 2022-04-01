@@ -63,7 +63,7 @@ protected:
     
 //Member Function
 public:
-    BaseMsgMgr() = default;
+    BaseMsgMgr() : m_ullSeqID( SEQID_BEGIN ), m_ullSeqIDBegin( SEQID_BEGIN ), m_ullSeqIDEnd( SEQID_END )  {  }
     ~BaseMsgMgr() = default;
 
     //将Socket添加到消息管理器
@@ -72,6 +72,10 @@ public:
     //断开某个套接字
     void disconnect_socket( uint64_t ullSocketID ) noexcept;
     void disconnect_socket( Socket& socket ) noexcept;
+
+    // 通过SocketID获取Socket对象
+    Socket* get_socket_by_id( uint64_t ullSocket ) noexcept;
+    // 获取ullSocketID的debug信息
     // 获取套接字的唯一ID，默认为IP + 端口的组合键
     virtual uint64_t get_socket_id( const Socket& socket );
     /**
@@ -158,6 +162,16 @@ inline uint64_t BaseMsgMgr::verify_seqID( uint64_t ullSeqID ) noexcept {
     }
     return 0;
 }
+
+inline Socket* BaseMsgMgr::get_socket_by_id( uint64_t ullSocketID ) noexcept {
+    auto oTarget = m_oSocketMap.find( ullSocketID ); 
+    if ( m_oSocketMap.end() == oTarget ) {
+        return nullptr;
+    }
+    return &oTarget->second;
+}
+
+std::string socketid_debug_info( uint64_t ullSocketID );
 
 }
 #endif

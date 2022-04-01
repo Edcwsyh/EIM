@@ -9,11 +9,14 @@
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "log/Logger.hpp"
+#include "network/NetworkErrorCode.h"
 #include "network/Socket.hpp"
 #include "base_message.pb.h"
 #include "SocketExtension.hpp"
-#include <cstdint>
-#include <cstring>
+#include <arpa/inet.h>
+#include <cstdio>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <utility>
 
 namespace Edc {
@@ -76,6 +79,20 @@ void BaseMsgMgr::send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64
         return ;
     }
     send_message( ullSocketID, uMessageID, uSeqID, oData );
+}
+
+std::string socketid_debug_info( uint64_t ullSocketID ) {
+    in_addr ipInfo;
+    ipInfo.s_addr = ullSocketID >> 32;
+    uint32_t uPort = ullSocketID;
+    char ip[INET6_ADDRSTRLEN];
+    char buffer[BUFSIZ];
+    if ( ::inet_ntop( AF_INET, &ipInfo, ip, INET_ADDRSTRLEN ) ) {
+        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
+            "Failed to get the string IP address, errno : %d", errno );
+    }
+    snprintf( buffer, BUFSIZ, "ip : %s, port : %u", ip, uPort );
+    return buffer;
 }
 
 
