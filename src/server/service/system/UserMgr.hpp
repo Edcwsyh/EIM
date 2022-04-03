@@ -9,7 +9,7 @@
 #define __GLOBALUSERMGR_EDC__
 
 #include "User.hpp"
-#include "BaseUserMgr.hpp"
+#include "user/BaseUserMgr.hpp"
 #include "base/Singleton.hpp"
 #include "FrameworkErrorCode.h"
 #include "exception/EdcBaseException.hpp"
@@ -30,7 +30,7 @@ enum UserError {
 
 }
 
-namespace EIM {
+namespace Service {
 
 class UserMgr : public Edc::BaseUserMgr, public Edc::Singleton<UserMgr> {
 //Type
@@ -43,8 +43,8 @@ protected:
     
 //Member Variables
 protected:
-    std::unordered_map<std::string, Edc::User*> m_oUserAccountMap;
-    std::unordered_map<uint64_t, Edc::User*> m_oUserSocketMap;
+    std::unordered_map<std::string, User*> m_oUserAccountMap;
+    std::unordered_map<uint64_t, User*> m_oUserSocketMap;
     uint32_t m_uReady;
     
 //Static Member Variables
@@ -56,9 +56,9 @@ public:
     ~UserMgr() = default;
 
     virtual void init() override;
-    Edc::User* get_user_by_id( uint64_t ullUserID ) const noexcept;
-    Edc::User* get_user_by_account( const std::string& oAccount ) const noexcept;
-    Edc::User* get_user_by_socketid( uint64_t ullSocketID ) const noexcept;
+    User* get_user_by_id( uint64_t ullUserID ) const noexcept;
+    User* get_user_by_account( const std::string& oAccount ) const noexcept;
+    User* get_user_by_socketid( uint64_t ullSocketID ) const noexcept;
     /**
      * @description update_socket_id 更新用户的SocketID
      *  调用该接口必须保证用户对象是从UserMgr中获取的
@@ -66,32 +66,35 @@ public:
      * @param oUser
      * @param ullNewSocketID
      */
-    void update_socket_id( Edc::User& oUser, uint64_t ullNewSocketID ) noexcept;
+    void update_socket_id( User& oUser, uint64_t ullNewSocketID ) noexcept;
     //删除SocketID
     void erase_socket_id( uint64_t ullSocketID ) noexcept;
     //删除用户
     virtual void erase_user(uint64_t ullUserID) noexcept override;
     void erase_user( const std::string& account ) noexcept;
     //插入用户
-    void insert_user( std::unique_ptr<Edc::User> pUser ) noexcept;
+    void insert_user( std::unique_ptr<User> pUser ) noexcept;
 
     void build_account_and_socket(); //构建账号表和Socket表
-    void build_base( std::vector<std::unique_ptr<Edc::User>> oUserList ); //构建基础表
+    void build_base( std::vector<std::unique_ptr<User>> oUserList ); //构建基础表
+
+    // 判断两个用户是否为好友
+    bool is_friend( uint64_t ullUserID_1, uint64_t ullUserID_2 ) const noexcept;
 //Static Member Function
 public:
     
 };
 
-inline Edc::User* UserMgr::get_user_by_id( uint64_t ullUserID ) const noexcept {
-    return dynamic_cast<Edc::User*>( get_base_user( ullUserID ) );
+inline User* UserMgr::get_user_by_id( uint64_t ullUserID ) const noexcept {
+    return dynamic_cast<User*>( get_base_user( ullUserID ) );
 }
 
-inline Edc::User* UserMgr::get_user_by_account( const std::string& oAccount ) const noexcept {
+inline User* UserMgr::get_user_by_account( const std::string& oAccount ) const noexcept {
     auto oTarget = m_oUserAccountMap.find( oAccount );
     return m_oUserAccountMap.end() == oTarget ? nullptr : oTarget->second;
 }
 
-inline Edc::User* UserMgr::get_user_by_socketid( uint64_t ullSocketID ) const noexcept {
+inline User* UserMgr::get_user_by_socketid( uint64_t ullSocketID ) const noexcept {
     auto oTarget = m_oUserSocketMap.find( ullSocketID );
     return m_oUserSocketMap.end() == oTarget ? nullptr : oTarget->second;
 }

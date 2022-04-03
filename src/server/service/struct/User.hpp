@@ -8,14 +8,14 @@
 #ifndef __USER_EDC__
 #define __USER_EDC__
 
-#include "BaseUser.hpp"
+#include "user/BaseUser.hpp"
 #include <cstdint>
 #include <string>
 #include <string_view>
 
-namespace Edc {
+namespace Service {
 
-class User : public BaseUser {
+class User : public Edc::BaseUser {
 //Type
 public:
     

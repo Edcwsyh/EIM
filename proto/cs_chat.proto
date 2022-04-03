@@ -2,10 +2,7 @@ syntax="proto3";
 
 package cs;
 
-enum ContentType {
-    CONTENT_TYPE_UNKNOW = 0; //消息类型-未知
-    CONTENT_TYPE_TEXT = 1; //消息类型-文本
-}
+import "base_user_message.proto";
 
 enum ChannelType {
     CHANNEL_TYPE_UNKNOW = 0; //消息通道-未知
@@ -13,32 +10,12 @@ enum ChannelType {
     CHANNEL_TYPE_GROUP = 2; //消息通道-群聊
 }
 
-//聊天消息内容
-message CSChatContent{
-    //消息类型( 目前只支持文本 )
-    uint32 type = 1;
-    //消息数据
-    bytes data  = 2;
-}
-
-//聊天消息
-message CSChatInfo {
-    // 消息内容
-    CSChatContent chatContent = 1;
-    // 消息发送者
-    uint64 account = 2;
-    // 消息发送时间( 时间戳 )
-    uint64 sendTime = 3;
-}
-
 // CS_SEND_CHAT_INFO_REQ 发送聊天消息请求
 message CSSendChatInfoReq {
-    // 对方账号
-    uint64 account = 1;
     // 消息通道(私聊/群聊)
-    uint32 channel = 2;
-    //消息内容
-    CSChatContent chatInfo = 3;
+    uint32 channel = 1;
+    //消息体
+    baseproto.UserMessage messageBody = 2; 
 }
 
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
@@ -51,24 +28,6 @@ message CSSendChatInfoReS {
 message CSChatInfoNodify {
     //消息通道
     uint32 channel = 1;
-    //聊天信息
-    CSChatInfo chatInfo = 2;
-}
-
-// CS_QUERY_CHAT_INFO_REQ 查询聊天记录请求 ( 目前只支持群聊系统 )
-message CSQueryChatInfoReq {
-    // 要查询的账户
-    uint64 account = 1;
-    // 消息通道
-    uint32 channel = 2;
-    // 记录数量
-    uint32 recordNum = 3;
-}
-
-// CS_QUERY_CHAT_INFO_RES 查询聊天记录请求结果
-message CSQueryChatInfoRes {
-    //错误码
-    int32 error = 1;
-    //聊天记录列表
-    repeated CSChatInfo chatInfo = 2;
+    //消息体
+    baseproto.UserMessage messageBody = 2;
 }

@@ -6,7 +6,6 @@
 */
 
 #include "UserMgr.hpp"
-#include "BaseUser.hpp"
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "User.hpp"
@@ -14,7 +13,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace EIM {
+namespace Service {
 
 void UserMgr::init() {
     m_uReady = 0;

@@ -1,0 +1,18 @@
+syntax="proto3";
+
+package baseproto;
+
+message UserMessage {
+    enum MessageType {
+        USER_MSG_UNKNOW = 0;        //未知消息
+        USER_MSG_ADD_FRIEND_REQ = 1;    //添加好友请求消息
+        USER_MSG_ADD_FRIEND_RES = 2;    //添加好友成功消息
+        USER_MSG_TEXT_CHAT = 3;     //聊天文本消息
+        USER_MSG_JOIN_GROUP = 4;    //申请入群消息
+    }
+    uint32 messageType = 1; //消息类型( MessageType )
+    uint64 source = 2; //消息来源( 一般为用户ID )
+    uint64 target = 3; //消息目标( 用户ID或群组ID )
+    string content = 4; //消息内容
+    uint64 sendTime = 5; //消息发送时间
+}

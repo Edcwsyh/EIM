@@ -6,12 +6,11 @@
 */
 
 #include "User.hpp"
-#include "BaseUser.hpp"
 #include "base_user.pb.h"
-#include "TimeTools.hpp"
+#include "tools/TimeTools/TimeTools.hpp"
 #include <cstdio>
 
-namespace Edc {
+namespace Service {
 
 using baseproto::UserInfo;
 
@@ -36,8 +35,7 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept {
     oCSUser.set_state( m_ullSocketID ? UserInfo::USER_STATE_ONLINE : UserInfo::USER_STATE_OFFINE );
 }
 
-
-void User::from_protocol_user( baseproto::UserInfo& oCSUser ) noexcept {
+void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
     m_ullUserID = oCSUser.userid();
     m_sAccount = oCSUser.account();
     m_sName = oCSUser.username();
@@ -52,7 +50,7 @@ std::string User::debug_info() const noexcept {
     snprintf( buffer, BUFSIZ, 
         "User : id : %lu, account : %s, name : %s, password : %s, gender : %u, birthday : %s", 
         m_ullUserID, m_sAccount.c_str(), m_sName.c_str(), m_sPassword.c_str(), m_bGender, 
-        TimeTools::_strfmttime( m_ullBirthday) 
+        Edc::TimeTools::instance()._strfmttime( m_ullBirthday )
     );
     return buffer;
 }
