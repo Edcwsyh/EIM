@@ -70,7 +70,7 @@ void DBConvert::init_user_table() {
     std::vector<User> oUserVec;
     query.storein( oUserVec );
     for ( auto &oDBUser : oUserVec ) {
-        auto oInsertRes = m_oUserMap.emplace( oDBUser.ID, std::make_pair( false, std::move( oDBUser ) ) );
+        auto oInsertRes = m_oUserMap.emplace( oDBUser.ID, std::move( oDBUser ) );
         if ( !oInsertRes.second ) {
             LOG_ERR( "Error building user table,  please check database!, user id : %lu", oDBUser.ID );
             throw EdcTerminationException( -1, 
@@ -86,13 +86,13 @@ void DBConvert::init_user_table() {
 //获取所有用户数据
 int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
     std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
-    for ( auto &[_, oProxy] : m_oUserMap ) {
+    for ( auto &[_, oDBUser] : m_oUserMap ) {
         auto pPBUser = oPBUserList.Add();
         if ( !pPBUser ) {
-            LOG_ERR( "Add to protobuf user list error, user info : %s", debug_info( oProxy.second ).c_str() );
+            LOG_ERR( "Add to protobuf user list error, user info : %s", oDBUser.debug_info().c_str() );
             continue;
         }
-        db_to_proto( oProxy.second, *pPBUser );
+        oDBUser.to_protobuf( *pPBUser );
     }
     return 0;
 }
@@ -101,11 +101,17 @@ int DBConvert::save_user( const PBUserList& oPBUserList ) {
     LOG_INFO( "Start update user, will update user num : %u", oPBUserList.size() );
     for ( auto & oPBUser : oPBUserList ) {
         auto oTarget = m_oUserMap.find( oPBUser.userid() );
-        auto& [bUpdate, oDBUser] = oTarget->second;
-        bUpdate = true; //更新字段置为true;
+        if ( oTarget == m_oUserMap.end() ) {
+            LOG_ERR( "%s | User not found, user id : %lu", 
+                oPBUser.ShortDebugString().c_str(), oPBUser.userid() );
+            return ERROR_USER_NO_FOUND;
+        }
+        DBUser& oDBUser = oTarget->second;
         //TODO 完善日志
-        LOG_INFO( "Old user data : %s, new user data : %s" )
-        db_update( oDBUser, oPBUser );
+        LOG_INFO( "Old user data : %s, new user data : %s",
+               oDBUser.debug_info().c_str(), oPBUser.ShortDebugString().c_str() );
+        oDBUser.from_protobuf( oPBUser );
+        oDBUser.set_update_flag( true );
     }
     return 0;
 }
@@ -155,13 +161,14 @@ std::vector<std::string> DBConvert::generate_update_seq( const PBUserList& oPBUs
 
 int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
     // <是否修改, 用户对象>
-    std::pair<bool, User> oProxy = { true, proto_to_db( oPBUser ) };
-    std::pair<std::unordered_map<uint64_t, package_user>::iterator, bool> oInsertRes;
+    DBUser oNewDBUser;
+    oNewDBUser.from_protobuf( oPBUser );
+    std::pair<UserMap::iterator, bool> oInsertRes;
     LOG_INFO( "Will insert user : %s", oPBUser.ShortDebugString().c_str() );
     {
-        // 锁定资源
+        // 锁定资源(独占)
         std::unique_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
-        oInsertRes = m_oUserMap.insert( std::make_pair( oPBUser.userid(), std::move( oProxy ) ) );
+        oInsertRes = m_oUserMap.insert( std::make_pair( oPBUser.userid(), std::move( oNewDBUser ) ) );
     }
     if ( !oInsertRes.second ) {
         LOG_ERR( "A hash table insert conflict occurred, user info", oPBUser.ShortDebugString().c_str() );
@@ -174,13 +181,14 @@ void DBConvert::save_user_to_database() {
     LOG_INFO( "Start save user table to database" );
     mysqlpp::Query oUpdate( &m_connector );
     //TODO 待优化, 暂时的解决方案是拷贝需要更新的字段到数组当中
-    std::vector<User> oUserVec;
+    std::vector<DBUser> oUserVec;
     {
         //锁定用户表
         std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
-        for( auto &[_, oProxy] : m_oUserMap ) {
-            auto& [bUpdate, oDBUser] = oProxy;
-            oUserVec.push_back( oDBUser );
+        for( auto &[_, oDBUser] : m_oUserMap ) {
+            if ( oDBUser.get_update_flag() ) {
+                oUserVec.push_back( oDBUser );
+            }
         }
     }
     LOG_INFO( "Check fini, will save user num : %u", oUserVec.size() );

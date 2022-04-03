@@ -12,13 +12,14 @@
 
 namespace DB {
 
-std::string debug_info( User& oUser ) {
+//DBUser
+std::string DBUser::debug_info() const {
     char buffer[BUFSIZ];
     //TODO 处理格式化问题
-    uint8_t gender = oUser.gender;
+    uint8_t gender = gender;
     snprintf( buffer, BUFSIZ, " { User ID : %lu, account : %s, name : %s, password : %s, gender : %u, birthday : %s }", 
-        oUser.ID, oUser.account.c_str(), oUser.name.c_str(), oUser.password.c_str(), gender, 
-        Edc::TimeTools::instance().strfmttime( oUser.birthday, "[%Y-%m-%d]" ).c_str() 
+        ID, account.c_str(), name.c_str(), password.c_str(), gender, 
+        Edc::TimeTools::instance().strfmttime( birthday, "[%Y-%m-%d]" ).c_str() 
     );
     return buffer;
 }

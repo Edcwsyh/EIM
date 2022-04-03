@@ -32,7 +32,8 @@ class DBConvert : public Edc::Singleton<DBConvert> {
 public :
     //错误码
     enum ErrorCode {
-        ERROR_CONNECT = DataBaseError::ENM_DB_CONVER_BEGIN, 
+        ERROR_CONNECT = DataBaseError::ENM_DB_CONVER_BEGIN, //连接错误 7000000
+        ERROR_USER_NO_FOUND,    //未找到用户
     };
 
     enum TableType {
@@ -41,9 +42,9 @@ public :
         ENM_TABLE_MAX, 
     };
 
-private:
-    typedef std::pair<bool, User> package_user;
+    typedef std::unordered_map<uint64_t, DBUser> UserMap;
 
+private:
     typedef ::google::protobuf::RepeatedPtrField<::baseproto::UserInfo> PBUserList;
 //SQL statements
 private:
@@ -60,7 +61,7 @@ private:
     std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
 
     //用户哈希表
-    std::unordered_map<uint64_t, package_user> m_oUserMap;
+    UserMap m_oUserMap;
     
 //Static Member Variables
 private:

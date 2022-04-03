@@ -5,34 +5,40 @@
     > Created Time: 2022年02月25日 星期五 15时31分29秒
 */
 
+#include "base/Singleton.hpp"
 #define EXPAND_MY_SSQLS_STATICS
 
 #include "DBUser.h"
 #include "base_user.pb.h"
+#include "exception/LogException.hpp"
+#include "tools/Buffer/BufferTools.hpp"
 
 namespace DB {
 
-void db_to_proto( const User& oUser, baseproto::UserInfo& oPBUser ) {
-    oPBUser.set_userid( oUser.ID );
-    oPBUser.set_account( oUser.account );
-    oPBUser.set_username( oUser.name );
-    oPBUser.set_passowrd( oUser.password );
-    oPBUser.set_gender( (uint8_t)oUser.gender );
-    oPBUser.set_birthday( oUser.birthday );
+void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) const {
+    oPBUser.set_userid( ID );
+    oPBUser.set_account( account );
+    oPBUser.set_username( name );
+    oPBUser.set_passowrd( password );
+    oPBUser.set_gender( (uint8_t)gender );
+    oPBUser.set_birthday( birthday );
+    auto pBinData = oPBUser.mutable_bindata();
+    if ( !pBinData ) {
+        throw EdcLogException( -1, "Protobuf exception!" );
+    }
+    std::string& buffer = Edc::Singleton<Edc::SingleBufferTools<std::string>>::instance().get_buffer();
+    binData.to_string( buffer );
+    oPBUser.ParseFromString( buffer );
 }
 
-User proto_to_db( const baseproto::UserInfo& oPBUser ) {
-    return User( oPBUser.userid(), oPBUser.account(), oPBUser.username(), oPBUser.passowrd(), 
-            oPBUser.gender(), oPBUser.birthday() );
-}
-
-void db_update( User& oUser, const baseproto::UserInfo& oPBUser ) {
-    oUser.name = oPBUser.username();
-    oUser.account = oPBUser.account();
-    oUser.password = oPBUser.passowrd();
-    oUser.gender = oPBUser.gender();
-    oUser.birthday = oPBUser.birthday();
+void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
+    ID = oPBUser.userid();
+    account = oPBUser.account();
+    name = oPBUser.username();
+    password = oPBUser.passowrd();
+    gender = oPBUser.gender();
+    birthday = oPBUser.birthday();
+    binData = oPBUser.bindata().SerializeAsString();
 }
 
 }
-

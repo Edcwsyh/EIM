@@ -15,21 +15,54 @@
 namespace DB {
 
 // User Table
-sql_create_6(
-    User, 1, 6, 
-    mysqlpp::sql_bigint_unsigned,   ID, 
-    mysqlpp::sql_varchar,           account, 
-    mysqlpp::sql_varchar,           name, 
-    mysqlpp::sql_varchar,           password, 
-    mysqlpp::sql_tinyint_unsigned,  gender, 
-    mysqlpp::sql_bigint_unsigned,   birthday
+sql_create_7(
+    User, 1, 7, 
+    mysqlpp::sql_bigint_unsigned,   ID,         //ID
+    mysqlpp::sql_varchar,           account,    //账号
+    mysqlpp::sql_varchar,           name,       //用户名
+    mysqlpp::sql_varchar,           password,   //密码
+    mysqlpp::sql_tinyint_unsigned,  gender,     //性别
+    mysqlpp::sql_bigint_unsigned,   birthday,   //生日
+    mysqlpp::sql_blob,              binData     //用户的二进制数据
 );
 
-void db_to_proto( const User& oUser, baseproto::UserInfo& oPBUser );
-User proto_to_db( const baseproto::UserInfo& oPBUser );
-std::string debug_info( User& oUser );
+class DBUser : public User {
+//Type
+public:
+    
+//Constant
+public:
+protected:
+    
+//Member Variables
+protected:
+    bool m_bUpdate;
+    
+//Static Member Variables
+protected:
+    
+//Member Function
+public:
+    DBUser() = default;
+    explicit DBUser( const DBUser& ) = default;
+    explicit DBUser( const User& user ) : User( user ), m_bUpdate( true ) {  }
+    explicit DBUser( DBUser&& ) = default;
+    ~DBUser() = default;
+    DBUser& operator=( const DBUser& ) = default;
+    DBUser& operator=( DBUser&& ) = default;
 
-void db_update( User& oUser, const baseproto::UserInfo& oPBUser );
+    void from_protobuf( const baseproto::UserInfo& oPBUser );
+    void to_protobuf( baseproto::UserInfo& oPBUser ) const ;
+    std::string debug_info() const;
+
+    bool get_update_flag() const noexcept { return m_bUpdate; };
+    void set_update_flag( bool bUpdate ) noexcept { m_bUpdate = bUpdate; };
+//Static Member Function
+public:
+    
+};
+
+std::string debug_info( User& oUser );
 
 }
 

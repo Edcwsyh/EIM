@@ -2,6 +2,28 @@ syntax="proto3";
 
 package baseproto;
 
+message UserMessage {
+    enum MessageType {
+        USER_MSG_UNKNOW = 0;        //未知消息
+        USER_MSG_ADD_FRIEND = 1;    //添加好友消息
+        USER_MSG_OFFLINE = 2;       //离线消息
+        USER_MSG_JOIN_GROUP = 3;    //申请入群消息
+    }
+    uint32 messageType = 1; //消息类型( MessageType )
+    uint64 source = 2; //消息来源( 一般为用户ID )
+    uint64 target = 3; //消息目标( 用户ID或群组ID )
+    string content = 4; //消息内容
+}
+
+message UserBinData {
+    //好友列表
+    repeated uint64 friendList = 1;
+    //群组列表
+    repeated uint64 groupList = 2;
+    //消息列表
+    repeated UserMessage messageList = 3;
+}
+
 //用户信息
 message UserInfo {
     enum UserState {
@@ -27,4 +49,6 @@ message UserInfo {
     uint32 gender = 6;
     // 生日
     uint64 birthday = 7;
+    //用户的二进制数据
+    UserBinData binData = 8;
 }
