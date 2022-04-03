@@ -37,10 +37,10 @@ function proto_generate() {
     elif [ -f $PROTO_LAST_GENERATE_TIME ]
     then
         last_generate_time=$(cat $PROTO_LAST_GENERATE_TIME)
-        echo -e "\e[1;32mSuccess\e[0m : Last generate protobuf at `date -d @$last_generate_time +"%Y-%m-%H:%M:%S"` ";
+        echo -e "\e[1;32mSuccess\e[0m : Last generate protobuf at `date -d @$last_generate_time +"%Y-%m-%d %H:%M:%S"` ";
     fi
 
-    echo -e "\e[1;32mSuccess\e[0m : Generate protobuf at `date +"%Y-%m-%H:%M:%S"` ";
+    echo -e "\e[1;32mSuccess\e[0m : Generate protobuf at `date +"%Y-%m-%d %H:%M:%S"` ";
     proto_list=`find $PROTO_CS_PATH -name "*.proto"`; #读取所有的proto文件
     generate_file_num=0;
     for file in $proto_list;
