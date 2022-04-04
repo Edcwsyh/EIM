@@ -45,6 +45,11 @@ public:
                    uint32_t line, std::string_view func ) : 
                    m_file( file ), m_line(line), m_func(func), m_error( error ) {  };
     virtual ~BaseException() = default;
+
+    const std::string& get_file() const noexcept { return m_file; } 
+    uint32_t get_line() const noexcept { return m_line; }
+    const std::string& get_func() const noexcept { return m_func; }
+    const std::string& get_error() const noexcept { return m_error; }
     
     //执行异常处理
     virtual void exec() = 0;
