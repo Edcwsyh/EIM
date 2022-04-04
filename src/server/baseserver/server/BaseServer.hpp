@@ -8,7 +8,8 @@
 #ifndef __BASESERVER_EDC__
 #define __BASESERVER_EDC__
 
-#include "network/Socket.hpp"
+#include <cstdint>
+#include <string>
 
 namespace Edc {
 
@@ -43,6 +44,8 @@ public:
     virtual ~BaseServer() = default;
     BaseServer& operator=( BaseServer& ) = default;
     BaseServer& operator=( BaseServer&& ) = default;
+
+    virtual std::string debug_info() const;
 
     //setter 
     void set_server_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };

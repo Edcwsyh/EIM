@@ -44,12 +44,12 @@ void ServerActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID
 void ServerActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint64_t ullSocketID ) 
 {
     switch( uMessageID ) {
-        case ss::SS_QUERY_ALL_USER_REQ : //查询所有用户
+        case ss::SS_QUERY_ALL_USER_RES : //查询所有用户
             GlobalDBMgr::instance().handle_query_user_res( (const ss::SSQueryAllUserRes&)oCSRes );break;
         case ss::SS_ADD_USER_RES : //新增用户
             GlobalDBMgr::instance().handle_create_user_res( (const ss::SSAddUserRes&)oCSRes ); break;
         default : 
-            LOG_ERR( "The message does not belong to the client login module, message id : %u", uMessageID );
+            LOG_ERR( "The message does not belong to the server manager module, message id : %u", uMessageID );
             break;
     }
 }

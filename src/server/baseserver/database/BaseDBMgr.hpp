@@ -49,6 +49,9 @@ public:
 
     virtual void init_data_from_database() = 0;
 
+    // 获取二进制IP地址
+    inline uint32_t get_ip() const noexcept { return m_ullSocketID >> 32; }
+
 //Static Member Function
 public:
     

@@ -73,6 +73,7 @@ public:
 
     std::array<T, Num>& get_buffer() noexcept { return m_buffer; }
     T* get_buffer_base() noexcept { return m_buffer.data(); }
+    constexpr std::size_t get_buffer_size() const noexcept { return Num; }
 //Static Member Function
 public:
     

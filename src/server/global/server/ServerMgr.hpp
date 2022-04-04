@@ -53,7 +53,9 @@ public:
     int proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes oRes, uint64_t ullSocketID );
 
     //注册Database进程
-    int register_database_server( std::unique_ptr<GlobalServer>&& pServer );
+    int register_database_server( std::unique_ptr<GlobalServer>&& pServer, uint32_t uDatabasePort );
+    //注册Service进程
+    int register_service_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes );
 //Static Member Function
 public:
     

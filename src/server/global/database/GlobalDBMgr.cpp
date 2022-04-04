@@ -9,6 +9,7 @@
 #include "base_user.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "log/LogMgr.hpp"
+#include "network/Socket.hpp"
 #include "ss_database.pb.h"
 #include "ss_enum.pb.h"
 #include "user/GlobalUser.hpp"
@@ -87,6 +88,13 @@ void GlobalDBMgr::handle_updaye_user_notify( const ss::SSUpdateUserNotify& oSSNo
         }
         pUser->from_protocol_user( oPBUser );
     }
+}
+
+void GlobalDBMgr::test_database_server_connect() const noexcept {
+    Edc::Socket oTestSocket( m_uPort, get_ip() );
+    LOG_DBG( "Start test database connect, socket : %s", oTestSocket.debug_info().c_str() );
+    oTestSocket.connect();
+    LOG_DBG( "The test is successful, and the Database process service is normal!" );
 }
 
 }

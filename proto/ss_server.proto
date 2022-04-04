@@ -8,9 +8,13 @@ message SSRegisterServerReq {
     uint32 ServerType = 1;
     //服务器密码(暂时使用密码验证...)
     string password = 2;
+    // 服务器的端口( 只有Database需要填充 )
+    uint32 Port = 3;
 }
 
 // SS_REGISTER_SERVER_RES 注册服务器
 message SSRegisterServerRes {
     int32 error = 1; //错误码
+    uint32 ipAddress = 2; //ip地址
+    uint32 port = 3; //端口
 }
