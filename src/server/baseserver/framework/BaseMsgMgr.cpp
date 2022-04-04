@@ -87,7 +87,7 @@ std::string socketid_debug_info( uint64_t ullSocketID ) {
     uint32_t uPort = ullSocketID;
     char ip[INET6_ADDRSTRLEN];
     char buffer[BUFSIZ];
-    if ( ::inet_ntop( AF_INET, &ipInfo, ip, INET_ADDRSTRLEN ) ) {
+    if ( ::inet_ntop( AF_INET, &ipInfo, ip, INET_ADDRSTRLEN ) == nullptr ) {
         throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
             "Failed to get the string IP address, errno : %d", errno );
     }

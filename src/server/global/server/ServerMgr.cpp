@@ -81,10 +81,9 @@ int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer
     }
     GlobalDBMgr::instance().register_database( pServer->get_socket_id() );
     GlobalDBMgr::instance().set_port( uDatabasePort );
-    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     LOG_INFO( "Database registration succeeded!, server info : %s", pServer->debug_info().c_str() );
+    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     // Database进程注册完成后初始化GlobalDbMgr
-    GlobalDBMgr::instance().init_data_from_database();
     GlobalDBMgr::instance().test_database_server_connect(); //测试database进程服务是否正常
     return 0;
 }

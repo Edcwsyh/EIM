@@ -90,7 +90,7 @@ void GlobalDBMgr::handle_updaye_user_notify( const ss::SSUpdateUserNotify& oSSNo
     }
 }
 
-void GlobalDBMgr::test_database_server_connect() const noexcept {
+void GlobalDBMgr::test_database_server_connect() const {
     Edc::Socket oTestSocket( m_uPort, get_ip() );
     LOG_DBG( "Start test database connect, socket : %s", oTestSocket.debug_info().c_str() );
     oTestSocket.connect();

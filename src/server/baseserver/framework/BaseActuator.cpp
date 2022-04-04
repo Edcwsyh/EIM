@@ -104,6 +104,7 @@ void BaseActuator::handle_message(const baseproto::DataHead& oPBHead, const Base
         }
     } catch ( TerminationException& e ) {
         // TODO 此处特殊处理, 终止异常变为日志异常
+        __LOG_ERR( "%s", e.get_file().c_str(), e.get_func().c_str(), e.get_line(), e.get_error().c_str() );
     } catch ( BaseException& e ) {
         e.exec();
     } catch ( std::exception& e ) {

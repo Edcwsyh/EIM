@@ -65,7 +65,7 @@ public:
     // 获取Database 的服务端口
     uint32_t get_port () const noexcept { return m_uPort; }
     // 测试database进程的服务端口
-    void test_database_server_connect() const noexcept;
+    void test_database_server_connect() const;
 //Static Member Function
 public:
     

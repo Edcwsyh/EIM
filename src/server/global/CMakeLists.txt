@@ -6,7 +6,7 @@ INCLUDE( ../../CMakeDep.cmake )
 
 ADD_COMPILE_OPTIONS ( -std=c++17 )
 
-SET ( CMAKE_CXX_FLAGS "-O2 -g -Wunused-result" )
+SET ( CMAKE_CXX_FLAGS "-g -Wunused-result" )
 SET ( EXECUTABLE_OUTPUT_PATH ${EXEC_SERVER_DIR} )
 
 INCLUDE_DIRECTORIES( . )
