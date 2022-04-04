@@ -50,7 +50,7 @@ Socket::Socket(const char* ipAddress, int port, int protocol, int sockType )
             break;
         case 0 :  
             throw EdcLogException( NetworkErrorCode::ERROR_INVALID_IP, 
-                "The IP address is invalid, ip address : %s", ipAddress );
+                "The IP address is invalid, socket : { %s }", debug_info().c_str() );
             break;
         default: break;
     }
@@ -75,7 +75,7 @@ Socket::Socket( const std::string& ipAddress, int port, int protocol, int sockTy
             break;
         case 0  :  
             throw EdcLogException( NetworkErrorCode::ERROR_INVALID_IP, 
-                    "The IP address is invalid, ip address : %s", ipAddress.c_str() );
+                    "The IP address is invalid, ip socket : { %s }", debug_info().c_str() );
             break;
         default: break;
     }
@@ -148,7 +148,8 @@ std::pair<int, int> Socket::get_address_data() const {
 
 std::string Socket::debug_info() const noexcept {
     char buffer[BUFSIZ];
-    snprintf( buffer, BUFSIZ, "ip : %s, port : %u", get_ipaddress().c_str(), get_address_data().second );
+    snprintf( buffer, BUFSIZ, "fd : %d, ip : %s, port : %u", 
+        m_fd, get_ipaddress().c_str(), get_address_data().second );
     return buffer;
 }
 
