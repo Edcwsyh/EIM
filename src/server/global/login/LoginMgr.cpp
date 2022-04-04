@@ -148,8 +148,8 @@ int LoginMgr::user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocke
     ss::SSLogoutReq ssReq;
     ssReq.set_userid( oUser.get_userid() );
     ssReq.set_socketid( ullSocketID );
-    GlobalServer& oService = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
-    GlobalMsgMgr::instance().send_request( oService.get_socket_id(), ss::SS_LOGOUT_REQ, uSeqID, ssReq );
+    GlobalServer* pService = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
+    GlobalMsgMgr::instance().send_request( pService->get_socket_id(), ss::SS_LOGOUT_REQ, uSeqID, ssReq );
     return 0;
 }
 

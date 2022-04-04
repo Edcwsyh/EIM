@@ -70,10 +70,10 @@ public:
     BaseServer& get_base_server();
 
     //通过ID查找服务器
-    virtual BaseServer& get_server_by_id( uint64_t ullServerID ) const { 
+    virtual BaseServer* get_server_by_id( uint64_t ullServerID ) const { 
         return get_base_server_by_id( ullServerID ); 
     }
-    BaseServer& get_base_server_by_id( uint64_t ullServerID ) const;
+    BaseServer* get_base_server_by_id( uint64_t ullServerID ) const;
 
     // 注册一个服务器
     void register_server( std::unique_ptr<BaseServer> pServer );
@@ -104,15 +104,12 @@ inline void BaseServerMgr::register_server( std::unique_ptr<BaseServer> pServer 
     m_oServerList.push_back( std::move( pServer ) );
 }
 
-inline BaseServer& BaseServerMgr::get_base_server_by_id( uint64_t ullServerID ) const {
+inline BaseServer* BaseServerMgr::get_base_server_by_id( uint64_t ullServerID ) const {
     auto oTarget = m_oMaskMap.find( ullServerID );
     if ( m_oMaskMap.end() == oTarget ) {
-        throw EdcLogException( 
-            FrameworkError::ERROR_SERVER_NO_REGISTER, 
-            "The server is not registered, service id : %lu", ullServerID
-        );
+        return nullptr;
     }
-    return *oTarget->second;
+    return oTarget->second;
 }
 
 }

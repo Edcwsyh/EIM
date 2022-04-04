@@ -15,8 +15,8 @@ GlobalServer& GlobalServerMgr::get_server() {
     return dynamic_cast<GlobalServer&>( get_base_server() );
 }
 
-GlobalServer& GlobalServerMgr::get_server_by_id( uint64_t ullServerID ) const {
-    return dynamic_cast<GlobalServer&>( get_base_server_by_id( ullServerID ) );
+GlobalServer* GlobalServerMgr::get_server_by_id( uint64_t ullServerID ) const {
+    return dynamic_cast<GlobalServer*>( get_base_server_by_id( ullServerID ) );
 }
 
 void GlobalServerMgr::close_server_socket( uint64_t ullSocketID ) {

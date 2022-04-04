@@ -38,7 +38,7 @@ public:
     GlobalServerMgr& operator=( GlobalServerMgr&& ) = delete;
 
     virtual GlobalServer& get_server();
-    virtual GlobalServer& get_server_by_id( uint64_t ullServerID ) const;
+    virtual GlobalServer* get_server_by_id( uint64_t ullServerID ) const;
     virtual void close_server_socket( uint64_t uSocketID );
 //Static Member Function
 public:
