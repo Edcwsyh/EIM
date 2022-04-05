@@ -6,6 +6,7 @@
 */
 
 #include "SocketExtension.hpp"
+#include "SocketException.hpp"
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include <cstddef>
@@ -13,10 +14,25 @@
 
 namespace Edc {
 
+void handle_read_fail( ssize_t readSize, Socket& socket ) {
+    LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", readSize, readSize );
+    int iError = 0;
+    switch ( readSize ) {
+        case 0 : iError = SocketException::ERR_OTHER_CLOSE_NORMAL;break;
+        case -1 : iError = SocketException::ERR_READ_EXCEPTION;break;
+        default : iError = SocketException::ERR_UNKNOW;break;
+    }
+    throw SocketException( iError, socket );
+}
+
 Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
     ssize_t dataSize = 0;
     char buffer[NETWORK_MAX_SOCKET_BUFFER];
     ssize_t readSize = socket.read( &dataSize, sizeof( ssize_t ) );
+    // TODO 此处代码待优化 判断读取是否发生异常
+    if ( readSize != sizeof( ssize_t ) ) {
+        handle_read_fail( readSize, socket );
+    }
     //前4字节记录该消息的总长度
     //读取消息结构
     if ( dataSize > NETWORK_MAX_SOCKET_BUFFER ) {
@@ -24,11 +40,12 @@ Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
                 NETWORK_MAX_SOCKET_BUFFER, dataSize );
     }
     readSize = socket.read( buffer, dataSize );
+    //TODO 此处代码待优化, 判断读取是否发生异常
     if ( readSize != dataSize ) {
-        LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", dataSize, readSize );
+        handle_read_fail( readSize, socket );
     }
     csPkg.ParseFromArray( buffer, readSize ); //反序列化
-    LOG_INFO( "read size : %u", readSize +sizeof( ssize_t ) );
+    //LOG_INFO( "read size : %u", readSize +sizeof( ssize_t ) );
     return socket;
 }
 
@@ -48,7 +65,7 @@ Socket& operator<<( Socket& socket, const baseproto::DataPkg& csPkg ) {
     if ( writeSize != *dataSize + sizeof(ssize_t) ) {
         LOG_WAR( "Write data is not the desired size!, need : %u, actual : %u", *dataSize, writeSize );
     }
-    LOG_INFO( "write size : %u", writeSize);
+    //LOG_INFO( "write size : %u", writeSize);
     return socket;
 }
 

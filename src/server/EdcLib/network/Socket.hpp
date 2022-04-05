@@ -194,13 +194,7 @@ inline void Socket::listen( int backlog ) {
 }
 
 inline ssize_t Socket::read( pointer obj, size_t size ) {
-    ssize_t readData = 0;
-    if ( ( readData = ::read( m_fd, obj, size ) ) != size ) {
-        throw EdcLogException( NetworkErrorCode::ERROR_BASE_NETWORK, 
-            "Read error, socket : { %s }, size : %u, read data : %u, error code : %d", 
-            debug_info().c_str(), size, readData, errno );
-    }
-    return readData;
+    return ::read( m_fd, obj, size );
 }
 
 inline ssize_t Socket::read_s( pointer obj, size_t size ) {
