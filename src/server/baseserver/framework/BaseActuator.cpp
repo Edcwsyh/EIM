@@ -8,6 +8,7 @@
 #include "BaseActuator.hpp"
 #include "BaseDispenser.hpp"
 #include "BaseMsgMgr.hpp"
+#include "FrameworkMgr.hpp"
 #include "base/Singleton.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
@@ -71,7 +72,7 @@ BaseActuator::ProtocolType BaseActuator::get_protocol_type( uint32_t uMessageID 
 void BaseActuator::handle_message(const baseproto::DataHead& oPBHead, const BaseProtocol& oCSReq, Socket& socket ) 
 {
     try {
-        uint64_t ullSocketID = m_pDispenser->get_msg_mgr().get_socket_id( socket );
+        uint64_t ullSocketID = FrameworkMgr::instance().get_msg_mgr().get_socket_id( socket );
         uint32_t uProtocolType = get_protocol_type( oPBHead.megid() );
         LOG_INFO( "[%s] : handle message , SocketID : %lu,  head : { %s }, req : { %s }", 
                 m_strName.c_str(), ullSocketID, oPBHead.ShortDebugString().c_str(), 

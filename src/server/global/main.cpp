@@ -17,8 +17,8 @@
 int main( int argc, char** argv ) {
     try {
         std::cout << "Start init GlobalServer" << std::endl;
-        Edc::InitTools oInitTools( "/home/edcwsyh/.EIMConf/Global.conf", EIM::GlobalDispener::instance() );
-        oInitTools.system_init();
+        Edc::InitTools oInitTools( "/home/Edcwsyh/.EIMConf/Global.conf" );
+        oInitTools.system_init( EIM::GlobalDispener::instance(), EIM::GlobalMsgMgr::instance() );
         std::cout << "init GlobalServer fini" << std::endl;
     } catch ( Edc::BaseException& e ) {
         e.exec();
@@ -27,7 +27,6 @@ int main( int argc, char** argv ) {
         std::cout << e.what() << std::endl;
         return EXIT_FAILURE;
     }
-    EIM::GlobalDispener::instance().set_msg_mgr( EIM::GlobalMsgMgr::instance() );
     EIM::GlobalDispener::instance().run();
     return EXIT_SUCCESS;
 }

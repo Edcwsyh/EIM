@@ -6,11 +6,14 @@
 */
 
 #include "InitTools.hpp"
+#include "BaseDispenser.hpp"
+#include "BaseMsgMgr.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "log/Logger.hpp"
 #include "ConfigMgr.hpp"
+#include "FrameworkMgr.hpp"
 #include <array>
 #include <cstdlib>
 #include <exception>
@@ -19,12 +22,13 @@
 
 namespace Edc {
 
-void InitTools::system_init() const noexcept {
+void InitTools::system_init( BaseDispenser& oDispenser, BaseMsgMgr& oMsgMgr ) const noexcept {
     try {
         config_init();      // 第一步, 初始化配置器
         log_module_init();  // 第二步, 初始化日志模块
         system_init_plus(); // 第二步, 自定义系统模块初始化
-        m_pDispenser->init(); //最后分发器初始化
+        FrameworkMgr::instance().init( oDispenser, oMsgMgr );
+        oDispenser.init(); //最后分发器初始化
     } catch ( Edc::BaseException& e ) {
         e.exec();
         exit( EXIT_FAILURE ); //初始化出现异常直接退出进程

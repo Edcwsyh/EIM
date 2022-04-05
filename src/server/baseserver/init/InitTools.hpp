@@ -10,6 +10,8 @@
 
 #include <string>
 #include "BaseDispenser.hpp"
+#include "BaseMsgMgr.hpp"
+#include "base/Singleton.hpp"
 
 namespace Edc {
 
@@ -24,7 +26,6 @@ protected:
 //Member Variables
 protected:
     std::string m_oConfigFilePath;
-    BaseDispenser* m_pDispenser;
     
 //Static Member Variables
 protected:
@@ -32,8 +33,8 @@ protected:
 //Member Function
 public:
     InitTools() = delete;
-    InitTools( std::string_view oConfigFile, BaseDispenser& oDispenser ) : 
-        m_oConfigFilePath( oConfigFile ), m_pDispenser( &oDispenser ) {  }
+    InitTools( std::string_view oConfigFile ) : 
+        m_oConfigFilePath( oConfigFile ) {  }
     explicit InitTools( InitTools& ) = default;
     explicit InitTools( InitTools&& ) = default;
     ~InitTools() = default;
@@ -41,7 +42,7 @@ public:
     InitTools& operator=( InitTools&& ) = default;
 
     //系统初始化
-    void system_init() const noexcept;
+    void system_init( BaseDispenser& oDispenser, BaseMsgMgr& oMsgMgr = Singleton<BaseMsgMgr>::instance() ) const noexcept;
 
     //系统初始化扩展
     virtual void system_init_plus() const {  };
@@ -51,6 +52,8 @@ public:
 
     //日志模块初始化
     virtual void log_module_init() const;
+
+    // 
 
 
 //Static Member Function

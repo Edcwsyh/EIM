@@ -6,6 +6,7 @@
 */
 
 #include "BaseMsgMgr.hpp"
+#include "FrameworkMgr.hpp"
 #include "base/Singleton.hpp"
 #include "cs_enum.pb.h"
 #include "BaseDispenser.hpp"
@@ -59,8 +60,12 @@ void BaseDispenser::run() {
 
 // epoll处理
 void BaseDispenser::handle_epoll( int events, Socket& socket ) {
+    LOG_INFO( "Epoll events : %d, socket : { %s }", events, socket.debug_info().c_str() );
     if ( socket.get_fd() == m_oServer.get_fd() ) {
         handle_connect_request( socket );
+    } else if ( events & EPOLLRDHUP || events & EPOLLHUP ) {
+        // 对端关闭套接字
+        disconnect( socket ); // !注 : 此行代码之后再使用socket对象会导致宕机!
     } else  if ( events & EPOLLIN ){
         // 处理业务请求
         handle_business_request( socket );
@@ -111,21 +116,26 @@ void BaseDispenser::handle_connect_request( Socket& socket ) {
     Socket& oSocket = register_new_socket( socket.accept() );
     LOG_INFO( "Handling new connections : ip : %s, port : %u, socket id : %lu", 
             oSocket.get_ipaddress().c_str(), oSocket.get_address_data().second, 
-            m_pMsgMgr->get_socket_id( oSocket ) );
+            FrameworkMgr::instance().get_msg_mgr().get_socket_id( oSocket ) );
 }
 
 //断开某一连接
 void BaseDispenser::disconnect( uint64_t ullSocketID  ) {
     //先从epoll中移除
-    Socket* pSocket = m_pMsgMgr->get_socket_by_id( ullSocketID );
+    Socket* pSocket = FrameworkMgr::instance().get_msg_mgr().get_socket_by_id( ullSocketID );
     if ( !pSocket ) {
         LOG_ERR( "The Socket object was not found, socket id : %lu", ullSocketID );
         return;
     }
-    LOG_DBG( "Globbal disconnects actively : socket info : %s", pSocket->debug_info().c_str() );
-    m_oEPollMgr.delete_event( *pSocket  );
-    //从消息管理器中移除
-    m_pMsgMgr->disconnect_socket( *pSocket );
+    disconnect( *pSocket );
 }
+
+void BaseDispenser::disconnect( Socket& oSocket ) {
+    LOG_DBG( "Disconnects actively : socket info : %s", oSocket.debug_info().c_str() );
+    m_oEPollMgr.delete_event( oSocket  );
+    //从消息管理器中移除
+    FrameworkMgr::instance().get_msg_mgr().disconnect_socket( oSocket );
+}
+
 
 }

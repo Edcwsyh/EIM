@@ -15,6 +15,7 @@
 #include "network/EPoll.hpp"
 #include "BaseMsgMgr.hpp"
 #include "FrameworkErrorCode.h"
+#include "FrameworkMgr.hpp"
 #include <google/protobuf/message.h>
 #include <unordered_map>
 
@@ -46,14 +47,13 @@ protected:
     Socket m_oServer;
     EPoll m_oEPollMgr;
     std::unordered_map<uint32_t, BaseActuator*> m_oActuatorMap;
-    BaseMsgMgr* m_pMsgMgr;
     
 //Static Member Variables
 protected:
     
 //Member Function
 public:
-    BaseDispenser() : m_pMsgMgr( &Singleton<BaseMsgMgr>::instance() ) {  };
+    BaseDispenser() = default;
     virtual ~BaseDispenser() = default;
     BaseDispenser& operator=( BaseDispenser& ) = delete;
 
@@ -70,14 +70,11 @@ public:
     void run();
     //注册执行器
     void register_actuator( uint32_t uMessageID, BaseActuator& oActuator );
-    // 设置分发器的内置MsgMgr
-    void set_msg_mgr( BaseMsgMgr& oMsgMgr ) { m_pMsgMgr = &oMsgMgr;};
-    // 获取内置分发器
-    BaseMsgMgr& get_msg_mgr() const noexcept { return *m_pMsgMgr; };
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     // 断开某一连接
-    virtual void disconnect( uint64_t ullSocketID );
+    void disconnect( uint64_t ullSocketID );
+    virtual void disconnect( Socket& oSocket );
     // 消息ID转换函数
     //virtual uint32_t request_to_result( uint32_t uMessageID ) { return uMessageID + cs::CS_ENUM_REVISED_VALUE; };
     // epoll处理逻辑
@@ -106,7 +103,7 @@ inline BaseActuator& BaseDispenser::get_actuator( uint32_t uMessageID ) {
 }
 
 inline Socket& BaseDispenser::register_new_socket( Socket&& socket ) {
-    Socket* pSocket = m_pMsgMgr->add_socket( std::move(socket) );
+    Socket* pSocket = FrameworkMgr::instance().get_msg_mgr().add_socket( std::move(socket) );
     if ( !pSocket ) {
         throw EdcLogException( -1, "Failed to add a socket, ip : %s", socket.get_ipaddress().c_str() );
     }

@@ -27,7 +27,7 @@ protected:
     
 //Member Function
 public:
-    DataBaseInitTools( const char* config, Edc::BaseDispenser& oDispenser ) : InitTools( config, oDispenser ) {  };
+    DataBaseInitTools( const char* config ) : InitTools( config ) {  };
     explicit DataBaseInitTools( DataBaseInitTools& ) = default;
     explicit DataBaseInitTools( DataBaseInitTools&& ) = default;
     ~DataBaseInitTools() = default;
@@ -46,8 +46,8 @@ void DataBaseInitTools::system_init_plus() const  {
 
 int main() {
     try {
-        DataBaseInitTools oInitTools( "/home/edcwsyh/.EIMConf/Database.conf", DB::DBDispener::instance() );
-        oInitTools.system_init();
+        DataBaseInitTools oInitTools( "/home/Edcwsyh/.EIMConf/Database.conf" );
+        oInitTools.system_init( DB::DBDispener::instance() );
     } catch ( Edc::BaseException& e ) {
         e.exec();
         return EXIT_FAILURE;
