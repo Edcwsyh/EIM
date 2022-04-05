@@ -40,10 +40,10 @@ private:
     
 //Member Function
 public:
-    BaseException() = default;
+    BaseException() = delete;
     BaseException( int errorCode, std::string_view error, std::string_view file, 
                    uint32_t line, std::string_view func ) : 
-                   m_file( file ), m_line(line), m_func(func), m_error( error ) {  };
+                   m_file( file ), m_line(line), m_func(func), m_error( error ), m_illErrorCode( errorCode ) {  };
     virtual ~BaseException() = default;
 
     const std::string& get_file() const noexcept { return m_file; } 
@@ -81,7 +81,7 @@ public:
         uint32_t line, std::string_view func ) : 
         BaseException( errorCode, error, file, line, func ) {  }
 
-    virtual void exec() { 
+    virtual void exec() override { 
         std::cerr << m_error << std::endl;
         exit(EXIT_FAILURE);
     };
