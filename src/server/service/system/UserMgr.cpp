@@ -20,7 +20,7 @@ void UserMgr::init() {
     //TODO 从数据库中读取用户数据
 }
 
-void UserMgr::build_base( std::vector<std::unique_ptr<Edc::User>> oUserList ) {
+void UserMgr::build_base( std::vector<std::unique_ptr<User>> oUserList ) {
     for ( auto& pUser : oUserList ) {
         m_oUserMap.emplace( pUser->get_userid(), std::move( pUser ) );
     }
@@ -28,7 +28,7 @@ void UserMgr::build_base( std::vector<std::unique_ptr<Edc::User>> oUserList ) {
 
 void UserMgr::build_account_and_socket() {
     for( auto& [ ullUserID, pBaseUser ] : m_oUserMap ) {
-        Edc::User* pUser = dynamic_cast<Edc::User*>( pBaseUser.get() );
+        User* pUser = dynamic_cast<User*>( pBaseUser.get() );
         if ( !pUser ) {
             LOG_ERR( "Pointer in user table is null!, user id : %llu", ullUserID );
             continue;
@@ -48,9 +48,9 @@ void UserMgr::build_account_and_socket() {
     }
 }
 
-void UserMgr::insert_user( std::unique_ptr<Edc::User> pUser ) noexcept {
+void UserMgr::insert_user( std::unique_ptr<User> pUser ) noexcept {
     //先插入base表再插入账号表
-    Edc::User* pBackUser = pUser.get(); //提前原始指针
+    User* pBackUser = pUser.get(); //提前原始指针
     try {
         add_base_user( std::move( pUser ) );
     } catch ( Edc::BaseException& e ) {
@@ -79,7 +79,7 @@ void UserMgr::insert_user( std::unique_ptr<Edc::User> pUser ) noexcept {
 }
 
 //更新用户的SocketID
-void UserMgr::update_socket_id( Edc::User& oUser, uint64_t ullNewSocketID ) noexcept {
+void UserMgr::update_socket_id( User& oUser, uint64_t ullNewSocketID ) noexcept {
     LOG_INFO( "%s | change user socket id : %lu -> %lu", 
             oUser.debug_info().c_str(), oUser.get_socketid(), ullNewSocketID );
     // 先尝试移除旧的SocketID
@@ -101,7 +101,7 @@ void UserMgr::erase_socket_id( uint64_t ullSocketID ) noexcept {
 }
 
 void UserMgr::erase_user( uint64_t ullUserID ) noexcept {
-    Edc::User* pUser = get_user_by_id( ullUserID );
+    User* pUser = get_user_by_id( ullUserID );
     if ( !pUser ) {
         LOG_ERR( "User object not found, user id : %lu", ullUserID );
         return ;
@@ -114,10 +114,25 @@ void UserMgr::erase_user( uint64_t ullUserID ) noexcept {
 }
 
 void UserMgr::erase_user( const std::string& account ) noexcept {
-    Edc::User* pUser = get_user_by_account( account );
+    User* pUser = get_user_by_account( account );
     if ( pUser ) {
         erase_user( pUser->get_userid() );
     }
+}
+
+bool UserMgr::is_friend( uint64_t ullUserID_1, uint64_t ullUserID_2 ) const noexcept {
+    auto pUser1 = get_user_by_id( ullUserID_1 );
+    if ( !pUser1 ) {
+        LOG_ERR( "User not found, user id : %lu", ullUserID_1 );
+        return false;
+    }
+    auto pUser2 = get_user_by_id( ullUserID_2 );
+    if ( !pUser2 ) {
+        LOG_ERR( "User not found, user id : %lu", ullUserID_2 );
+        return false;
+    }
+    // TODO 判断两个用户的用户列表中有没有对方
+    return false;
 }
 
 }

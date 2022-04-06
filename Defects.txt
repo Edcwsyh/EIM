@@ -7,3 +7,5 @@
 6.注册时需要生成用户ID
 7.SocketExtension::handle_read_fail()
     函数打的日志有异常
+8.Service : UserMgr::is_friend() 函数未完善
+9.Service : Message模块的处理添加好友消息未完善
