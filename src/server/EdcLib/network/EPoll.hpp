@@ -31,11 +31,11 @@ private:
 //Member Function
 public:
     EPoll();
-    EPoll( EPoll& ) = delete;
-    EPoll( EPoll&& ) = delete;
+    explicit EPoll( EPoll& ) = delete;
+    explicit EPoll( EPoll&& ) = delete;
     ~EPoll();
 
-    EPoll& operator=( EPoll& ) = default;
+    EPoll& operator=( const EPoll& ) = delete;
     EPoll& operator=( EPoll&& ) = delete;
 
     //释放对epoll文件描述符的所有权

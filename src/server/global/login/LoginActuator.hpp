@@ -52,7 +52,7 @@ protected:
 public:
     LoginActuator();
     ~LoginActuator() = default;
-    LoginActuator& operator=( LoginActuator& ) = default;
+    LoginActuator& operator=( const LoginActuator& ) = default;
 
     //处理请求类协议
     virtual void handle_client_request(uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID) override;

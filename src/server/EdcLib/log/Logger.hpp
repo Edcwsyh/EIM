@@ -66,9 +66,9 @@ public:
      */
     Logger();
     Logger( std::string_view logPath, LogLevel logLevel = Logger::ENM_LOG_LEVEL_INFO, bool multithreading = false );
-    Logger ( Logger& ) = delete;
-    Logger ( Logger&& ) = delete;
-    Logger& operator=( Logger& ) = delete;
+    explicit Logger ( const Logger& ) = delete;
+    explicit Logger ( Logger&& ) = delete;
+    Logger& operator=( const Logger& ) = delete;
 
     ~Logger();
     /**

@@ -25,10 +25,10 @@ private:
 
 public:
     TimeTools() : m_oTimeFixVal( FIX_TIME_BEIJING ) {  };
-    explicit TimeTools( TimeTools& ) = delete;
+    explicit TimeTools( const TimeTools& ) = delete;
     explicit TimeTools( TimeTools&& ) = delete;
     ~TimeTools() = default;
-    TimeTools& operator=( TimeTools& ) = delete;
+    TimeTools& operator=( const TimeTools& ) = delete;
     TimeTools& operator=( TimeTools&& ) = delete;
 
     /**

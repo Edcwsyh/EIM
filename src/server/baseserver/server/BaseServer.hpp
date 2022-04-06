@@ -39,10 +39,10 @@ protected:
 //Member Function
 public:
     BaseServer() = default;
-    BaseServer( BaseServer& ) = default;
-    BaseServer( BaseServer&& ) = default;
+    explicit BaseServer( const BaseServer& ) = default;
+    explicit BaseServer( BaseServer&& ) = default;
     virtual ~BaseServer() = default;
-    BaseServer& operator=( BaseServer& ) = default;
+    BaseServer& operator=( const BaseServer& ) = default;
     BaseServer& operator=( BaseServer&& ) = default;
 
     virtual std::string debug_info() const;

@@ -39,10 +39,10 @@ protected:
 //Member Function
 public:
     SocketException() = delete;
-    explicit SocketException( SocketException& ) = default;
+    explicit SocketException( const SocketException& ) = default;
     explicit SocketException( SocketException&& ) = default;
     ~SocketException() = default;
-    SocketException& operator=( SocketException& ) = default;
+    SocketException& operator=( const SocketException& ) = default;
     SocketException& operator=( SocketException&& ) = default;
 
     SocketException( int errorCode, Socket& oExceptionSocket ) : 

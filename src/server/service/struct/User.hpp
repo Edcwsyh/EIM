@@ -38,10 +38,10 @@ protected:
 //Member Function
 public:
     User() = default;
-    User( User& ) = delete;
+    explicit User( const User& ) = delete;
     explicit User( User&& ) = default;
     ~User() = default;
-    User& operator=( User& ) = default;
+    User& operator=( const User& ) = default;
     User& operator=( User&& ) = default;
 
     User( uint32_t ID, std::string_view account, std::string_view name, std::string_view password, 

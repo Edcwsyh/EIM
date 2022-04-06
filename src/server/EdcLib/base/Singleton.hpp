@@ -29,10 +29,10 @@ protected:
 public:
     Singleton() = default;
 public:
-    Singleton( Singleton& ) = delete;
+    Singleton( const Singleton& ) = delete;
     Singleton( Singleton&& ) = delete;
     ~Singleton() = default;
-    Singleton& operator=( Singleton& ) = default;
+    Singleton& operator=( const Singleton& ) = default;
     Singleton& operator=( Singleton&& ) = delete;
     
     static T& instance() {

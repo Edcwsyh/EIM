@@ -35,7 +35,7 @@ public:
     explicit GlobalConnect( const GlobalConnect& ) = delete;
     explicit GlobalConnect( GlobalConnect&& ) = delete;
     ~GlobalConnect() = default;
-    GlobalConnect& operator=( GlobalConnect& ) = default;
+    GlobalConnect& operator=( const GlobalConnect& ) = default;
     GlobalConnect& operator=( GlobalConnect&& ) = delete;
 
     void connect_to_global();

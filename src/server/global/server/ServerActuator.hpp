@@ -31,10 +31,10 @@ protected:
 //Member Function
 public:
     ServerActuator();
-    explicit ServerActuator( ServerActuator& ) = delete;
+    explicit ServerActuator( const ServerActuator& ) = delete;
     explicit ServerActuator( ServerActuator&& ) = delete;
     ~ServerActuator() = default;
-    ServerActuator& operator=( ServerActuator& ) = delete;
+    ServerActuator& operator=( const ServerActuator& ) = delete;
     ServerActuator& operator=( ServerActuator&& ) = delete;
 
     virtual void init() override;

@@ -35,10 +35,10 @@ public:
     InitTools() = delete;
     InitTools( std::string_view oConfigFile ) : 
         m_oConfigFilePath( oConfigFile ) {  }
-    explicit InitTools( InitTools& ) = default;
+    explicit InitTools( const InitTools& ) = default;
     explicit InitTools( InitTools&& ) = default;
     ~InitTools() = default;
-    InitTools& operator=( InitTools& ) = default;
+    InitTools& operator=( const InitTools& ) = default;
     InitTools& operator=( InitTools&& ) = default;
 
     //系统初始化

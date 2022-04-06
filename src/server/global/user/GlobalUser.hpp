@@ -38,10 +38,10 @@ protected:
 //Member Function
 public:
     GlobalUser() = default;
-    GlobalUser( GlobalUser& ) = default;
-    GlobalUser( GlobalUser&& ) = default;
+    explicit GlobalUser( const GlobalUser& ) = default;
+    explicit GlobalUser( GlobalUser&& ) = default;
     ~GlobalUser() = default;
-    GlobalUser& operator=( GlobalUser& ) = default;
+    GlobalUser& operator=( const GlobalUser& ) = default;
     GlobalUser& operator=( GlobalUser&& ) = default;
 
     bool is_online() const noexcept { return m_ullSocketID; }

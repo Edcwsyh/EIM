@@ -32,10 +32,10 @@ protected:
 //Member Function
 public:
     BaseUser() = default;
-    explicit BaseUser( BaseUser& ) = default;
+    explicit BaseUser( const BaseUser& ) = default;
     explicit BaseUser( BaseUser&& ) = default;
     virtual ~BaseUser() = default;
-    BaseUser& operator=( BaseUser& ) = default;
+    BaseUser& operator=( const BaseUser& ) = default;
     BaseUser& operator=( BaseUser&& ) = default;
 
     BaseUser( uint64_t ullUserID ) : m_ullUserID( ullUserID ) {  };

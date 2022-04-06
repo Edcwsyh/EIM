@@ -34,10 +34,10 @@ protected:
 //Member Function
 public:
     BaseUserMgr() = default;
-    BaseUserMgr( BaseUserMgr& ) = delete;
-    BaseUserMgr( BaseUserMgr&& ) = delete;
+    explicit BaseUserMgr( const BaseUserMgr& ) = delete;
+    explicit BaseUserMgr( BaseUserMgr&& ) = delete;
     virtual ~BaseUserMgr() = default;
-    BaseUserMgr& operator=( BaseUserMgr& ) = delete;
+    BaseUserMgr& operator=( const BaseUserMgr& ) = delete;
     BaseUserMgr& operator=( BaseUserMgr&& ) = delete;
 
     virtual void init() = 0;

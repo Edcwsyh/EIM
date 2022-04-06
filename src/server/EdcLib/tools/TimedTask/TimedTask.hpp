@@ -56,10 +56,10 @@ public:
     TimeSingleTask( uint64_t ullTaskID, std::string_view oTaskName, uint32_t uTime, std::function<void()>&& oTaskFunc ) : 
         m_ullTaskID( ullTaskID ), m_oTaskName( oTaskName ), m_uTime( uTime ), 
         m_oTaskFunc( std::move( oTaskFunc ) ), m_uCountdown( uTime ) {  };
-    explicit TimeSingleTask( TimeSingleTask& ) = delete;
+    explicit TimeSingleTask( const TimeSingleTask& ) = delete;
     explicit TimeSingleTask( TimeSingleTask&& ) = default;
     ~TimeSingleTask() = default;
-    TimeSingleTask& operator=( TimeSingleTask& ) = delete;
+    TimeSingleTask& operator=( const TimeSingleTask& ) = delete;
     TimeSingleTask& operator=( TimeSingleTask&& ) = default;
 
     inline void reset_countdown() noexcept { m_uCountdown = m_uTime; };
@@ -96,10 +96,10 @@ public:
     TimedTask() : m_pThread( nullptr ), m_uListenIntervalTime( DEFAULT_LISTEN_INTERVAL_TIME ), 
                   m_bReady( false ) {};
     TimedTask( uint32_t uTime ) : m_pThread( nullptr ), m_uListenIntervalTime( uTime ), m_bReady( false ) {  }
-    explicit TimedTask( TimedTask& ) = delete;
+    explicit TimedTask( const TimedTask& ) = delete;
     explicit TimedTask( TimedTask&& ) = delete;
     ~TimedTask();
-    TimedTask& operator=( TimedTask& ) = delete;
+    TimedTask& operator=( const TimedTask& ) = delete;
     TimedTask& operator=( TimedTask&& ) = delete;
 
     void set_listen_interval( uint32_t uTime ) noexcept { m_uListenIntervalTime = uTime; };

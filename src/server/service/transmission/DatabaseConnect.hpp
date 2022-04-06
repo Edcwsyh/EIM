@@ -33,7 +33,7 @@ protected:
 public:
     DatabaseConnect() = default;
     ~DatabaseConnect() = default;
-    DatabaseConnect& operator=( DatabaseConnect& ) = default;
+    DatabaseConnect& operator=( const DatabaseConnect& ) = default;
 
     void set_database_address( uint32_t uIpdata, uint32_t uPortData ) { m_uIpData = uIpdata, m_uPortData = uPortData; };
 

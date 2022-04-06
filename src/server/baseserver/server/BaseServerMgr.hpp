@@ -53,10 +53,10 @@ protected:
 //Member Function
 public:
     BaseServerMgr() = default;
-    BaseServerMgr( BaseServerMgr& ) = default;
-    BaseServerMgr( BaseServerMgr&& ) = default;
+    explicit BaseServerMgr( const BaseServerMgr& ) = default;
+    explicit BaseServerMgr( BaseServerMgr&& ) = default;
     virtual ~BaseServerMgr() = default;
-    BaseServerMgr& operator=( BaseServerMgr& ) = default;
+    BaseServerMgr& operator=( const BaseServerMgr& ) = default;
     BaseServerMgr& operator=( BaseServerMgr&& ) = default;
 
     // 初始化

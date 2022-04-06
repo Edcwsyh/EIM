@@ -30,10 +30,10 @@ protected:
 //Member Function
 public:
     DBActuator();
-    explicit DBActuator( DBActuator& ) = delete;
+    explicit DBActuator( const DBActuator& ) = delete;
     explicit DBActuator( DBActuator&& ) = delete;
     virtual ~DBActuator() = default;
-    DBActuator& operator=( DBActuator& ) = default;
+    DBActuator& operator=( const DBActuator& ) = default;
     DBActuator& operator=( DBActuator&& ) = delete;
 
     virtual void init() override;

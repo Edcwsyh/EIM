@@ -75,7 +75,7 @@ public:
     DBConvert();
     ~DBConvert() = default;
 
-    DBConvert& operator=( DBConvert& ) = delete;
+    DBConvert& operator=( const DBConvert& ) = delete;
     DBConvert& operator=( DBConvert&& ) = delete;
 
     void init();

@@ -40,7 +40,7 @@ protected:
 public:
     LoginMgr() = default;
     ~LoginMgr() = default;
-    LoginMgr& operator=( LoginMgr& ) = default;
+    LoginMgr& operator=( const LoginMgr& ) = default;
 
     void init();
 

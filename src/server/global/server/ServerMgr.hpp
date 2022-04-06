@@ -41,10 +41,10 @@ protected:
 //Member Function
 public:
     ServerMgr() = default;
-    explicit ServerMgr( ServerMgr& ) = delete;
+    explicit ServerMgr( const ServerMgr& ) = delete;
     explicit ServerMgr( ServerMgr&& ) = delete;
     ~ServerMgr() = default;
-    ServerMgr& operator=( ServerMgr& ) = delete;
+    ServerMgr& operator=( const ServerMgr& ) = delete;
     ServerMgr& operator=( ServerMgr&& ) = delete;
 
     void init() noexcept;

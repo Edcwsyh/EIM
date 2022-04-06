@@ -33,7 +33,7 @@ public:
     explicit ServerActuator( const ServerActuator& ) = delete;
     explicit ServerActuator( ServerActuator&& ) = delete;
     ~ServerActuator() = default;
-    ServerActuator& operator=( ServerActuator& ) = default;
+    ServerActuator& operator=( const ServerActuator& ) = default;
     ServerActuator& operator=( ServerActuator&& ) = delete;
 
     virtual void init() override;

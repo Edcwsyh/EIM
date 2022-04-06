@@ -55,7 +55,7 @@ protected:
 public:
     BaseDispenser() = default;
     virtual ~BaseDispenser() = default;
-    BaseDispenser& operator=( BaseDispenser& ) = delete;
+    BaseDispenser& operator=( const BaseDispenser& ) = delete;
 
     //初始化
     void init();

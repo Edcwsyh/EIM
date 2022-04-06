@@ -33,10 +33,10 @@ protected:
 //Member Function
 public:
     SingleBufferTools() = default;
-    explicit SingleBufferTools( SingleBufferTools& ) = default;
+    explicit SingleBufferTools( const SingleBufferTools& ) = default;
     explicit SingleBufferTools( SingleBufferTools&& ) = default;
     ~SingleBufferTools() = default;
-    SingleBufferTools& operator=( SingleBufferTools& ) = default;
+    SingleBufferTools& operator=( const SingleBufferTools& ) = default;
     SingleBufferTools& operator=( SingleBufferTools&& ) = default;
 
     T& get_buffer() noexcept { return m_buffer; }
@@ -65,10 +65,10 @@ protected:
 //Member Function
 public:
     ArrayBufferTools() = default;
-    explicit ArrayBufferTools( ArrayBufferTools& ) = default;
+    explicit ArrayBufferTools( const ArrayBufferTools& ) = default;
     explicit ArrayBufferTools( ArrayBufferTools&& ) = default;
     ~ArrayBufferTools() = default;
-    ArrayBufferTools& operator=( ArrayBufferTools& ) = default;
+    ArrayBufferTools& operator=( const ArrayBufferTools& ) = default;
     ArrayBufferTools& operator=( ArrayBufferTools&& ) = default;
 
     std::array<T, Num>& get_buffer() noexcept { return m_buffer; }

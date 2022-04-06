@@ -33,10 +33,10 @@ protected:
 //Member Function
 public:
     StringTools() = default;
-    explicit StringTools( StringTools& ) = default;
+    explicit StringTools( const StringTools& ) = default;
     explicit StringTools( StringTools&& ) = default;
     ~StringTools() = default;
-    StringTools& operator=( StringTools& ) = default;
+    StringTools& operator=( const StringTools& ) = default;
     StringTools& operator=( StringTools&& ) = default;
 
     /**

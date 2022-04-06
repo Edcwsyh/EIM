@@ -90,10 +90,10 @@ public:
     BaseActuator() = delete;
     BaseActuator( BaseDispenser& oDispenser, std::string_view strName = "Unknow" ) : 
         m_strName( strName ), m_pDispenser( &oDispenser ) {  }
-    BaseActuator( BaseActuator& ) = delete;
-    BaseActuator( BaseActuator&& ) = default;
+    BaseActuator( const BaseActuator& ) = delete;
+    explicit BaseActuator( BaseActuator&& ) = default;
     virtual ~BaseActuator() = default;
-    BaseActuator& operator=( BaseActuator& ) = default;
+    BaseActuator& operator=( const BaseActuator& ) = default;
     BaseActuator& operator=( BaseActuator&& ) = default;
 
     virtual void init() = 0;

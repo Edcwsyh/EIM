@@ -40,10 +40,10 @@ protected:
 //Member Function
 public:
     GlobalDBMgr() = default;
-    GlobalDBMgr( GlobalDBMgr& ) = delete;
-    GlobalDBMgr( GlobalDBMgr&& ) = delete;
+    explicit GlobalDBMgr( const GlobalDBMgr& ) = delete;
+    explicit GlobalDBMgr( GlobalDBMgr&& ) = delete;
     ~GlobalDBMgr() = default;
-    GlobalDBMgr& operator=( GlobalDBMgr& ) = default;
+    GlobalDBMgr& operator=( const GlobalDBMgr& ) = default;
     GlobalDBMgr& operator=( GlobalDBMgr&& ) = delete;
 
     void init();

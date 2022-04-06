@@ -32,10 +32,10 @@ protected:
 //Member Function
 public:
     DBMgr() = default;
-    explicit DBMgr( DBMgr& ) = delete;
+    explicit DBMgr( const DBMgr& ) = delete;
     explicit DBMgr( DBMgr&& ) = delete;
     ~DBMgr() = default;
-    DBMgr& operator=( DBMgr& ) = default;
+    DBMgr& operator=( const DBMgr& ) = default;
     DBMgr& operator=( DBMgr&& ) = delete;
 
     void init();

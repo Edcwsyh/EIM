@@ -35,10 +35,10 @@ protected:
 //Member Function
 public:
     BaseDBMgr() = default;
-    BaseDBMgr( BaseDBMgr& ) = delete;
-    BaseDBMgr( BaseDBMgr&& ) = delete;
+    explicit BaseDBMgr( const BaseDBMgr& ) = delete;
+    explicit BaseDBMgr( BaseDBMgr&& ) = delete;
     ~BaseDBMgr() = default;
-    BaseDBMgr& operator=( BaseDBMgr& ) = default;
+    BaseDBMgr& operator=( const BaseDBMgr& ) = default;
     BaseDBMgr& operator=( BaseDBMgr&& ) = delete;
 
     inline uint64_t get_socket_id() const noexcept { return m_ullSocketID; };

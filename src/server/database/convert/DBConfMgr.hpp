@@ -38,7 +38,7 @@ private:
 public:
     DBConfMgr();
     ~DBConfMgr() = default;
-    DBConfMgr& operator=( DBConfMgr& ) = delete;
+    DBConfMgr& operator=( const DBConfMgr& ) = delete;
     DBConfMgr& operator=( DBConfMgr&& ) = delete;
     DBConfMgr( DBConfMgr& ) = delete;
 
