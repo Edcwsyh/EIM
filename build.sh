@@ -15,6 +15,7 @@ SRC_BASE_SERVER=$PROJECT_SERVER/baseserver
 SRC_DEMO_SERVER=$PROJECT_SERVER/demo     #demo目录
 SRC_GLOBAL=$PROJECT_SERVER/global #Global进程所在目录
 SRC_DATABASE=$PROJECT_SERVER/database #Database进程所在目录
+SRC_SERVICE=$PROJECT_SERVER/service #Database进程所在目录
 
 #构建路径
 BUILD_BASE=$PROJECT_ROOT/Build
@@ -26,6 +27,7 @@ BUILD_BASESERVER=$BUILD_ROOT/baseserver
 BUILD_DEMO_SERVER=$BUILD_ROOT/demo
 BUILD_GLOBAL=$BUILD_ROOT/global
 BUILD_DATABASE=$BUILD_ROOT/database
+BUILD_SERVICE=$BUILD_ROOT/service
 
 #生成c++ protobuf文件
 function proto_generate() {
@@ -111,18 +113,25 @@ function build_all_base() {
 function help() {
     echo "Usage $0 [option] [param]";
     echo "  --proto                     generate cpp from protobuf";
-    echo "  --clear-proto               clear cpp from protobuf";
+    echo "  --reproto                   regenerate cpp from protobuf";
+    echo "  --proto-clear               clear cpp from protobuf";
     echo "  --make-proto                build protobuf";
     echo "  --make-edclib               build EdcLib";
     echo "  --make-baseserver           build baseserver";
-    echo "  --make-demo                 build demo server";
     echo "  --make-global               build global server";
-    echo "  --make-clear                clear make file";
+    echo "  --make-database             build database server";
+    echo "  --make-service              build service server";
+    echo "  --make-all                  build global, database and service server";
+    echo "  --make-clear                clear build file";
     echo "  --help                      echo help info";
 }
 
 case $input in
     "--proto")
+        proto_generate
+        ;;
+    "--reproto")
+        proto_clear
         proto_generate
         ;;
     "--proto-clear")
@@ -142,10 +151,6 @@ case $input in
         proto_generate
         project_build $BUILD_BASESERVER $SRC_BASE_SERVER
         ;;
-    "--make-demo")
-        build_all_base
-        project_build $BUILD_DEMO_SERVER $SRC_DEMO_SERVER
-        ;;
     "--make-global")
         build_all_base
         project_build $BUILD_GLOBAL $SRC_GLOBAL
@@ -154,10 +159,15 @@ case $input in
         build_all_base
         project_build $BUILD_DATABASE $SRC_DATABASE
         ;;
+    "--make-service")
+        build_all_base
+        project_build $BUILD_SERVICE $SRC_SERVICE
+        ;;
     "--make-all")
         build_all_base
         project_build $BUILD_GLOBAL $SRC_GLOBAL
         project_build $BUILD_DATABASE $SRC_DATABASE
+        project_build $BUILD_SERVICE $SRC_SERVICE
         ;;
     "--make-clear")
         make_clear
