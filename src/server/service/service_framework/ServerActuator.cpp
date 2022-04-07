@@ -6,12 +6,16 @@
 */
 
 #include "ServerActuator.hpp"
+#include "BaseActuator.hpp"
 #include "log/LogMgr.hpp"
 #include "ss_enum.pb.h"
 #include "GlobalConnect.hpp"
 #include "ss_server.pb.h"
+#include "ServiceDispenser.hpp"
 
 namespace Service {
+
+ServerActuator::ServerActuator() : Edc::BaseActuator(ServiceDispenser::instance(), "ServerActuator") {  }
 
 void ServerActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID )
 {
@@ -23,6 +27,14 @@ void ServerActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID,
             LOG_ERR( "[%s] : Message ids are not supported, message id : %u", m_strName.c_str(), uMessageID );
             break;
     }
+}
+
+void ServerActuator::init() {
+    //初始化各模块
+    GlobalConnect::instance().init();
+    
+    // 最后对global发起连接
+    GlobalConnect::instance().connect_to_global();
 }
 
 }

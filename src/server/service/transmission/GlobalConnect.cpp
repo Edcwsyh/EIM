@@ -17,6 +17,8 @@
 #include "ss_enum.pb.h"
 #include "server/BaseServer.hpp"
 #include "DatabaseConnect.hpp"
+#include "ServerActuator.hpp"
+#include <memory>
 
 namespace Service {
 
@@ -30,10 +32,15 @@ GlobalConnect::GlobalConnect() {
     ServiceDispenser::instance().register_new_socket( std::move( oGlobalSocket ) );
 }
 
+void GlobalConnect::init() {
+    ServerActuator::instance().register_message( ss::SS_REGIST_SERVER_RES, std::make_unique<ss::SSRegisterServerRes>() );
+}
+
 void GlobalConnect::connect_to_global() {
     ss::SSRegisterServerReq oReq;
     oReq.set_password( Edc::ConfigMgr::instance().get_value( "Global.password" ) );
     oReq.set_servertype( Edc::BaseServer::ENM_SERVER_SERVICE );
+    oReq.set_port( Edc::ConfigMgr::instance().get_uvalue( "port" ) );
     std::cout << "Request registration to Global..." << std::endl;
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_REGIST_SERVER_REQ, 0, oReq );
 }
@@ -43,6 +50,7 @@ void GlobalConnect::hanle_register_server( const ss::SSRegisterServerRes& oRes )
         LOG_ERR( "Failed to register the server, error code : %d", oRes.error() );
         return;
     }
+    LOG_INFO( "The connection to Global succeeded, global return data : { %s }", oRes.ShortDebugString().c_str() );
     DatabaseConnect::instance().set_database_address( oRes.ipaddress(), oRes.port() ); //设置地址数据
     DatabaseConnect::instance().connect_to_database(); //连接到数据库
 }

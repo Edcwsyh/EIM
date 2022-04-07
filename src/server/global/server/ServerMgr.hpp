@@ -8,6 +8,7 @@
 #ifndef __SERVERMGR_EDC__
 #define __SERVERMGR_EDC__
 
+#include "BaseServer.hpp"
 #include "FrameworkErrorCode.h"
 #include "ServerActuator.hpp"
 #include "base/Singleton.hpp"
@@ -53,9 +54,11 @@ public:
     int proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes oRes, uint64_t ullSocketID );
 
     //注册Database进程
-    int register_database_server( std::unique_ptr<GlobalServer>&& pServer, uint32_t uDatabasePort );
+    int register_database_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes );
     //注册Service进程
     int register_service_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes );
+    //测试服务器连接
+    void test_server_connect( Edc::BaseServer& oServer );
 //Static Member Function
 public:
     

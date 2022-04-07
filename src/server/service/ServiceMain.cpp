@@ -44,7 +44,7 @@ void ServiceInitTools::system_init_plus() const  {
 
 int main() {
     try {
-        ServiceInitTools oInitTools( "/home/Edcwsyh/.EIMConf/Database.conf" );
+        ServiceInitTools oInitTools( "/home/Edcwsyh/.EIMConf/Service.conf" );
         oInitTools.system_init( Service::ServiceDispenser::instance() );
     } catch ( Edc::BaseException& e ) {
         e.exec();

@@ -32,7 +32,7 @@ protected:
 //Member Variables
 protected:
     // Database进程的服务端口
-    uint32_t m_uPort;
+    //uint32_t m_uPort;
     
 //Static Member Variables
 protected:
@@ -61,9 +61,9 @@ public:
     // 初始化数据库相关数据
     virtual void init_data_from_database() override;
     // 设置Database 的服务端口
-    void set_port( uint32_t uPort ) noexcept { m_uPort = uPort; }
+    //void set_port( uint32_t uPort ) noexcept { m_uPort = uPort; }
     // 获取Database 的服务端口
-    uint32_t get_port () const noexcept { return m_uPort; }
+    //uint32_t get_port () const noexcept { return m_uPort; }
     // 测试database进程的服务端口
     void test_database_server_connect() const;
 //Static Member Function

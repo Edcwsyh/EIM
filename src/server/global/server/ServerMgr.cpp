@@ -6,11 +6,13 @@
 */
 
 #include "ServerMgr.hpp"
+#include "BaseServer.hpp"
 #include "exception/EdcBaseException.hpp"
 #include "framework/GlobalServer.hpp"
 #include "framework/GlobalServerMgr.hpp"
 #include "database/GlobalDBMgr.hpp"
 #include "log/LogMgr.hpp"
+#include "network/Socket.hpp"
 #include "server/ServerActuator.hpp"
 #include "ss_server.pb.h"
 #include "ss_enum.pb.h"
@@ -40,6 +42,7 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
         LOG_ERR( "std error : %s", e.what() );
         oRes.set_error( -1 );
     }
+    LOG_INFO( "Send message : { %s }", oRes.ShortDebugString().c_str() );
     GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_REGIST_SERVER_RES, uSeqID, oRes );
     // 注册时发生错误直接断开连接
     if ( oRes.error() ) {
@@ -59,12 +62,12 @@ int ServerMgr::proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegiste
     std::unique_ptr<GlobalServer> pServer = std::make_unique<GlobalServer>();
     pServer->set_server_id( ullSocketID );
     pServer->set_server_type( oReq.servertype() );
+    pServer->set_service_port( oReq.port() );
     switch ( oReq.servertype() ) {
         case GlobalServer::ENM_SERVER_DATABASE : 
-            return register_database_server( std::move( pServer ), oReq.port() );
+            return register_database_server( std::move( pServer ), oRes );
         case GlobalServer::ENM_SERVER_SERVICE : 
-            GlobalServerMgr::instance().register_server( std::move( pServer ) );
-            break;
+            return register_service_server( std::move( pServer ), oRes );
         default:
             LOG_ERR( "Refused to register this type of server, server type : %u, socket id : %lu", 
                     oReq.servertype(), ullSocketID );
@@ -73,18 +76,17 @@ int ServerMgr::proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegiste
     return 0;
 }
 
-int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer, uint32_t uDatabasePort ) {
+int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes ) {
     if ( GlobalDBMgr::instance().get_socket_id() ) {
         LOG_ERR( "Server registered!, server id : %lu, server info : %s", 
                 GlobalDBMgr::instance().get_socket_id(), pServer->debug_info().c_str() );
         return ERR_SERVER_ALREADY_EXIST;
     }
     GlobalDBMgr::instance().register_database( pServer->get_socket_id() );
-    GlobalDBMgr::instance().set_port( uDatabasePort );
     LOG_INFO( "Database registration succeeded!, server info : %s", pServer->debug_info().c_str() );
     GlobalServerMgr::instance().register_server( std::move( pServer ) );
-    // Database进程注册完成后初始化GlobalDbMgr
-    GlobalDBMgr::instance().test_database_server_connect(); //测试database进程服务是否正常
+    //测试服务器的是否能够正常连接
+    test_server_connect( *pServer );
     return 0;
 }
 
@@ -95,10 +97,24 @@ int ServerMgr::register_service_server( std::unique_ptr<GlobalServer>&& pServer,
         LOG_ERR( "Server register! server info : %s", pServer->debug_info().c_str() );
         return ERR_SERVER_ALREADY_EXIST;
     }
-    oRes.set_port( GlobalDBMgr::instance().get_port() );
-    oRes.set_ipaddress( GlobalDBMgr::instance().get_ip() );
+    // 检测是否已经注册Database Server, 有的话填充相关信息
+    GlobalServer* pDatabaseServer = GlobalServerMgr::instance().get_server_by_id( GlobalDBMgr::instance().get_socket_id() );
+    if ( pDatabaseServer ) {
+        oRes.set_port( pDatabaseServer->get_service_port() );
+        oRes.set_ipaddress( pDatabaseServer->get_bin_ip() );
+    }
     LOG_INFO( "Service register succeeded server info : %s", pServer->debug_info().c_str() );
+    GlobalServerMgr::instance().register_server( std::move( pServer ) );
+    //测试服务器的是否能够正常连接
+    test_server_connect( *pServer );
     return 0;
+}
+
+void ServerMgr::test_server_connect( Edc::BaseServer& oServer ) {
+    Edc::Socket oServerConnect( oServer.get_service_port(), oServer.get_bin_ip() );
+    LOG_INFO("Start test server connect,  server info { %s }", oServer.debug_info().c_str() );
+    oServerConnect.connect();
+    LOG_WAR( "Server connect success, server info : { %s }", oServer.debug_info().c_str() );
 }
 
 }

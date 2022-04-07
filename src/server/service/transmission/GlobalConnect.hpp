@@ -38,6 +38,8 @@ public:
     GlobalConnect& operator=( const GlobalConnect& ) = default;
     GlobalConnect& operator=( GlobalConnect&& ) = delete;
 
+    void init();
+
     void connect_to_global();
     void hanle_register_server( const ss::SSRegisterServerRes& oRes );
 //Static Member Function
