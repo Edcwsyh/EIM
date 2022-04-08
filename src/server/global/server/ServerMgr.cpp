@@ -84,9 +84,10 @@ int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer
     }
     GlobalDBMgr::instance().register_database( pServer->get_socket_id() );
     LOG_INFO( "Database registration succeeded!, server info : %s", pServer->debug_info().c_str() );
-    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     //测试服务器的是否能够正常连接
     test_server_connect( *pServer );
+    //注册到global的服务器管理模块, 此步要放到最后
+    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     return 0;
 }
 
@@ -104,9 +105,10 @@ int ServerMgr::register_service_server( std::unique_ptr<GlobalServer>&& pServer,
         oRes.set_ipaddress( pDatabaseServer->get_bin_ip() );
     }
     LOG_INFO( "Service register succeeded server info : %s", pServer->debug_info().c_str() );
-    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     //测试服务器的是否能够正常连接
     test_server_connect( *pServer );
+    //注册到global的服务器管理模块, 此步要放到最后
+    GlobalServerMgr::instance().register_server( std::move( pServer ) );
     return 0;
 }
 
