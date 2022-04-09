@@ -38,6 +38,14 @@ class BaseDispenser;
 class BaseMsgMgr {
 //Type
 public:
+    struct SeqMap {
+        uint64_t m_ullClientSeqID;
+        uint64_t m_ullSocketID;
+
+        SeqMap() = default;
+        SeqMap( uint64_t ullClientSeqID, uint64_t ullSocketID ) : 
+            m_ullClientSeqID( ullClientSeqID ), m_ullSocketID( ullSocketID ) {  }
+    };
 
 //Constant
 public:
@@ -51,7 +59,7 @@ protected:
 //Member Variables
 protected:
     std::unordered_map<uint64_t, Socket> m_oSocketMap;
-    std::unordered_map<uint64_t, uint64_t> m_oSeqIDMap;
+    std::unordered_map<uint64_t, SeqMap> m_oSeqIDMap;
     uint64_t m_ullSeqID;
     // SeqID初始值
     uint64_t m_ullSeqIDBegin;
@@ -85,7 +93,7 @@ public:
      * @param uMessageID 消息ID
      * @param oCSNotify 通知数据
      */
-    void send_notify( uint64_t ullSocketID, uint32_t uMessageID, ::google::protobuf::Message& oNotify ) noexcept;
+    void send_notify( uint64_t ullSocketID, uint32_t uMessageID, const ::google::protobuf::Message& oNotify ) noexcept;
     /**
      * @description 发送一条消息
      *
@@ -94,7 +102,7 @@ public:
      * @param uSeqID 请求ID
      * @param oCSRes 发送数据
      */
-    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData ) noexcept;
+    void send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, const ::google::protobuf::Message& oData ) noexcept;
     /**
      * @description send_request 发送一个请求
      *              该接口是对send_message的一层封装
@@ -105,7 +113,7 @@ public:
      * @param uSeqID
      * @param oData
      */
-    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, ::google::protobuf::Message& oData ) noexcept;
+    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, const ::google::protobuf::Message& oData ) noexcept;
     /**
      * @description verify_seqID 验证seqID，验证后seqID队列中的seqID将会被删除
      *
@@ -113,7 +121,7 @@ public:
      *
      * @return 返回与客户端通信的SeqID, 若返回0，表示验证失败
      */
-    uint64_t verify_seqID( uint64_t ullSeqID ) noexcept;
+    SeqMap verify_seqID( uint64_t ullSeqID ) noexcept;
     /**
      * @description get_seqID 获取一个服务器间唯一的SeqID( 对于本进程而言 )
      *
@@ -148,19 +156,20 @@ inline void BaseMsgMgr::disconnect_socket( uint64_t ullSocketID ) noexcept {
 }
 
 inline void BaseMsgMgr::send_notify( uint64_t ullSocketID, uint32_t uMessageID, 
-        ::google::protobuf::Message& oNotify ) noexcept
+        const ::google::protobuf::Message& oNotify ) noexcept
 {
     send_message( ullSocketID, uMessageID, 0, oNotify );
 }
 
-inline uint64_t BaseMsgMgr::verify_seqID( uint64_t ullSeqID ) noexcept {
+inline BaseMsgMgr::SeqMap BaseMsgMgr::verify_seqID( uint64_t ullSeqID ) noexcept {
     auto oTarget = m_oSeqIDMap.find( ullSeqID );
-    uint64_t uClientSeqID = 0;
+    SeqMap oSeqMap;
+    oSeqMap.m_ullClientSeqID = UINT64_MAX; //返回该值表示未找到
     if ( m_oSeqIDMap.end() != oTarget ) {
-        uClientSeqID = oTarget->second;
+        oSeqMap = oTarget->second;
         m_oSeqIDMap.erase( ullSeqID );
     }
-    return 0;
+    return oSeqMap;
 }
 
 inline Socket* BaseMsgMgr::get_socket_by_id( uint64_t ullSocketID ) noexcept {

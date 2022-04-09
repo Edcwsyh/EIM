@@ -27,7 +27,7 @@ uint64_t BaseMsgMgr::get_socket_id( const Socket& socket ) {
 }
 
 void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, 
-        ::google::protobuf::Message& oData ) noexcept
+        const ::google::protobuf::Message& oData ) noexcept
 {
     //先找到对应套接字
     auto pTarget = m_oSocketMap.find( ullSocketID );
@@ -70,10 +70,10 @@ uint64_t BaseMsgMgr::get_seqID() noexcept {
 }
 
 void BaseMsgMgr::send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t uSeqID, 
-        ::google::protobuf::Message& oData ) noexcept
+        const ::google::protobuf::Message& oData ) noexcept
 {
     uint64_t ullServerSeqID = get_seqID();
-    auto oRes = m_oSeqIDMap.insert( std::make_pair( ullServerSeqID, uSeqID ) );
+    auto oRes = m_oSeqIDMap.insert( std::make_pair( ullServerSeqID, SeqMap( uSeqID, ullSocketID ) ) );
     if ( !oRes.second ) {
         LOG_ERR( "Seqid conflict, server seqid : %lu, client seqid : %lu", ullServerSeqID, uSeqID );
         return ;
