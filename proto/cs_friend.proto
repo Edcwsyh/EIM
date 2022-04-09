@@ -4,29 +4,30 @@ package cs;
 
 import "base_user.proto";
 
-// CS_QUERY_FRIEND_REQ 获取好友列表请求
-message CSQueryFriendReq {
-    
-}
-
-// CS_QUERY_FRIEND_RES 获取好友列表结果
-message CSQueryFriendRes {
-    //错误码
-    int32 error = 1;
-    //用户好友列表
-    repeated baseproto.UserInfo friendList = 2;
-}
-
 // CS_UPDATE_FRIEND_NODIFY 更新好友信息通知
 message CSUpdateFriendNodify {
     //新的好友信息
     baseproto.UserInfo firendInfo = 1;
 }
 
+// CS_QUERY_USER_NAME_REQ 通过用户名查找用户
+message CSQueryUserNameReq {
+    //用户名
+    string username = 1;
+}
+
+// CS_QUERY_USER_NAME_RES 通过用户名查找用户结果
+message CSQueryUserNameRes {
+    //错误码
+    int32 error = 1;
+    //查询的用户列表
+    repeated baseproto.UserInfo userList = 2;
+}
+
 // CS_ADD_FRIREND_REQ 添加好友请求
 message CSAddFriendReq {
-    //添加目标账号
-    uint32 account = 1;
+    //对方ID
+    uint64 userID = 1;
     //验证信息
     string verifyInfo = 2;
 }
@@ -35,10 +36,14 @@ message CSAddFriendReq {
 message CSAddFriendRes {
     //错误码
     int32 error = 1;
-    // 对方应答结果( true : 接受，false : 拒绝 )
-    uint32 result = 2;
-    // 对方的信息
-    baseproto.UserInfo userInfo = 3;
+}
+
+// CS_ADD_FRIEND_RESULT_NOTIFY 添加好友结果通知
+message CSAddFriendResultNotify {
+    //应答结果( true : 同意, false : 拒绝 )
+    uint32 result = 1;
+    //新的好友信息
+    baseproto.UserInfo userInfo = 2;
 }
 
 // CS_ADD_FRIEND_NODIFY 添加好友通知
@@ -53,8 +58,8 @@ message CSAddFriendNodify {
 
 // CS_RESPOND_ADD_REQ 回应好友添加请求
 message CSResponAddReq {
-    // 临时请求ID
-    uint32 tempReqID = 1;
+    // 回应的目标用户ID
+    uint32 userID = 1;
     // 应答结果 ( true : 接受，false : 拒绝 )
     uint32 result = 2;
 }

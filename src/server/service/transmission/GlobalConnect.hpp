@@ -40,6 +40,8 @@ public:
 
     void init();
 
+    uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
+
     void connect_to_global();
     void hanle_register_server( const ss::SSRegisterServerRes& oRes );
 //Static Member Function

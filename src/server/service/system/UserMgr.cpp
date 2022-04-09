@@ -131,8 +131,7 @@ bool UserMgr::is_friend( uint64_t ullUserID_1, uint64_t ullUserID_2 ) const noex
         LOG_ERR( "User not found, user id : %lu", ullUserID_2 );
         return false;
     }
-    // TODO 判断两个用户的用户列表中有没有对方
-    return false;
+    return pUser1->is_friend( ullUserID_2 ) && pUser2->is_friend( ullUserID_1 );
 }
 
 }

@@ -1,0 +1,65 @@
+/*
+    > File Name: FriendMgr.hpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: 2022年04月08日 星期五 15时02分54秒
+*/
+
+#ifndef __FRIENDMGR_EDC__
+#define __FRIENDMGR_EDC__
+
+#include "base/Singleton.hpp"
+#include "cs_friend.pb.h"
+#include <cstdint>
+
+namespace ss {
+    typedef cs::CSQueryUserNameReq SSQueryUserNameReq;
+    typedef cs::CSQueryUserNameRes SSQueryUserNameRes;
+}
+
+namespace Service {
+
+class User;
+
+class FriendMgr : public Edc::Singleton<FriendMgr> {
+//Type
+public:
+    
+//Constant
+public:
+protected:
+    
+//Member Variables
+protected:
+    
+//Static Member Variables
+protected:
+    
+//Member Function
+public:
+    FriendMgr() = default;
+    explicit FriendMgr( const FriendMgr& ) = delete;
+    explicit FriendMgr( FriendMgr&& ) = delete;
+    ~FriendMgr() = default;
+    FriendMgr& operator=( const FriendMgr& ) = delete;
+    FriendMgr& operator=( FriendMgr&& ) = delete;
+
+    // 处理添加好友请求
+    void handle_add_friend( User& oUser, uint32_t uSeqID, const cs::CSAddFriendReq& oReq );
+    // 添加好友实体处理请求
+    int proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs::CSAddFriendRes& oRes );
+    // 处理查找用户
+    void handle_search_user( User& oUser, uint32_t uReqID, const cs::CSQueryUserNameReq& oReq );
+    // 查找用户结果
+    void hanle_search_user_res( User& oUser, const ss::SSQueryUserNameRes& oRes );
+    // 查找用户实体结果
+    int proc_search_user_res( User& oUser, const ss::SSQueryUserNameRes& oRes );
+
+//Static Member Function
+public:
+    
+};
+
+}
+
+#endif

@@ -26,6 +26,7 @@ AUX_SOURCE_DIRECTORY( ./user SRC_GLOBAL_USER )
 AUX_SOURCE_DIRECTORY( ./server SRC_GLOBAL_SERVER )
 AUX_SOURCE_DIRECTORY( ./login SRC_GLOBAL_LOGIN )
 AUX_SOURCE_DIRECTORY( ./framework SRC_GLOBAL_FRAMEWORK )
+AUX_SOURCE_DIRECTORY( ./service SRC_GLOBAL_SERVICE )
 
 add_executable( Global.server 
     main.cpp
@@ -34,6 +35,7 @@ add_executable( Global.server
     ${SRC_GLOBAL_SERVER}
     ${SRC_GLOBAL_USER}
     ${SRC_GLOBAL_DATABASE}
+    ${SRC_GLOBAL_SERVICE}
 )
 
 target_link_libraries( Global.server 

@@ -3,9 +3,10 @@
 3. Database进程的transmission模块未完成             done
 4. build脚本无法根据修改时间来选择生成protobuf
    导致每次修改protobuf需要重新编译整个模块         done
-5.需要一个清空日志的脚本
+5.需要一个清空日志的脚本                            done
 6.注册时需要生成用户ID
 7.SocketExtension::handle_read_fail()
     函数打的日志有异常
-8.Service : UserMgr::is_friend() 函数未完善
+8.Service : UserMgr::is_friend() 函数未完善         done
 9.Service : Message模块的处理添加好友消息未完善
+10.Service模块暂时不支持添加其他进程的用户

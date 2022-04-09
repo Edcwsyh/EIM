@@ -7,7 +7,8 @@
 
 #include "User.hpp"
 #include "base_user.pb.h"
-#include "tools/TimeTools/TimeTools.hpp"
+#include "log/LogMgr.hpp"
+#include "exception/LogException.hpp"
 #include <cstdio>
 
 namespace Service {
@@ -25,7 +26,7 @@ User::User( uint32_t ID, std::string_view account, std::string_view name, std::s
     m_ullBirthday = birthday;
 }
 
-void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept {
+void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
     oCSUser.set_userid( m_ullUserID );
     oCSUser.set_account( m_sAccount );
     oCSUser.set_username( m_sName );
@@ -33,6 +34,13 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept {
     oCSUser.set_gender( m_bGender );
     oCSUser.set_birthday( m_ullBirthday );
     oCSUser.set_state( m_ullSocketID ? UserInfo::USER_STATE_ONLINE : UserInfo::USER_STATE_OFFINE );
+    auto* pBinData = oCSUser.mutable_bindata();
+    if ( !pBinData ) {
+        throw EdcLogException( -1, "Protocol exception!" );
+    }
+    for ( uint64_t ullFriendID : m_oFriendList ) {
+        pBinData->add_friendlist( ullFriendID );
+    }
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
@@ -42,6 +50,12 @@ void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
     m_sPassword = oCSUser.passowrd();
     m_bGender = oCSUser.gender();
     m_ullBirthday = oCSUser.birthday();
+    for ( uint64_t ullFriendID : oCSUser.bindata().friendlist() ) {
+        if ( !add_friend( ullFriendID ) ) {
+            LOG_ERR( "%s | Failed to convert user structure. Friend ids conflict, confilict id : %lu", 
+                oCSUser.ShortDebugString().c_str(), ullFriendID );
+        }
+    }
 }
 
 std::string User::debug_info() const noexcept {

@@ -40,6 +40,7 @@ enum CSMessageID {
     CS_QUERY_GROUP_LIST_REQ = 10011; //查询群聊列表请求
     CS_SEND_CHAT_INFO_REQ   = 10012; //发送聊天消息请求
     CS_QUERY_CHAT_INFO_REQ  = 10013; //查询聊天记录请求
+    CS_QUERY_USER_NAME_REQ  = 10014; //通过用户名查找用户
 
     //服务器回包
     CS_REGISTER_RES         = 20000; //注册结果
@@ -56,6 +57,7 @@ enum CSMessageID {
     CS_QUERY_GROUP_LIST_RES = 20011; //查询群聊列表请求结果
     CS_SEND_CHAT_INFO_RES   = 20012; //发送聊天消息请求结果
     CS_QUERY_CHAT_INFO_RES  = 20013; //查询聊天记录请求结果
+    CS_QUERY_USER_NAME_RES  = 20014; //通过用户名查找用户结果
     
     //服务器通知
     CS_UPDATE_FRIEND_NODIFY = 30000; //更新好友信息通知
@@ -64,4 +66,5 @@ enum CSMessageID {
     CS_UPDATE_GREOUP_NODIFY = 30003; //更新群聊信息通知
     CS_CHAT_INFO_NODIFY     = 30004; //聊天消息通知
     CS_REPEAT_LOGIN_NOTIFY  = 30005; //重复登陆通知
+    CS_ADD_FRIEND_RESULT_NOTIFY = 30006; //添加好友结果通知
 }

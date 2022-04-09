@@ -12,6 +12,8 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace Service {
 
@@ -31,6 +33,7 @@ protected:
     uint8_t     m_bGender;
     uint64_t    m_ullBirthday;
     uint64_t    m_ullSocketID;
+    std::unordered_set<uint64_t> m_oFriendList; //好友列表
     
 //Static Member Variables
 protected:
@@ -64,16 +67,35 @@ public:
     void set_socketid( uint64_t socketid ) noexcept { m_ullSocketID = socketid; };
 
     //转化为协议对象
-    virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
+    virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const override;
     // 从协议对象转换
     virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
     //调试信息
     virtual std::string debug_info() const noexcept override;
+    //添加好友
+    bool add_friend( uint64_t ullUserID );
+    //删除好友
+    void delete_friend( uint64_t ullUserID );
+    //检测好友
+    bool is_friend( uint64_t ullUserID ) const noexcept;
+
 
 //Static Member Function
 public:
     
 };
+
+inline bool User::is_friend( uint64_t ullUserID ) const noexcept {
+    return m_oFriendList.count( ullUserID );
+}
+
+inline bool User::add_friend( uint64_t ullUserID ) {
+    return m_oFriendList.insert( ullUserID ).second;
+}
+
+inline void User::delete_friend( uint64_t ullUserID ) {
+    m_oFriendList.erase( ullUserID );
+}
 
 }
 #endif
