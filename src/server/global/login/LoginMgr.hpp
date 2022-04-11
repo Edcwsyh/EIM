@@ -54,7 +54,7 @@ public:
 
     // Service进程回包
     // 处理登录回包
-    void handle_login_res( uint32_t uSeqID, const ss::SSLoginRes& stReq ) const noexcept;
+    void handle_login_res( uint32_t uSeqID, ss::SSLoginRes& stReq ) const noexcept;
     // 处理登出回包
     void handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq ) const noexcept;
 private:
@@ -72,7 +72,7 @@ private:
 
     //TODO 登录相关函数
     // 登录Service进程
-    void user_login_to_service( uint32_t uSeqID,  uint64_t ullUserID ) const noexcept;
+    void user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept;
 
     //TODO 登出相关函数
     /**

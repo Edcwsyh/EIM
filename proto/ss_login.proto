@@ -16,10 +16,6 @@ message SSLoginRes {
     int32 error = 1;
     // 登录的用户信息
     baseproto.UserInfo userInfo = 2;
-    // ip地址
-    int32 address = 3;
-    // 端口
-    int32 port = 4;
 }
 
 // SS_LOGOUT_REQ 服务器登出请求

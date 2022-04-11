@@ -1,0 +1,22 @@
+/*
+    > File Name: ServiceDBMgr.cpp
+    > Author: Edcwsyh
+    > Mail: const.nullPointer@gmail.com
+    > Created Time: 2022年04月11日 星期一 14时40分26秒
+*/
+
+#include "ServiceDBMgr.hpp"
+#include "ss_enum.pb.h"
+#include "ss_database.pb.h"
+#include "ServiceMsgMgr.h"
+#include "DatabaseConnect.hpp"
+
+namespace Service {
+
+void ServiceDBMgr::query_user( uint64_t ullUserID ) {
+    ss::SSQuerySingleUserReq oReq;
+    oReq.set_userid( ullUserID );
+    oMsgMgr.send_message( DatabaseConnect::instance().get_socket_id(), ss::SS_QUERY_SINGLE_USER_REQ, 0, oReq );
+}
+
+}

@@ -38,6 +38,9 @@ public:
     void set_database_address( uint32_t uIpdata, uint32_t uPortData ) { m_uIpData = uIpdata, m_uPortData = uPortData; };
 
     void connect_to_database();
+    uint64_t get_socket_id() const noexcept {
+        return ( ( uint64_t )m_uIpData << 32 | m_uPortData );
+    }
 //Static Member Function
 public:
     

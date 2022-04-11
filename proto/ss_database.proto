@@ -43,3 +43,17 @@ message SSAddUserRes {
     //注册用户的SocketID
     uint64 socketID = 3;
 }
+
+// 查询单个用户请求
+message SSQuerySingleUserReq {
+    //用户ID
+    uint64 userid = 1;
+}
+
+// 查询单个用户结果
+message SSQuerySingleUserRes {
+    //错误码
+    int32 error = 1;
+    //用户信息
+    baseproto.UserInfo user = 2;
+}

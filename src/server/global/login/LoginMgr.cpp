@@ -121,7 +121,7 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
         //若用户未在线，直接请求登录
         //先绑定SocketID
         GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
-        user_login_to_service( uSeqID, pUser->get_userid() );
+        user_login_to_service( *pUser, uSeqID );
     }
     return 0;
 }
@@ -132,10 +132,11 @@ int LoginMgr::proc_logout( GlobalUser& oUser, const cs::CSLogoutReq& oCSReq, cs:
     return user_logout( uSeqID, oUser );
 }
 
-void LoginMgr::user_login_to_service( uint32_t uSeqID, uint64_t ullUserID ) const noexcept{
+void LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept{
     ss::SSLoginReq ssReq;
-    ssReq.set_userid( ullUserID );
+    ssReq.set_userid( oUser.get_userid() );
     GlobalServer& oService = GlobalServerMgr::instance().get_server();
+    oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
     GlobalMsgMgr::instance().send_request( oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
 }
 
@@ -153,7 +154,7 @@ int LoginMgr::user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocke
     return 0;
 }
 
-void LoginMgr::handle_login_res( uint32_t uSeqID, const ss::SSLoginRes& stReq ) const noexcept {
+void LoginMgr::handle_login_res( uint32_t uSeqID, ss::SSLoginRes& stReq ) const noexcept {
     cs::CSLoginRes oRes;
     auto oUserInfo = stReq.userinfo();
     GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oUserInfo.userid() );
@@ -170,6 +171,7 @@ void LoginMgr::handle_login_res( uint32_t uSeqID, const ss::SSLoginRes& stReq ) 
         LOG_ERR( "System error : %s", e.what() );
         oRes.set_error( -1 );
     }
+    oRes.set_allocated_userinfo( stReq.release_userinfo() ); //设置用户信息
     GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_LOGIN_RES, uSeqID, oRes );
 }
 
@@ -177,8 +179,14 @@ void LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& st
         cs::CSLoginRes& stRes ) const 
 {
     stRes.set_error( 0 );
-    stRes.set_port( stReq.port() );
-    stRes.set_address( stReq.address() );
+    auto pServer = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
+    if ( !pServer ) {
+        LOG_ERR( "Server not found, server id : %lu", oUser.get_server_id() );
+        stRes.set_error( -1 );
+        return;
+    }
+    stRes.set_port( pServer->get_service_port() );
+    stRes.set_address( pServer->get_bin_ip() );
     baseproto::UserInfo* pCSUser = stRes.mutable_userinfo();
     if ( !pCSUser ) {
         throw EdcLogException( -1, "Protobuf exception !" );
@@ -213,7 +221,7 @@ void LoginMgr::handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq 
         // 断开旧连接
         GlobalMsgMgr::instance().disconnect_socket( ullExitSocketID );
         // 用户登录Service进程
-        user_login_to_service( uSeqID, pUser->get_userid() );
+        user_login_to_service( *pUser, uSeqID );
     }
 }
 
