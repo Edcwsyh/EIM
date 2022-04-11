@@ -34,6 +34,7 @@ protected:
     uint64_t    m_ullBirthday;
     uint64_t    m_ullSocketID;
     std::unordered_set<uint64_t> m_oFriendList; //好友列表
+    std::unordered_set<uint64_t> m_oVerifyMap; //验证队列
     
 //Static Member Variables
 protected:
@@ -78,7 +79,10 @@ public:
     void delete_friend( uint64_t ullUserID );
     //检测好友
     bool is_friend( uint64_t ullUserID ) const noexcept;
-
+    //验证好友添加
+    bool verify_add_friend( uint64_t ullUserID );
+    //添加好友请求验证
+    bool add_friend_verify_info( uint64_t ullUserID );
 
 //Static Member Function
 public:
@@ -95,6 +99,18 @@ inline bool User::add_friend( uint64_t ullUserID ) {
 
 inline void User::delete_friend( uint64_t ullUserID ) {
     m_oFriendList.erase( ullUserID );
+}
+
+inline bool User::verify_add_friend( uint64_t ullUserID ) {
+    bool bResult = m_oVerifyMap.count( ullUserID );
+    if ( bResult ) {
+        m_oVerifyMap.erase( ullUserID );
+    }
+    return bResult;
+}
+
+inline bool User::add_friend_verify_info( uint64_t ullUserID ) {
+    return m_oVerifyMap.insert( ullUserID ).second;
 }
 
 }

@@ -10,14 +10,16 @@
 
 #include "log/LogMgr.hpp"
 
-#define exception_hanle( code ) { \
+#define exception_hanle( retcode, code_segment ) { \
     try { \
-        code; \
+        retcode = ( code_segment ); \
     } catch ( Edc::BaseException& e ) { \
         __LOG_ERR( "%s", e.get_file().c_str(), e.get_func().c_str(), \
             e.get_line(), e.get_error().c_str() ); \
+        retcode = e.get_error_code(); \
     } catch ( std::exception& e ) { \
         LOG_ERR( "System error : %s", e.what() ); \
+        retcode = -1; \
     }\
 }
 

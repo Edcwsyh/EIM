@@ -51,9 +51,13 @@ public:
     // 处理查找用户
     void handle_search_user( User& oUser, uint32_t uReqID, const cs::CSQueryUserNameReq& oReq );
     // 查找用户结果
-    void hanle_search_user_res( User& oUser, const ss::SSQueryUserNameRes& oRes );
+    void hanle_search_user_res( User& oUser, uint32_t uSeqID, const ss::SSQueryUserNameRes& oRes );
     // 查找用户实体结果
     int proc_search_user_res( User& oUser, const ss::SSQueryUserNameRes& oRes );
+    // 处理回复添加好友请求
+    void handle_respon_add_friend( User& oUser, uint32_t uSeqID, const cs::CSResponAddReq& oReq );
+    // 回复添加好友实体
+    int proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oReq, cs::CSResponAddRes& oRes);
 
 //Static Member Function
 public:

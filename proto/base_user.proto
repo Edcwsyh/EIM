@@ -11,6 +11,8 @@ message UserBinData {
     repeated uint64 groupList = 2;
     //消息列表
     repeated UserMessage messageList = 3;
+    //验证消息队列
+    repeated uint64 verifyList = 4;
 }
 
 //用户信息

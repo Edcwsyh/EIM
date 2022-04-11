@@ -41,6 +41,9 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
     for ( uint64_t ullFriendID : m_oFriendList ) {
         pBinData->add_friendlist( ullFriendID );
     }
+    for ( uint64_t ullVerifyID : m_oVerifyMap ) {
+        pBinData->add_verifylist( ullVerifyID );
+    }
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
@@ -56,6 +59,12 @@ void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
                 oCSUser.ShortDebugString().c_str(), ullFriendID );
         }
     }
+    for ( uint64_t ullVerifyID : oCSUser.bindata().verifylist() ) {
+        if ( !add_friend_verify_info( ullVerifyID ) ) {
+            LOG_ERR( "%s | Failed to add authentication information, user id : %lu", 
+                oCSUser.ShortDebugString().c_str(), ullVerifyID );
+        }
+    }
 }
 
 std::string User::debug_info() const noexcept {
@@ -68,5 +77,6 @@ std::string User::debug_info() const noexcept {
     );
     return buffer;
 }
+
 
 }

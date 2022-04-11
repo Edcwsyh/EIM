@@ -7,8 +7,10 @@
 
 #include "FriendMgr.hpp"
 #include "base/Singleton.hpp"
+#include "base_user.pb.h"
 #include "cs_friend.pb.h"
 #include "exception/EdcBaseException.hpp"
+#include "exception/LogException.hpp"
 #include "log/LogMgr.hpp"
 #include "ServiceMsgMgr.h"
 #include "cs_enum.pb.h"
@@ -23,8 +25,10 @@ namespace Service {
 
 void FriendMgr::handle_add_friend( User& oUser, uint32_t uSeqID, const cs::CSAddFriendReq& oReq ) {
     cs::CSAddFriendRes oRes;
+    int iRetCode = 0;
     exception_hanle(
-        oRes.set_error( proc_add_friend( oUser, oReq, oRes ) );
+        iRetCode, 
+        proc_add_friend( oUser, oReq, oRes )
     );
     oMsgMgr.send_message( oUser.get_socketid(), cs::CS_ADD_FRIREND_RES, uSeqID, oRes );
 }
@@ -38,6 +42,8 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
     }
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
     if ( pUser ) {
+        //添加用户验证信息
+        pUser->add_friend_verify_info( oUser.get_userid() );
         //用户在同一进程的情况
         cs::CSAddFriendNodify oNotify;
         oNotify.set_verifyinfo( oReq.verifyinfo() );
@@ -54,11 +60,51 @@ void FriendMgr::handle_search_user( User& oUser, uint32_t uReqID, const cs::CSQu
 }
 
 // 查找用户结果
-void hanle_search_user_res( User& oUser, uint32_t uSeqID, const ss::SSQueryUserNameRes& oRes ) {
+void FriendMgr::hanle_search_user_res( User& oUser, uint32_t uSeqID, const ss::SSQueryUserNameRes& oRes ) {
     if ( oRes.error() ) {
         LOG_ERR( "An error occurred in finding the user, error code : %d", oRes.error() );
     }
     oMsgMgr.send_message( oUser.get_socketid(), cs::CS_QUERY_USER_NAME_RES, uSeqID, oRes );
+}
+
+// 处理回复添加好友请求
+void FriendMgr::handle_respon_add_friend( User& oUser, uint32_t uSeqID, const cs::CSResponAddReq& oReq ) {
+    cs::CSResponAddRes oRes;
+    int iRetCode = 0;
+    exception_hanle( 
+        iRetCode, 
+        proc_respon_add_friend( oUser, oReq, oRes )
+    );
+}
+
+// 回复添加好友实体
+int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oReq, cs::CSResponAddRes& oRes) {
+    if ( !oUser.verify_add_friend( oReq.userid() ) ) {
+        LOG_ERR( "%s | No such friend authentication information exists!, user id : %lu", 
+            oUser.debug_info().c_str(), oReq.userid() );
+        return -1;
+    }
+    User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    if ( pUser ) {
+        // 目标用户在本进程
+        oUser.add_friend( pUser->get_userid() );
+        pUser->add_friend( oUser.get_userid() );
+        // 下发通知pUser添加好友成功通知
+        cs::CSAddFriendResultNotify oNotify;
+        baseproto::UserInfo* pUserInfo = oNotify.mutable_userinfo();
+        if ( !pUserInfo ) {
+            throw EdcLogException( -1, "protobuf exception" );
+        }
+        oUser.to_protocol_user( *pUserInfo );
+        oMsgMgr.send_notify( pUser->get_userid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+        // 填充oRes的数据
+        oNotify.release_userinfo();
+        pUser->to_protocol_user( *pUserInfo );
+        oRes.set_allocated_userinfo( pUserInfo );
+    } else {
+        // TODO 目标用户未在线或不在本进程
+    }
+    return 0;
 }
 
 }
