@@ -4,18 +4,24 @@ input=$1
 
 PROJECT_ROOT=$( dirname $(realpath $0) )
 SRC_ROOT=$PROJECT_ROOT/src
-PROTO_CS_PATH=$PROJECT_ROOT/proto
+PROTO_PATH=$PROJECT_ROOT/proto
 
 #源文件目录
-PROTO_CS_CPP_OUT=$SRC_ROOT/proto #proto生成的C++目录
-PROTO_LAST_GENERATE_TIME=$PROTO_CS_CPP_OUT/.last_generate_time.tmp
-PROJECT_SERVER=$PROJECT_ROOT/src/server
-SRC_EDCLIB=$PROJECT_SERVER/EdcLib
-SRC_BASE_SERVER=$PROJECT_SERVER/baseserver
+PROTO_CPP_OUT=$SRC_ROOT/proto #proto生成的C++目录
+PROTO_LAST_GENERATE_TIME=$PROTO_CPP_OUT/.last_generate_time.tmp #protobuf最后一次生成的时间
+PROJECT_SERVER=$PROJECT_ROOT/src/server #服务器源文件目录
+PROJECT_CLIENT=$PROJECT_ROOT/src/client #客户端源文件目录
+PROTO_PYTHON_OUT=$PROJECT_CLIENT/proto #proto生成的python目录
+SRC_EDCLIB=$PROJECT_SERVER/EdcLib #EdcLib库
+SRC_BASE_SERVER=$PROJECT_SERVER/baseserver #baseserver基础库
 SRC_DEMO_SERVER=$PROJECT_SERVER/demo     #demo目录
 SRC_GLOBAL=$PROJECT_SERVER/global #Global进程所在目录
 SRC_DATABASE=$PROJECT_SERVER/database #Database进程所在目录
 SRC_SERVICE=$PROJECT_SERVER/service #Database进程所在目录
+
+CLIENT_UI=$PROJECT_CLIENT/UI #客户端UI路径
+CLIENT_UI_PYTHON=$PROJECT_CLIENT/PyUI #客户端UI生成的Python代码路径
+UI_LAST_GENERATE_TIME=$CLIENT_UI_PYTHON/.last_generate_time.tmp #UI最后一次生成的的时间
 
 #构建路径
 BUILD_BASE=$PROJECT_ROOT/Build
@@ -29,12 +35,53 @@ BUILD_GLOBAL=$BUILD_ROOT/global
 BUILD_DATABASE=$BUILD_ROOT/database
 BUILD_SERVICE=$BUILD_ROOT/service
 
+#生成python UI代码
+function python_ui_generate() {
+    last_generate_time=0;
+    if [ ! -d $CLIENT_UI_PYTHON ]
+    then
+        mkdir -p $CLIENT_UI_PYTHON
+        echo -e "\e[1;32mSuccess\e[0m : Client UI path no exits, It was create!";
+    elif [ -f $UI_LAST_GENERATE_TIME ]
+    then
+        last_generate_time=$(cat $UI_LAST_GENERATE_TIME)
+        echo -e "\e[1;32mSuccess\e[0m : Last generate ui at `date -d @$last_generate_time +"%Y-%m-%d %H:%M:%S"` ";
+    fi
+    echo -e "\e[1;32mSuccess\e[0m : Generate UI at `date +"%Y-%m-%d %H:%M:%S"` ";
+    ui_list=`find $CLIENT_UI -name "*.ui"`; #读取所有的ui文件
+    generate_file_num=0;
+    for file in $ui_list;
+    do
+        #读取文件最后修改时间
+        last_modify_time=`stat -c %Y  $file`
+        if [ $last_modify_time -gt $last_generate_time ]
+        then
+            #echo "generate file : ${file}"
+            #将UI文件转化为python代码
+            file_basename=$(basename $file .ui) #提取文件名(去除后缀)
+            pyuic5 $file -o $CLIENT_UI_PYTHON/$file_basename.py #将UI文件转化为python文件
+            generate_file_num=$[$generate_file_num+1];
+        #else
+            #echo "no need generate ${file}"
+        fi
+    done
+    last_generate_time=`date '+%s'`; #当前时间戳
+    echo $last_generate_time > $UI_LAST_GENERATE_TIME
+    echo -e "\e[1;32mSuccess\e[0m : The generation is complete. Generate file num : $generate_file_num";
+}
+
+function python_ui_clear() {
+    rm -rf $CLIENT_UI_PYTHON/*.py
+    rm -rf $UI_LAST_GENERATE_TIME
+    echo -e "\e[1;32mSuccess\e[0m : Clear old ui file!";
+}
+
 #生成c++ protobuf文件
 function proto_generate() {
     last_generate_time=0; #上一次生成proto的时间戳
-    if [ ! -d $PROTO_CS_CPP_OUT ]
+    if [ ! -d $PROTO_CPP_OUT ] #判断是否存在C++目录
     then
-        mkdir -p $PROTO_CS_CPP_OUT
+        mkdir -p $PROTO_CPP_OUT
         echo -e "\e[1;32mSuccess\e[0m : Cpp path no exits, It was create!";
     elif [ -f $PROTO_LAST_GENERATE_TIME ]
     then
@@ -42,8 +89,14 @@ function proto_generate() {
         echo -e "\e[1;32mSuccess\e[0m : Last generate protobuf at `date -d @$last_generate_time +"%Y-%m-%d %H:%M:%S"` ";
     fi
 
+    if [ ! -d $PROTO_PYTHON_OUT ] #判断是否存在python目录
+    then
+        mkdir -p $PROTO_PYTHON_OUT
+        echo -e "\e[1;32mSuccess\e[0m : Python path no exits, It was create!";
+    fi
+
     echo -e "\e[1;32mSuccess\e[0m : Generate protobuf at `date +"%Y-%m-%d %H:%M:%S"` ";
-    proto_list=`find $PROTO_CS_PATH -name "*.proto"`; #读取所有的proto文件
+    proto_list=`find $PROTO_PATH -name "*.proto"`; #读取所有的proto文件
     generate_file_num=0;
     for file in $proto_list;
     do
@@ -52,8 +105,11 @@ function proto_generate() {
         if [ $last_modify_time -gt $last_generate_time ]
         then
             #echo "generate file : ${file}"
-            protoc --cpp_out=$PROTO_CS_CPP_OUT/. $file --proto_path=$PROTO_CS_PATH
-            generate_file_num=$[$generate_file_num+1];
+            #生成C++代码
+            protoc --cpp_out=$PROTO_CPP_OUT/. $file --proto_path=$PROTO_PATH
+            #生成Python代码
+            protoc --python_out=$PROTO_PYTHON_OUT/. $file --proto_path=$PROTO_PATH
+            generate_file_num=$[$generate_file_num+2];
         #else
             #echo "no need generate ${file}"
         fi
@@ -136,6 +192,16 @@ case $input in
         ;;
     "--proto-clear")
         proto_clear
+        ;;
+    "--ui")
+        python_ui_generate
+        ;;
+    "--ui-clear")
+        python_ui_clear
+        ;;
+    "--re-ui")
+        python_ui_clear
+        python_ui_generate
         ;;
     "--help")
         help
