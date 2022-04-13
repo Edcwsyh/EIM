@@ -89,12 +89,6 @@ function proto_generate() {
         echo -e "\e[1;32mSuccess\e[0m : Last generate protobuf at `date -d @$last_generate_time +"%Y-%m-%d %H:%M:%S"` ";
     fi
 
-    if [ ! -d $PROTO_PYTHON_OUT ] #判断是否存在python目录
-    then
-        mkdir -p $PROTO_PYTHON_OUT
-        echo -e "\e[1;32mSuccess\e[0m : Python path no exits, It was create!";
-    fi
-
     echo -e "\e[1;32mSuccess\e[0m : Generate protobuf at `date +"%Y-%m-%d %H:%M:%S"` ";
     proto_list=`find $PROTO_PATH -name "*.proto"`; #读取所有的proto文件
     generate_file_num=0;
@@ -107,9 +101,7 @@ function proto_generate() {
             #echo "generate file : ${file}"
             #生成C++代码
             protoc --cpp_out=$PROTO_CPP_OUT/. $file --proto_path=$PROTO_PATH
-            #生成Python代码
-            protoc --python_out=$PROTO_PYTHON_OUT/. $file --proto_path=$PROTO_PATH
-            generate_file_num=$[$generate_file_num+2];
+            generate_file_num=$[$generate_file_num+1];
         #else
             #echo "no need generate ${file}"
         fi
@@ -121,8 +113,8 @@ function proto_generate() {
 
 #清空C++ protobuf文件
 function proto_clear() {
-    rm -rf $PROTO_CS_CPP_OUT/*.h
-    rm -rf $PROTO_CS_CPP_OUT/*.cc
+    rm -rf $PROTO_CPP_OUT/*.h
+    rm -rf $PROTO_CPP_OUT/*.cc
     rm $PROTO_LAST_GENERATE_TIME
     echo -e "\e[1;32mSuccess\e[0m : Clear old protobuf!";
 }
@@ -161,7 +153,7 @@ function make_clear() {
 
 function build_all_base() {
     proto_generate
-    project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
+    project_build $BUILD_PROTO $PROTO_CPP_OUT
     project_build $BUILD_EDCLIB $SRC_EDCLIB
     project_build $BUILD_BASESERVER $SRC_BASE_SERVER
 }
@@ -208,7 +200,7 @@ case $input in
         ;;
     "--make-proto")
         proto_generate
-        project_build $BUILD_PROTO $PROTO_CS_CPP_OUT
+        project_build $BUILD_PROTO $PROTO_CPP_OUT
         ;;
     "--make-edclib")
         project_build $BUILD_EDCLIB $SRC_EDCLIB
