@@ -35,12 +35,15 @@ public:
     ~LoginMgr() = default;
     LoginMgr& operator=( const LoginMgr& ) = default;
 
+    void init();
+
     //处理登录请求
     void hanle_login_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSLoginReq& oReq );
     //登录请求实体
     int proc_login_req( const ss::SSLoginReq& oReq, ss::SSLoginRes& oRes );
     // 处理查询用户结果
     void handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQuerySingleUserRes& oReq );
+    // 
 //Static Member Function
 public:
     

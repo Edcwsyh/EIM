@@ -44,6 +44,8 @@ public:
     FriendMgr& operator=( const FriendMgr& ) = delete;
     FriendMgr& operator=( FriendMgr&& ) = delete;
 
+    void init();
+
     // 处理添加好友请求
     void handle_add_friend( User& oUser, uint32_t uSeqID, const cs::CSAddFriendReq& oReq );
     // 添加好友实体处理请求

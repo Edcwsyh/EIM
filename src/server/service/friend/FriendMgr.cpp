@@ -19,9 +19,19 @@
 #include "UserMgr.hpp"
 #include "GlobalConnect.hpp"
 #include <exception>
+#include <memory>
 #include "ExceptionTools.h"
+#include "FriendActuator.hpp"
 
 namespace Service {
+
+void FriendMgr::init() {
+    auto& oActuator = FriendActuator::instance();
+    oActuator.register_message( cs::CS_ADD_FRIREND_REQ, std::make_unique<cs::CSAddFriendReq>() );
+    oActuator.register_message( cs::CS_QUERY_USER_NAME_REQ, std::make_unique<cs::CSQueryUserNameReq>() );
+    oActuator.register_message( cs::CS_RESPOND_ADD_REQ, std::make_unique<cs::CSResponAddReq>() );
+    oActuator.register_message( ss::SS_QUERY_USER_NAME_RES, std::make_unique<ss::SSQueryUserNameRes>() );
+}
 
 void FriendMgr::handle_add_friend( User& oUser, uint32_t uSeqID, const cs::CSAddFriendReq& oReq ) {
     cs::CSAddFriendRes oRes;

@@ -10,14 +10,22 @@
 #include "UserMgr.hpp"
 #include "ExceptionTools.h"
 #include "log/LogMgr.hpp"
+#include "ss_database.pb.h"
 #include "ss_login.pb.h"
 #include "ss_enum.pb.h"
 #include "ServiceMsgMgr.h"
 #include "ServiceDBMgr.hpp"
 #include <algorithm>
 #include <memory>
+#include "LoginActuator.hpp"
 
 namespace Service {
+
+void LoginMgr::init() {
+    auto& oActuator = LoginActuator::instance();
+    oActuator.register_message( ss::SS_LOGIN_REQ, std::make_unique<ss::SSLoginReq>() );
+    oActuator.register_message( ss::SS_QUERY_SINGLE_USER_RES, std::make_unique<ss::SSQuerySingleUserRes>() );
+}
 
 //处理登录请求
 void LoginMgr::hanle_login_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSLoginReq& oReq ) {
