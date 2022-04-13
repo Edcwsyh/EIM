@@ -59,7 +59,7 @@ void LoginActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, 
 {
     switch ( uMessageID ) {
         case ss::SS_LOGIN_RES : 
-            LoginMgr::instance().handle_login_res( uSeqID, dynamic_cast<const ss::SSLoginRes&>(oCSRes) );
+            LoginMgr::instance().handle_login_res( uSeqID, (ss::SSLoginRes&)oCSRes );
             break;
         case ss::SS_LOGOUT_RES : 
             LoginMgr::instance().handle_logout_res( uSeqID, dynamic_cast<const ss::SSLogoutRes&>(oCSRes) );

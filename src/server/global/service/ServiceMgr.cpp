@@ -18,9 +18,12 @@ namespace EIM {
 void ServiceMgr::handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQueryUserNameReq& oReq ) 
 {
     ss::SSQueryUserNameRes oRes;
+    int iRetCode = 0;
     exception_hanle( 
-        oRes.set_error( proc_query_user_name( oReq, oRes ) );
+        iRetCode, 
+        proc_query_user_name( oReq, oRes )
     );
+    oRes.set_error( iRetCode );
     GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_QUERY_USER_NAME_RES, uSeqID, oRes );
 }
 
