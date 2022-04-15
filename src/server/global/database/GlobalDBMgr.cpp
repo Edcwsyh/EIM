@@ -16,6 +16,7 @@
 #include "user/GlobalUserMgr.hpp"
 #include "framework/GlobalMsgMgr.hpp"
 #include "server/ServerActuator.hpp"
+#include "login/LoginMgr.hpp"
 #include <algorithm>
 #include <memory>
 #include <type_traits>
@@ -49,16 +50,17 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
     LOG_DBG( "Create user req : %s", oSSReq.ShortDebugString().c_str() );
 }
     
-void GlobalDBMgr::handle_create_user_res( const ss::SSAddUserRes& oSSRes ) {
+void GlobalDBMgr::handle_create_user_res( uint64_t ullSeqID, const ss::SSAddUserRes& oSSRes ) {
     // 若database进程发生错误
     auto oPBUser = oSSRes.userinfo();
     if ( oSSRes.error() ) {
         LOG_ERR( "An error occurred when adding a user, error code : %d", oSSRes.error() );
-        return;
+    } else {
+        auto pUser = std::make_unique<GlobalUser>();
+        pUser->from_protocol_user( oPBUser );
+        GlobalUserMgr::instance().insert_user( std::move( pUser ) );
     }
-    auto pUser = std::make_unique<GlobalUser>();
-    pUser->from_protocol_user( oPBUser );
-    GlobalUserMgr::instance().insert_user( std::move( pUser ) );
+    LoginMgr::instance().proc_register_res( oSSRes.socketid(), ullSeqID, oSSRes.error() );
     LOG_DBG( "Create user res : %s", oSSRes.ShortDebugString().c_str() );
 }
 

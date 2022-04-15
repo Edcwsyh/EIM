@@ -44,7 +44,7 @@ public:
     GlobalUser& operator=( const GlobalUser& ) = default;
     GlobalUser& operator=( GlobalUser&& ) = default;
 
-    bool is_online() const noexcept { return m_ullSocketID; }
+    bool is_online() const noexcept { return m_ullServerID; }
 
     virtual std::string debug_info() const noexcept override;
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;

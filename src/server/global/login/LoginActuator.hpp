@@ -60,6 +60,9 @@ public:
     //处理回包类协议
     virtual void handle_server_result( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint64_t ullSocketID ) override;
 
+    //处理服务器请求类协议
+    virtual void handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint64_t ullSocketID ) override;
+
     virtual void init() override;
 //Static Member Function
 public:

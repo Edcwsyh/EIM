@@ -9,6 +9,8 @@
 #include "User.hpp"
 #include "UserMgr.hpp"
 #include "ExceptionTools.h"
+#include "base_user.pb.h"
+#include "cs_login.pb.h"
 #include "log/LogMgr.hpp"
 #include "ss_database.pb.h"
 #include "ss_login.pb.h"
@@ -16,8 +18,11 @@
 #include "ServiceMsgMgr.h"
 #include "ServiceDBMgr.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include "LoginActuator.hpp"
+#include "cs_enum.pb.h"
+#include "GlobalConnect.hpp"
 
 namespace Service {
 
@@ -25,6 +30,10 @@ void LoginMgr::init() {
     auto& oActuator = LoginActuator::instance();
     oActuator.register_message( ss::SS_LOGIN_REQ, std::make_unique<ss::SSLoginReq>() );
     oActuator.register_message( ss::SS_QUERY_SINGLE_USER_RES, std::make_unique<ss::SSQuerySingleUserRes>() );
+    oActuator.register_message( ss::SS_LOGOUT_REQ, std::make_unique<ss::SSLogoutReq>() );
+    oActuator.register_message( ss::SS_LOGOUT_RES, std::make_unique<ss::SSLogoutRes>() );
+    oActuator.register_message( cs::CS_USER_INIT_REQ, std::make_unique<cs::CSUserInitReq>() );
+    oActuator.register_message( cs::CS_LOGOUT_REQ, std::make_unique<cs::CSLogoutReq>() );
 }
 
 //处理登录请求
@@ -63,13 +72,107 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
             ullSocketID, oReq.error() );
     }
     {
-        //新增用户到UserMap
         auto pUser = std::make_unique<User>();
         pUser->from_protocol_user( oReq.user() );
+        oRes.set_verifykey( pUser->generate_verify() );
+        oRes.set_userid( pUser->get_userid() );
+        //新增用户到UserMgr
         UserMgr::instance().insert_user( std::move( pUser ) );
-        oRes.set_allocated_userinfo( oReq.release_user() );
     }
     oMsgMgr.send_message( ullSocketID, ss::SS_LOGIN_RES, uSeqID, oRes );
+}
+
+// 处理客户端退出登录请求
+void LoginMgr::handle_client_logout_req( User& oUser, uint64_t uSeqID, const cs::CSLogoutReq& oReq ) {
+    int iRetCode = 0;
+    uint64_t ullSocketID = oUser.get_socketid();
+    exception_hanle( 
+        iRetCode, 
+        proc_user_logout( oUser )
+    );
+    cs::CSLogoutRes oRes;
+    oRes.set_error( iRetCode );
+    oMsgMgr.send_message( ullSocketID, cs::CS_LOGIN_RES, uSeqID, oRes );
+}
+
+// 处理服务器退出登录请求
+void LoginMgr::handle_server_logout_req( uint64_t uSeqID, const ss::SSLogoutReq& oReq ) {
+    int iRetCode = 0;
+    User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    // 先通知用户异地登录
+    {
+        cs::CSRepeatLoginNotify oNotify;
+        oNotify.set_address( oReq.socketid() >> 32 );
+        oMsgMgr.send_notify( pUser->get_socketid(), cs::CS_REPEAT_LOGIN_NOTIFY, oNotify );
+    }
+    if ( pUser ) {
+        exception_hanle( 
+            iRetCode, 
+            proc_user_logout( *pUser )
+        );
+    } else {
+        LOG_ERR( "The user is offline. user id : %lu", oReq.userid() );
+        iRetCode = -1;
+    }
+    ss::SSLogoutRes oRes;
+    oRes.set_error( iRetCode );
+    oRes.set_socketid( oReq.socketid() );
+    oRes.set_userid( oReq.userid() );
+    oMsgMgr.send_message( GlobalConnect::instance().get_socket_id(), ss::SS_LOGIN_RES, uSeqID, oRes );
+}
+
+
+// 实体退出登录函数( 注:执行该函数后oUser对象将失效 )
+int LoginMgr::proc_user_logout( User& oUser ) {
+    ss::SSLogoutReq oReq;
+    oReq.set_userid( oUser.get_userid() );
+    // 同步用户状态到Global进程
+    oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_LOGOUT_REQ, 0, oReq );
+    //删除UserMgr中的对象
+    UserMgr::instance().erase_user( oUser.get_userid() );
+    return 0;
+}
+
+// 处理用户初始化请求
+void LoginMgr::handle_user_init_req( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSUserInitReq& oReq ) {
+    cs::CSUserInitRes oRes;
+    int iRetCode = 0;
+    exception_hanle(
+        iRetCode, 
+        proc_user_init( oReq, oRes )
+    );
+    oRes.set_error( iRetCode );
+    oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
+}
+
+// 用户初始化实体
+int LoginMgr::proc_user_init( const cs::CSUserInitReq& oReq, cs::CSUserInitRes& oRes ) {
+    User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    if ( !pUser ) {
+        LOG_ERR( "User not logged in, user id : %lu", oReq.userid() );
+        return -1;
+    }
+    if ( !pUser->verify_login( oReq.verifykey() ) ) {
+        LOG_ERR( "Login authentication failed, server value : %lu, client value : %lu", 
+            pUser->get_verify(), oReq.verifykey() );
+        return -1;
+    }
+    baseproto::UserInfo* pPBUser = oRes.mutable_userinfo();
+    if ( !pPBUser ) {
+        LOG_ERR( "Protobuf exception!" );
+        return -1;
+    }
+    pUser->to_protocol_user( *pPBUser );
+    return 0;
+}
+
+// 处理同步用户状态到Global的结果
+void LoginMgr::hanlde_sync_user_to_global_res( const ss::SSLogoutRes& oRes ) {
+    if ( oRes.error() ) {
+        LOG_ERR( "Failed to synchronize user status, error code : %d", oRes.error() );
+    } else {
+        LOG_INFO( "Succeeded in synchronizing user status" );
+    }
 }
 
 }

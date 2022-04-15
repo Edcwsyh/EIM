@@ -51,7 +51,7 @@ public:
     // 创建用户请求
     void create_user( uint64_t ullClientSocketID, uint64_t uSeqID, const baseproto::UserInfo& oPBUser ) noexcept;
     // 处理创建用户结果
-    void handle_create_user_res( const ss::SSAddUserRes& oSSRes ) ;
+    void handle_create_user_res( uint64_t ullSeqID,  const ss::SSAddUserRes& oSSRes ) ;
     //查询用户数据请求
     void query_all_user() noexcept;
     // 处理查询所有用户结果

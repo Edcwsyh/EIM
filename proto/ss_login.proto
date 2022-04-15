@@ -2,8 +2,6 @@ syntax="proto3";
 
 package ss;
 
-import "base_user.proto";
-
 // SS_LOGIN_REQ 服务器登录请求
 message SSLoginReq {
     // 用户ID
@@ -14,8 +12,10 @@ message SSLoginReq {
 message SSLoginRes {
     // 错误码
     int32 error = 1;
-    // 登录的用户信息
-    baseproto.UserInfo userInfo = 2;
+    //用户初始化验证值
+    uint64 verifyKey = 2;
+    // 用户ID
+    uint64 userID = 3;
 }
 
 // SS_LOGOUT_REQ 服务器登出请求

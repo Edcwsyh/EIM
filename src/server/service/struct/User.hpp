@@ -10,6 +10,7 @@
 
 #include "user/BaseUser.hpp"
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -33,6 +34,7 @@ protected:
     uint8_t     m_bGender;
     uint64_t    m_ullBirthday;
     uint64_t    m_ullSocketID;
+    mutable uint64_t    m_ullVerify; //验证值
     std::unordered_set<uint64_t> m_oFriendList; //好友列表
     std::unordered_set<uint64_t> m_oVerifyMap; //验证队列
     
@@ -58,6 +60,7 @@ public:
     uint8_t get_gender() const noexcept { return m_bGender; };
     uint64_t get_birthday() const noexcept { return m_ullBirthday; };
     uint64_t get_socketid() const noexcept { return m_ullSocketID; };
+    uint64_t get_verify() const noexcept { return m_ullVerify; }
 
     // set
     void set_account( std::string_view account ) noexcept { m_sAccount = account; };
@@ -66,6 +69,7 @@ public:
     void set_gender( uint8_t gender ) noexcept { m_bGender = gender; };
     void set_birthday( uint64_t birthday ) noexcept { m_ullBirthday = birthday; };
     void set_socketid( uint64_t socketid ) noexcept { m_ullSocketID = socketid; };
+    void set_verify( uint64_t ullVerify ) noexcept { m_ullVerify = ullVerify; }
 
     //转化为协议对象
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const override;
@@ -83,6 +87,10 @@ public:
     bool verify_add_friend( uint64_t ullUserID );
     //添加好友请求验证
     bool add_friend_verify_info( uint64_t ullUserID );
+    // 生成一个随机验证值并返回
+    uint64_t generate_verify() const  noexcept;
+    // 验证登录
+    bool verify_login( uint64_t ullVerify ) const  noexcept;
 
 //Static Member Function
 public:
@@ -111,6 +119,22 @@ inline bool User::verify_add_friend( uint64_t ullUserID ) {
 
 inline bool User::add_friend_verify_info( uint64_t ullUserID ) {
     return m_oVerifyMap.insert( ullUserID ).second;
+}
+
+inline uint64_t User::generate_verify() const noexcept {
+    m_ullVerify = rand();
+    return m_ullVerify;
+}
+
+inline bool User::verify_login( uint64_t ullVerify ) const noexcept {
+    if ( !m_ullVerify ) {
+        return false;
+    }
+    if ( ullVerify == m_ullVerify ) {
+        m_ullVerify = 0;
+        return true;
+    }
+    return false;
 }
 
 }

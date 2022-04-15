@@ -46,33 +46,36 @@ public:
 
     //客户端请求
     //处理注册请求
-    void handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSRegisterReq& stReq );
+    void handle_register_req( uint64_t uSeqID, uint64_t ullSocketID, const cs::CSRegisterReq& stReq );
     //处理登录请求
-    void handle_login_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSLoginReq& stReq );
-    //处理登出请求
-    void handle_logout_req( uint32_t uSeqID, uint64_t ullSocketID, const cs::CSLogoutReq& stReq);
+    void handle_login_req( uint64_t uSeqID, uint64_t ullSocketID, const cs::CSLoginReq& stReq );
+    //处理登出请求( Service的请求 )
+    void handle_logout_req( uint64_t uSeqID, uint64_t ullSocketID, const ss::SSLogoutReq& oReq);
+    //处理登出结果( 请求至Service )
+    void handle_logout_res( uint64_t uSeqID, uint64_t ullSocketID, const ss::SSLogoutRes& oRes);
 
     // Service进程回包
     // 处理登录回包
-    void handle_login_res( uint32_t uSeqID, ss::SSLoginRes& stReq ) const noexcept;
-    // 处理登出回包
-    void handle_logout_res( uint32_t uSeqID, const ss::SSLogoutRes& stReq ) const noexcept;
-private:
-    // 处理登录回包实体
-    void proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, cs::CSLoginRes& stRes ) const;
+    void handle_login_res( uint64_t uSeqID, ss::SSLoginRes& stReq ) const noexcept;
+
     //database 进程回包
     void proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode );
+private:
+    // 处理登出结果实体
+    int proc_ss_logout_res( GlobalUser& oUser, const ss::SSLogoutRes& oReq );
+    // 处理登录回包实体
+    int proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, cs::CSLoginRes& stRes ) const;
 
     //处理注册请求实体
-    int proc_register( const cs::CSRegisterReq& oCSReq, uint64_t ullSocketID, uint32_t uSeqID );
+    int proc_register( const cs::CSRegisterReq& oCSReq, uint64_t ullSocketID, uint64_t uSeqID );
     //处理登录请求实体
-    int proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, uint64_t ullSocketID, uint32_t uSeqID );
+    int proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, uint64_t ullSocketID, uint64_t uSeqID );
     //处理登出请求实体
-    int proc_logout( GlobalUser& oUser, const cs::CSLogoutReq& oCSReq, cs::CSLogoutRes& oCSRes, uint32_t uSeqID );
+    int proc_logout( GlobalUser& oUser, const ss::SSLogoutReq& oCSReq, ss::SSLogoutRes& oCSRes, uint64_t uSeqID );
 
     //TODO 登录相关函数
     // 登录Service进程
-    void user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept;
+    int user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept;
 
     //TODO 登出相关函数
     /**
@@ -84,10 +87,7 @@ private:
      *
      * @return 
      */
-    int user_logout( uint32_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID = 0 );
-
-    // 通知客户端重复登陆
-    void notify_repeat_login( uint32_t ullOldSocketID, uint64_t ullNewSocketID ) const noexcept;
+    int user_logout( uint64_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID = 0 );
 
     
 //Static Member Function

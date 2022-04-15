@@ -28,12 +28,14 @@ message CSLoginReq {
 message CSLoginRes {
     //错误码
     int32 error = 1;
-    // 用户详细信息
-    baseproto.UserInfo userInfo = 2;
+    // 初始化验证值
+    uint64 verifyKey = 2;
     // 用户所在的服务器IP地址
     int32 address = 3;
     // 用户所在的服务器端口
     int32 port = 4;
+    // 用户ID
+    uint64 userid = 5;
 }
 
 // CS_LOGOUT_REQ 登出请求
@@ -50,4 +52,18 @@ message CSLogoutRes {
 message CSRepeatLoginNotify {
     // 玩家登录的IP地址
     uint32 address = 1;
+}
+
+// CS_USER_INIT_REQ 用户初始化请求
+message CSUserInitReq {
+    uint64 userid = 1; //用户ID
+    uint64 verifyKey = 2; //验证Key( 由Gloal进程下发给客户端 )
+}
+
+// CS_USER_INIT_RES 用户初始化结果
+message CSUserInitRes {
+    // 错误码
+    int32 error = 1;
+    //用户信息
+    baseproto.UserInfo userInfo = 2;
 }

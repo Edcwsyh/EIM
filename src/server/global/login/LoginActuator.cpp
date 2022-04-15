@@ -44,11 +44,6 @@ void LoginActuator::handle_client_request(uint32_t uSeqID, uint32_t uMessageID, 
                     uSeqID, ullSocketID, 
                     dynamic_cast<const cs::CSLoginReq&>( oCSReq ) );
             break;
-        case cs::CS_LOGOUT_REQ: //退出登录请求
-            LoginMgr::instance().handle_logout_req(
-                    uSeqID, ullSocketID, 
-                    dynamic_cast<const cs::CSLogoutReq&>( oCSReq ) );
-            break;
         default:
             LOG_ERR( "The message does not belong to the client login module, message id : %u", uMessageID );
             break;
@@ -61,8 +56,20 @@ void LoginActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, 
         case ss::SS_LOGIN_RES : 
             LoginMgr::instance().handle_login_res( uSeqID, (ss::SSLoginRes&)oCSRes );
             break;
-        case ss::SS_LOGOUT_RES : 
-            LoginMgr::instance().handle_logout_res( uSeqID, dynamic_cast<const ss::SSLogoutRes&>(oCSRes) );
+        case ss::SS_LOGOUT_RES :  
+            LoginMgr::instance().handle_logout_res( uSeqID, ullSocketID, (ss::SSLogoutRes&)oCSRes );
+            break;
+        default : 
+            LOG_ERR( "The message does not belong to the server login module, message id : %u", uMessageID );
+            break;
+    }
+}
+
+void LoginActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSRes, uint64_t ullSocketID )
+{
+    switch ( uMessageID ) {
+        case ss::SS_LOGOUT_REQ :  
+            LoginMgr::instance().handle_logout_req( uSeqID, ullSocketID, (ss::SSLogoutReq&)oCSRes );
             break;
         default : 
             LOG_ERR( "The message does not belong to the server login module, message id : %u", uMessageID );
