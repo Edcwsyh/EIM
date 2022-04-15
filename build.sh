@@ -11,7 +11,6 @@ PROTO_CPP_OUT=$SRC_ROOT/proto #proto生成的C++目录
 PROTO_LAST_GENERATE_TIME=$PROTO_CPP_OUT/.last_generate_time.tmp #protobuf最后一次生成的时间
 PROJECT_SERVER=$PROJECT_ROOT/src/server #服务器源文件目录
 PROJECT_CLIENT=$PROJECT_ROOT/src/client #客户端源文件目录
-PROTO_PYTHON_OUT=$PROJECT_CLIENT/proto #proto生成的python目录
 SRC_EDCLIB=$PROJECT_SERVER/EdcLib #EdcLib库
 SRC_BASE_SERVER=$PROJECT_SERVER/baseserver #baseserver基础库
 SRC_DEMO_SERVER=$PROJECT_SERVER/demo     #demo目录
@@ -35,46 +34,6 @@ BUILD_GLOBAL=$BUILD_ROOT/global
 BUILD_DATABASE=$BUILD_ROOT/database
 BUILD_SERVICE=$BUILD_ROOT/service
 
-#生成python UI代码
-function python_ui_generate() {
-    last_generate_time=0;
-    if [ ! -d $CLIENT_UI_PYTHON ]
-    then
-        mkdir -p $CLIENT_UI_PYTHON
-        echo -e "\e[1;32mSuccess\e[0m : Client UI path no exits, It was create!";
-    elif [ -f $UI_LAST_GENERATE_TIME ]
-    then
-        last_generate_time=$(cat $UI_LAST_GENERATE_TIME)
-        echo -e "\e[1;32mSuccess\e[0m : Last generate ui at `date -d @$last_generate_time +"%Y-%m-%d %H:%M:%S"` ";
-    fi
-    echo -e "\e[1;32mSuccess\e[0m : Generate UI at `date +"%Y-%m-%d %H:%M:%S"` ";
-    ui_list=`find $CLIENT_UI -name "*.ui"`; #读取所有的ui文件
-    generate_file_num=0;
-    for file in $ui_list;
-    do
-        #读取文件最后修改时间
-        last_modify_time=`stat -c %Y  $file`
-        if [ $last_modify_time -gt $last_generate_time ]
-        then
-            #echo "generate file : ${file}"
-            #将UI文件转化为python代码
-            file_basename=$(basename $file .ui) #提取文件名(去除后缀)
-            pyuic5 $file -o $CLIENT_UI_PYTHON/$file_basename.py #将UI文件转化为python文件
-            generate_file_num=$[$generate_file_num+1];
-        #else
-            #echo "no need generate ${file}"
-        fi
-    done
-    last_generate_time=`date '+%s'`; #当前时间戳
-    echo $last_generate_time > $UI_LAST_GENERATE_TIME
-    echo -e "\e[1;32mSuccess\e[0m : The generation is complete. Generate file num : $generate_file_num";
-}
-
-function python_ui_clear() {
-    rm -rf $CLIENT_UI_PYTHON/*.py
-    rm -rf $UI_LAST_GENERATE_TIME
-    echo -e "\e[1;32mSuccess\e[0m : Clear old ui file!";
-}
 
 #生成c++ protobuf文件
 function proto_generate() {
@@ -184,16 +143,6 @@ case $input in
         ;;
     "--proto-clear")
         proto_clear
-        ;;
-    "--ui")
-        python_ui_generate
-        ;;
-    "--ui-clear")
-        python_ui_clear
-        ;;
-    "--re-ui")
-        python_ui_clear
-        python_ui_generate
         ;;
     "--help")
         help
