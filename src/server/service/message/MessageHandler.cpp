@@ -13,10 +13,9 @@
 #include "BaseMsgMgr.hpp"
 #include "base/Singleton.hpp"
 #include "cs_enum.pb.h"
+#include "ChatMgr.hpp"
 
 namespace Service {
-
-#define oMsgMgr Edc::Singleton<Edc::BaseMsgMgr>::instance()
 
 void hanle_private_chat( User& oUser, baseproto::UserMessage& oMsg ) {
     if ( oUser.get_userid() != oMsg.target() ) {
@@ -29,11 +28,8 @@ void hanle_private_chat( User& oUser, baseproto::UserMessage& oMsg ) {
             oUser.debug_info().c_str(), oMsg.source(), oMsg.target() );
         return;
     }
-    cs::CSChatInfoNodify oCSNotify;
-    oCSNotify.set_channel( cs::CHANNEL_TYPE_PRIVATE );
-    oCSNotify.set_allocated_messagebody( &oMsg ); //使用传入的消息体, 避免拷贝, 提高效率
-    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_CHAT_INFO_NODIFY, oCSNotify );
-    oCSNotify.release_messagebody(); //释放消息体, 避免二次释放
+    //TODO 此处可优化oMsg的赋值流程, 减少一次拷贝
+    ChatMgr::instance().handle_notify_chat_message( oUser, oMsg );
 }
 
 }

@@ -41,15 +41,15 @@ int ChatMgr::proc_send_chat_info( User& oUser, cs::CSSendChatInfoReq& oReq, cs::
     if ( verify_send_chat_info( oUser, oReq.messagebody() ) ) {
         return -1;
     }
-    switch ( oReq.channel() ) {
-        case cs::CHANNEL_TYPE_GROUP :
+    switch ( oReq.messagebody().messagetype() ) {
+        case baseproto::UserMessage::USER_MSG_PRIVATE_CHAT: //私聊消息
             return proc_send_group_chat_req( oUser, oReq, oRes );
             break;
-        case cs::CHANNEL_TYPE_PRIVATE :
+        case baseproto::UserMessage::USER_MSG_GROUP_CHAT: //群聊消息
             return proc_send_private_chat_req( oUser, oReq, oRes );
             break;
         default :
-            LOG_ERR( "Unknown channel : %u", oReq.channel() );
+            LOG_ERR( "Unknown channel : %u", oReq.messagebody().messagetype() );
             return -1;
     }
 }
@@ -68,7 +68,7 @@ int ChatMgr::proc_send_private_chat_req( User& oUser, cs::CSSendChatInfoReq& oRe
             return -1;
         }
         //下发聊天消息通知
-        handle_notify_chat_message( *pUser, cs::CHANNEL_TYPE_PRIVATE, oReq.release_messagebody() );
+        handle_notify_chat_message( *pUser, oReq.release_messagebody() );
     } else {
         // 用户未在线或不在本进程
         LOG_ERR( "Offline messages are not supported" );
@@ -91,19 +91,13 @@ bool ChatMgr::verify_send_chat_info( User& oUser, const baseproto::UserMessage& 
             oUser.get_userid(), oMessage.source() );
         return false;
     }
-    // 验证消息类型
-    if ( oMessage.messagetype() != baseproto::UserMessage::USER_MSG_TEXT_CHAT ) {
-        LOG_ERR( "Message type validation failed, client type : %lu", oMessage.messagetype() );
-        return false;
-    }
     return true;
 }
 
 // 下发聊天消息通知
-void ChatMgr::handle_notify_chat_message( User& oUser, uint32_t uChannel, const baseproto::UserMessage& oMessage ) 
+void ChatMgr::handle_notify_chat_message( User& oUser, const baseproto::UserMessage& oMessage ) 
 {
     cs::CSChatInfoNodify oNotify;
-    oNotify.set_channel( uChannel );
     auto *pMessage = oNotify.mutable_messagebody();
     if ( !pMessage ) {
         LOG_ERR( "Protobuf exception" );
@@ -114,9 +108,8 @@ void ChatMgr::handle_notify_chat_message( User& oUser, uint32_t uChannel, const 
 }
 
 // 下发聊天消息通知
-void ChatMgr::handle_notify_chat_message( User& oUser, uint32_t uChannel,  baseproto::UserMessage* oMessage ) {
+void ChatMgr::handle_notify_chat_message( User& oUser,  baseproto::UserMessage* oMessage ) {
     cs::CSChatInfoNodify oNotify;
-    oNotify.set_channel( uChannel );
     oNotify.set_allocated_messagebody( oMessage );
     oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_CHAT_INFO_NODIFY, oNotify );
 

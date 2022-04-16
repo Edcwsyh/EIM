@@ -50,9 +50,9 @@ public:
     // 验证请求的合法性
     bool verify_send_chat_info( User& oUser, const baseproto::UserMessage& oMessage );
     // 下发聊天消息通知
-    void handle_notify_chat_message( User& oUser, uint32_t uChannel, const baseproto::UserMessage& oMessage );
+    void handle_notify_chat_message( User& oUser, const baseproto::UserMessage& oMessage );
     // 下发聊天消息通知 ( pMessage必须保证不被引用 )
-    void handle_notify_chat_message( User& oUser, uint32_t uChannel,  baseproto::UserMessage* pMessage );
+    void handle_notify_chat_message( User& oUser, baseproto::UserMessage* pMessage );
 //Static Member Function
 public:
     

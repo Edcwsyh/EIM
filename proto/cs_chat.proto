@@ -4,18 +4,10 @@ package cs;
 
 import "base_user_message.proto";
 
-enum ChannelType {
-    CHANNEL_TYPE_UNKNOW = 0; //消息通道-未知
-    CHANNEL_TYPE_PRIVATE = 1; //消息通道-私聊
-    CHANNEL_TYPE_GROUP = 2; //消息通道-群聊
-}
-
 // CS_SEND_CHAT_INFO_REQ 发送聊天消息请求
 message CSSendChatInfoReq {
-    // 消息通道(私聊/群聊)
-    uint32 channel = 1;
     //消息体
-    baseproto.UserMessage messageBody = 2; 
+    baseproto.UserMessage messageBody = 1; 
 }
 
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
@@ -26,8 +18,6 @@ message CSSendChatInfoRes {
 
 // CS_CHAT_INFO_NODIFY 聊天消息通知
 message CSChatInfoNodify {
-    //消息通道
-    uint32 channel = 1;
     //消息体
-    baseproto.UserMessage messageBody = 2;
+    baseproto.UserMessage messageBody = 1;
 }
