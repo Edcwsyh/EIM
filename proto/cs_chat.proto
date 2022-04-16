@@ -19,7 +19,7 @@ message CSSendChatInfoReq {
 }
 
 // CS_SEND_CHAT_INFO_RES 发送聊天消息结果
-message CSSendChatInfoReS {
+message CSSendChatInfoRes {
     //错误码
     int32 error = 1;
 }
