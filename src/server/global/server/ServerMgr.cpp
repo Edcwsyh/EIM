@@ -7,6 +7,8 @@
 
 #include "ServerMgr.hpp"
 #include "BaseServer.hpp"
+#include "base_user.pb.h"
+#include "base_user_message.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "framework/GlobalServer.hpp"
 #include "framework/GlobalServerMgr.hpp"
@@ -18,15 +20,19 @@
 #include "ss_enum.pb.h"
 #include "framework/GlobalMsgMgr.hpp"
 #include "framework/GlobalDispener.hpp"
+#include "user/GlobalUserMgr.hpp"
 #include <algorithm>
 #include <exception>
 #include <memory>
+
+typedef baseproto::UserMessage ForwardMsg;
 
 namespace EIM {
 
 void ServerMgr::init() noexcept {
     ServerActuator& oActuator = ServerActuator::instance();
     oActuator.register_message( ss::SS_REGIST_SERVER_REQ, std::make_unique<ss::SSRegisterServerReq>() );
+    oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
 }
 
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
@@ -117,6 +123,41 @@ void ServerMgr::test_server_connect( Edc::BaseServer& oServer ) {
     LOG_INFO("Start test server connect,  server info { %s }", oServer.debug_info().c_str() );
     oServerConnect.connect();
     LOG_WAR( "Server connect success, server info : { %s }", oServer.debug_info().c_str() );
+}
+
+
+void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
+    switch ( oMsg.messagetype() ) {
+        // 群聊的消息
+        case ForwardMsg::USER_MSG_GROUP_CHAT:
+        case ForwardMsg::USER_MSG_JOIN_GROUP:
+            handle_group_forward( oMsg );
+    }
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oMsg.target() );
+    if ( !pUser ) {
+        LOG_ERR( "User not found, user id : %lu", oMsg.target() );
+        return;
+    }
+    if ( pUser->get_server_id() ) {
+        // 用户在线的情况
+        GlobalServer* pServer = 
+            GlobalServerMgr::instance().get_server_by_id( pUser->get_server_id() );
+        if ( !pServer ) {
+            LOG_ERR( "Server not found, server id : %lu", pUser->get_server_id() );
+            return;
+        }
+        // 转发到对应的进程进行处理
+        GlobalMsgMgr::instance().send_request( pServer->get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
+    } else {
+        //用户不在线的情况, 保存到数据库
+        baseproto::UserInfo oPBUser;
+        pUser->to_protocol_user( oPBUser );
+        GlobalDBMgr::instance().save_user_to_database( oPBUser );
+    }
+}
+
+// 处理群聊消息转发
+void ServerMgr::handle_group_forward( baseproto::UserMessage& oMsg ) {
 }
 
 }

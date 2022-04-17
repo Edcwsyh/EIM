@@ -7,6 +7,7 @@
 
 #include "ServerActuator.hpp"
 #include "BaseActuator.hpp"
+#include "base_user_message.pb.h"
 #include "framework/GlobalDispener.hpp"
 #include "framework/GlobalMsgMgr.hpp"
 #include "log/LogMgr.hpp"
@@ -34,6 +35,9 @@ void ServerActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID
         //注册服务器
         case ss::SS_REGIST_SERVER_REQ : 
             ServerMgr::instance().handle_register_req( uSeqID, ullSocketID, (const ss::SSRegisterServerReq&)oCSReq );
+            break;
+        case ss::SS_FORWARD_REQ:
+            ServerMgr::instance().hanlde_forward_req( (baseproto::UserMessage&)oCSReq );
             break;
         default : 
             LOG_ERR( "The message does not belong to the client login module, message id : %u", uMessageID );

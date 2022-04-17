@@ -65,8 +65,7 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
         oMsg.set_target( oReq.userid() );
         oMsg.set_source( oUser.get_userid() );
         oMsg.set_messagetype( baseproto::UserMessage::USER_MSG_ADD_FRIEND_REQ );
-        // TODO MessageID
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), 0, 0, oMsg );
+        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     }
     return 0;
 }
@@ -142,8 +141,7 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
         oMessage.set_content( (const char*)&uResult, sizeof( uint32_t ) );;
         oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
         
-        //TODO 新增消息处理协议
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), 0, 0, oMessage );
+        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
     return 0;
 }
@@ -190,8 +188,7 @@ int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs:
         oMessage.set_target( oReq.userid() );
         oMessage.set_source( oUser.get_userid() );
         oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
-        //TODO 新增消息处理协议
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), 0, 0, oMessage );
+        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
     return 0;
 }

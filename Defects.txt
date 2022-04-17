@@ -11,3 +11,5 @@
 9.Service : Message模块的处理添加好友消息未完善
 10.Service模块暂时不支持添加其他进程的用户
 11.Service模块尚未实装分发器                        done
+12.Service进程尚不支持处理转发的数据
+13.Database进程的更新用户数据会导致用户数据被至为空

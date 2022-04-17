@@ -15,6 +15,8 @@
 #include "UserMgr.hpp"
 #include "log/LogMgr.hpp"
 #include "ChatActuator.hpp"
+#include "GlobalConnect.hpp"
+#include "ss_enum.pb.h"
 #include <algorithm>
 #include <memory>
 
@@ -70,9 +72,8 @@ int ChatMgr::proc_send_private_chat_req( User& oUser, cs::CSSendChatInfoReq& oRe
         //下发聊天消息通知
         handle_notify_chat_message( *pUser, oReq.release_messagebody() );
     } else {
-        // 用户未在线或不在本进程
-        LOG_ERR( "Offline messages are not supported" );
-        return -1;
+        // 用户未在线或不在本进程, 转发到Global
+        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oReq.messagebody() );
     }
     return 0;
 }

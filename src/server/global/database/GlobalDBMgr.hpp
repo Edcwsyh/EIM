@@ -66,6 +66,8 @@ public:
     //uint32_t get_port () const noexcept { return m_uPort; }
     // 测试database进程的服务端口
     void test_database_server_connect() const;
+    // 保存用户数据
+    void save_user_to_database( baseproto::UserInfo& oPBUser );
 //Static Member Function
 public:
     

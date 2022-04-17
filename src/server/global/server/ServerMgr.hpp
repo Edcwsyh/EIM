@@ -12,6 +12,7 @@
 #include "FrameworkErrorCode.h"
 #include "ServerActuator.hpp"
 #include "base/Singleton.hpp"
+#include "base_user_message.pb.h"
 #include "framework/GlobalServer.hpp"
 #include "ss_server.pb.h"
 #include <memory>
@@ -59,6 +60,10 @@ public:
     int register_service_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes );
     //测试服务器连接
     void test_server_connect( Edc::BaseServer& oServer );
+    // 处理转发请求
+    void hanlde_forward_req( baseproto::UserMessage& oMsg );
+    // 处理群聊消息转发
+    void handle_group_forward( baseproto::UserMessage& oMsg );
 //Static Member Function
 public:
     

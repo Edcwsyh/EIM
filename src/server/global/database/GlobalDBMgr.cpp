@@ -92,6 +92,11 @@ void GlobalDBMgr::handle_updaye_user_notify( const ss::SSUpdateUserNotify& oSSNo
     }
 }
 
+// 保存用户数据
+void GlobalDBMgr::save_user_to_database( baseproto::UserInfo& oPBUser ) {
+    //TODO code
+}
+
 //void GlobalDBMgr::test_database_server_connect() const {
 //    Edc::Socket oTestSocket( m_uPort, get_ip() );
 //    LOG_DBG( "Start test database connect, socket : %s", oTestSocket.debug_info().c_str() );
