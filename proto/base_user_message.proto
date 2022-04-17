@@ -9,7 +9,8 @@ message UserMessage {
         USER_MSG_ADD_FRIEND_RES = 2;    //添加好友成功消息
         USER_MSG_PRIVATE_CHAT = 3;     //私聊消息
         USER_MSG_JOIN_GROUP = 4;    //申请入群消息
-        USER_MSG_GROUP_CHAT = 5;     //私聊消息
+        USER_MSG_GROUP_CHAT = 5;     //群聊消息
+        USER_MSG_DEL_FRIEND = 6;     // 删除好友消息
     }
     uint32 messageType = 1; //消息类型( MessageType )
     uint64 source = 2; //消息来源( 一般为用户ID )

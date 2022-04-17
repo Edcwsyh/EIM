@@ -60,6 +60,10 @@ public:
     void handle_respon_add_friend( User& oUser, uint32_t uSeqID, const cs::CSResponAddReq& oReq );
     // 回复添加好友实体
     int proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oReq, cs::CSResponAddRes& oRes);
+    // 删除好友请求
+    void hanle_del_friend_req( User& oUser, uint64_t uSeqID, const cs::CSDelFriendReq& oReq );
+    // 删除好友请求
+    int proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs::CSDelFriendRes& oRes );
 
 //Static Member Function
 public:

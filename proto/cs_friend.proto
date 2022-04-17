@@ -38,6 +38,18 @@ message CSAddFriendRes {
     int32 error = 1;
 }
 
+// CS_DEL_FRIEND_REQ 删除好友请求
+message CSDelFriendReq {
+    // 对方的ID
+    uint64 userID = 1;
+}
+
+// CS_DEL_FRIEND_RES 删除好友请求结果
+message CSDelFriendRes {
+    //错误码
+    int32 error = 1;
+}
+
 // CS_ADD_FRIEND_RESULT_NOTIFY 添加好友结果通知
 message CSAddFriendResultNotify {
     //应答结果( true : 同意, false : 拒绝 )
@@ -50,10 +62,8 @@ message CSAddFriendResultNotify {
 message CSAddFriendNodify {
     // 请求者的基本消息
     baseproto.UserInfo userInfo = 1;
-    // 临时请求ID
-    uint32 tempReqID = 2;
     //验证信息
-    string verifyInfo = 3;
+    string verifyInfo = 2;
 }
 
 // CS_RESPOND_ADD_REQ 回应好友添加请求
@@ -81,4 +91,17 @@ message CSDeleteFriendReq {
 // CS_DELETE_FRIEND_RES 删除好友结果
 message CSDeleteFriendRes {
     int32 error = 1;
+}
+
+// CS_UPDATE_FRIEND_LIST_NOTIFY 更新好友列表通知
+message CSUpdateFriendListNotify {
+    //通知操作类型
+    enum OperateType {
+        FIEND_LIST_UNKNOW = 0;  //未知
+        FRIEND_LIST_ADD = 1;   //添加
+        FRIEND_LIST_DELETE = 2;  //删除
+        FRIEND_LIST_OVERRIDE = 3;  //覆盖
+    }
+    uint32 operateTyep = 1; //通知操作类型
+    repeated baseproto.UserInfo userList = 2; //用户列表
 }
