@@ -13,6 +13,8 @@
 
 namespace Service {
 
+class User;
+
 class ServiceDBMgr : public Edc::Singleton<ServiceDBMgr> {
 //Type
 public:
@@ -34,6 +36,8 @@ public:
     ServiceDBMgr& operator=( const ServiceDBMgr& ) = default;
 
     void query_user( uint64_t ullUserID );
+
+    void save_user( const User& oUser );
 //Static Member Function
 public:
     

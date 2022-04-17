@@ -23,6 +23,7 @@
 #include "LoginActuator.hpp"
 #include "cs_enum.pb.h"
 #include "GlobalConnect.hpp"
+#include "ServiceDBMgr.hpp"
 
 namespace Service {
 
@@ -124,6 +125,8 @@ void LoginMgr::handle_server_logout_req( uint64_t uSeqID, const ss::SSLogoutReq&
 
 // 实体退出登录函数( 注:执行该函数后oUser对象将失效 )
 int LoginMgr::proc_user_logout( User& oUser ) {
+    // 先将保存用户数据
+    ServiceDBMgr::instance().save_user( oUser );
     ss::SSLogoutReq oReq;
     oReq.set_userid( oUser.get_userid() );
     // 同步用户状态到Global进程
