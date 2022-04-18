@@ -78,6 +78,7 @@ int DBMgr::proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSR
 }
 
 void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
+    LOG_INFO( "Handle offline message : %s", oMsg.ShortDebugString().c_str() );
     DBConvert::PBUserList oPBUserList;
     auto *pPBUser = oPBUserList.Add();
     if ( !pPBUser ) {

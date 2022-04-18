@@ -8,6 +8,7 @@
 #include "BaseActuator.hpp"
 #include "base/Singleton.hpp"
 #include "base_message.pb.h"
+#include "base_user_message.pb.h"
 #include "framework/BaseMsgMgr.hpp"
 #include "dbframework/DBDispenser.hpp"
 #include "ss_database.pb.h"
@@ -43,6 +44,9 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
         case ss::SS_UPDATE_USER_REQ:
             DBMgr::instance().handle_save_user_req( ullSocketID, uSeqID, 
                 dynamic_cast<const ss::SSUpdateUserReq&>( oCSReq ) );
+            break;
+        case ss::SS_FORWARD_REQ:
+            DBMgr::instance().handle_forward_req( (baseproto::UserMessage&)oCSReq );
             break;
         default:
             LOG_ERR( "Unknown request, message id : %u", uMessageID );
