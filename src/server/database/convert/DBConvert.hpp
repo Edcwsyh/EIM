@@ -23,6 +23,7 @@
 
 //DB struct
 #include "struct/DBUser.h"
+#include "struct/DBSystemInfo.h"
 
 namespace DB{
 
@@ -39,6 +40,7 @@ public :
     enum TableType {
         ENM_TABLE_USER = 0, 
         ENM_TABLE_GROUP, 
+        ENM_TABLE_SYS, 
         ENM_TABLE_MAX, 
     };
 
@@ -49,7 +51,7 @@ public :
 private:
     constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户
     constexpr static std::string_view SQL_QUERY_ALL_GROUP = "select * from Group"; //查询所有群组
-    constexpr static std::string_view SQL_QUERY_USER_DATA = "select * from UserData where ID = %u"; //查询用户数据
+    constexpr static std::string_view SQL_QUERY_SYS_INFO = "select * from SystemInfo where sys_id = ";
 
     // 数据库相关限制
     constexpr static uint32_t MAX_UPATE_SQL_RECORD = 100; //更新语句每次最大更新记录限制
@@ -58,9 +60,10 @@ private:
     mysqlpp::Connection m_connector;
     DBConfMgr m_dbConfMgr;
     std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
-
     //用户哈希表
     UserMap m_oUserMap;
+    // 系统信息
+    DBSystemInfo m_oSysInfo;
     
 //Static Member Variables
 private:
@@ -80,6 +83,8 @@ public:
     void init();
     //构建用户表
     void init_user_table();
+    //初始化系统信息
+    void init_system_table();
 
     //获取所有用户数据
     int get_all_user( PBUserList& oPBUserList ) noexcept;
@@ -89,6 +94,8 @@ public:
     
     //新增一个用户
     int insert_user( const baseproto::UserInfo& oPBUser ) ;
+    // 获取系统信息
+    ss::SystemInfo get_system_info() const noexcept;
 private :
     //生成更新的sql语句集合 该接口暂时废弃...
     std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;

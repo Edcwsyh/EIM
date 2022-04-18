@@ -6,11 +6,14 @@
 */
 
 #include "DBConvert.hpp"
+#include "DBConfMgr.hpp"
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "log/LogMgr.hpp"
 #include "exception/EdcBaseException.hpp"
+#include "ss_database.pb.h"
 #include "tools/TimedTask/TimedTask.hpp"
+#include "ConfigMgr.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -57,6 +60,7 @@ void DBConvert::init() {
 
     // 第二步, 初始化各表
     init_user_table(); //初始化用户表
+    init_system_table(); //初始化系统表
 
     // 第三步, 开始执行定时任务
     oTimedTask.start_task();
@@ -81,6 +85,25 @@ void DBConvert::init_user_table() {
     LOG_INFO( "Build user map fini, map size : %u", m_oUserMap.size() );
     //注册保存用户的定时任务
     oTimedTask.register_task( 1000, "save user", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
+}
+
+//初始化系统信息
+void DBConvert::init_system_table() {
+    mysqlpp::Query query( &m_connector );
+    LOG_INFO( "Start Query system info..." );
+    std::string sql_query( SQL_QUERY_SYS_INFO );
+    sql_query += Edc::ConfigMgr::instance().get_value( "sys_id" );
+    LOG_INFO( "exec SQL : %s", sql_query.c_str() );
+    query << sql_query;
+    std::vector<SystemInfo> oSystemVec;
+    query.storein( oSystemVec );
+    if ( oSystemVec.size() != 1 ) {
+        LOG_ERR( "System info num error : %u", oSystemVec.size() );
+    } else {
+        m_oSysInfo.cur_user_id = oSystemVec.front().cur_user_id;
+        m_oSysInfo.cur_group_id = oSystemVec.front().cur_group_id;
+    }
+    LOG_INFO( "Init system info fini" );
 }
 
 //获取所有用户数据
@@ -179,6 +202,10 @@ int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
 
 void DBConvert::save_user_to_database() {
     LOG_INFO( "Start save user table to database" );
+    if ( m_oUserMap.empty() ) {
+        LOG_WAR( "The user table has no data" );
+        return;
+    }
     mysqlpp::Query oUpdate( &m_connector );
     //TODO 待优化, 暂时的解决方案是拷贝需要更新的字段到数组当中
     std::vector<DBUser> oUserVec;
@@ -205,5 +232,12 @@ void DBConvert::save_user_to_database() {
     oTrans.commit();
 }
 
+ss::SystemInfo DBConvert::get_system_info() const noexcept {
+    ss::SystemInfo sysInfo;
+    sysInfo.set_curuserid( m_oSysInfo.cur_user_id );
+    sysInfo.set_curgrouupid( m_oSysInfo.cur_group_id );
+    // RVO 优化
+    return sysInfo;
+}
 
 }

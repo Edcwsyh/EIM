@@ -10,12 +10,14 @@
 #include "exception/EdcBaseException.hpp"
 #include "log/LogMgr.hpp"
 #include "network/Socket.hpp"
+#include "server/ServerMgr.hpp"
 #include "ss_database.pb.h"
 #include "ss_enum.pb.h"
 #include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
 #include "framework/GlobalMsgMgr.hpp"
 #include "server/ServerActuator.hpp"
+#include "server/ServerMgr.hpp"
 #include "login/LoginMgr.hpp"
 #include <algorithm>
 #include <memory>
@@ -46,6 +48,7 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
     }
     oSSReq.set_socketid( ullClientSocketID );
     *pPBUser = oPBUser;;
+    pPBUser->set_userid( ServerMgr::instance().get_global_user_id() ); //设置userid
     GlobalMsgMgr::instance().send_request( m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
     LOG_DBG( "Create user req : %s", oSSReq.ShortDebugString().c_str() );
 }
@@ -78,6 +81,7 @@ void GlobalDBMgr::handle_query_user_res( const ss::SSQueryAllUserRes& oSSRes ) {
 
 void GlobalDBMgr::init_data_from_database() {
     GlobalUserMgr::instance().init(); //拉取数据库用户数据
+    ServerMgr::instance().init_system_info(); //拉取数据库系统数据
 }
 
 

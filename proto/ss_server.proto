@@ -18,5 +18,3 @@ message SSRegisterServerRes {
     uint32 ipAddress = 2; //ip地址
     uint32 port = 3; //端口
 }
-
-// SS_

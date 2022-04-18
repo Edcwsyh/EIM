@@ -6,9 +6,11 @@
 */
 
 #include "base/Singleton.hpp"
+#include "ss_database.pb.h"
 #define EXPAND_MY_SSQLS_STATICS
 
 #include "DBUser.h"
+#include "DBSystemInfo.h"
 #include "base_user.pb.h"
 #include "exception/LogException.hpp"
 #include "tools/Buffer/BufferTools.hpp"
@@ -60,6 +62,11 @@ void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
     if ( oPBUser.has_msgbindata() ) {
         msgBinData = oPBUser.msgbindata().SerializeAsString();
     }
+}
+
+void DBSystemInfo::to_protobuf( ss::SystemInfo& oPBSystemInfo ) {
+    oPBSystemInfo.set_curuserid( cur_user_id );
+    oPBSystemInfo.set_curgrouupid( cur_group_id );
 }
 
 }

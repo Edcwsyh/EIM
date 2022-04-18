@@ -24,6 +24,7 @@ void DBMgr::init() {
     oActuator.register_message( ss::SS_UPDATE_USER_REQ, std::make_unique<ss::SSUpdateUserReq>() );
     oActuator.register_message( ss::SS_ADD_USER_REQ, std::make_unique<ss::SSAddUserReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
+    oActuator.register_message( ss::SS_QUERY_SYSTEM_INFO_REQ, std::make_unique<ss::SSQuerySystemInfoReq>() );
 }
 
 //查询请求
@@ -99,6 +100,17 @@ void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
     *pMsg = oMsg;
     // 调用连接器保存数据
     DBConvert::instance().save_user( oPBUserList );
+}
+
+    // 查询系统信息
+void DBMgr::handle_query_system_info_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQuerySystemInfoReq& oReq ) 
+{
+    ss::SSQuerySystemInfoRes oRes;
+    auto oSystemInfo = DBConvert::instance().get_system_info();
+    oRes.set_allocated_sysinfo( &oSystemInfo );
+    Edc::Singleton<Edc::BaseMsgMgr>::instance().
+        send_message( ullSocketID, ss::SS_QUERY_SYSTEM_INFO_RES, uSeqID, oRes );
+    oRes.release_sysinfo(); //用完记得release
 }
 
 }

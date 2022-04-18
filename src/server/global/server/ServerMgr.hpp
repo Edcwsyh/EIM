@@ -15,6 +15,7 @@
 #include "base_user_message.pb.h"
 #include "framework/GlobalServer.hpp"
 #include "ss_server.pb.h"
+#include "ss_database.pb.h"
 #include <memory>
 
 namespace EIM {
@@ -36,6 +37,8 @@ protected:
     
 //Member Variables
 protected:
+    mutable uint64_t m_ullCurUserID;
+    mutable uint64_t m_ullCurGroupID;
     
 //Static Member Variables
 protected:
@@ -54,6 +57,11 @@ public:
     void handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq );
     int proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes& oRes, uint64_t ullSocketID );
 
+    //查询系统信息
+    void init_system_info();
+    // 处理查询系统信息结果
+    void handle_query_system_info( const ss::SSQuerySystemInfoRes& oRes );
+
     //注册Database进程
     int register_database_server( std::unique_ptr<GlobalServer>&& pServer, ss::SSRegisterServerRes& oRes );
     //注册Service进程
@@ -64,6 +72,10 @@ public:
     void hanlde_forward_req( baseproto::UserMessage& oMsg );
     // 处理群聊消息转发
     void handle_group_forward( baseproto::UserMessage& oMsg );
+    // 获取一个全局的userID
+    uint64_t get_global_user_id() const noexcept { return m_ullCurUserID++; }
+    // 获取一个全局的groupID
+    uint64_t get_global_group_id() const noexcept { return m_ullCurGroupID++; }
 //Static Member Function
 public:
     

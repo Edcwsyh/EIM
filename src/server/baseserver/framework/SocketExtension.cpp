@@ -14,7 +14,7 @@
 
 namespace Edc {
 
-void handle_read_fail( ssize_t readSize, Socket& socket ) {
+void handle_read_fail( int64_t readSize, Socket& socket ) {
     LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", readSize, readSize );
     int iError = 0;
     switch ( readSize ) {
@@ -26,11 +26,11 @@ void handle_read_fail( ssize_t readSize, Socket& socket ) {
 }
 
 Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
-    ssize_t dataSize = 0;
+    int64_t dataSize = 0;
     char buffer[NETWORK_MAX_SOCKET_BUFFER];
-    ssize_t readSize = socket.read( &dataSize, sizeof( ssize_t ) );
+    int64_t readSize = socket.read( &dataSize, sizeof( int64_t ) );
     // TODO 此处代码待优化 判断读取是否发生异常
-    if ( readSize != sizeof( ssize_t ) ) {
+    if ( readSize != sizeof( int64_t ) ) {
         handle_read_fail( readSize, socket );
     }
     //前4字节记录该消息的总长度
@@ -45,14 +45,14 @@ Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
         handle_read_fail( readSize, socket );
     }
     csPkg.ParseFromArray( buffer, readSize ); //反序列化
-    //LOG_INFO( "read size : %u", readSize +sizeof( ssize_t ) );
+    //LOG_INFO( "read size : %u", readSize +sizeof( int64_t ) );
     return socket;
 }
 
 Socket& operator<<( Socket& socket, const baseproto::DataPkg& csPkg ) {
-    char buffer[NETWORK_MAX_SOCKET_BUFFER + sizeof(ssize_t)];
-    char* bufferBody = buffer + sizeof(ssize_t);
-    ssize_t *dataSize = (ssize_t*)buffer;
+    char buffer[NETWORK_MAX_SOCKET_BUFFER + sizeof(int64_t)];
+    char* bufferBody = buffer + sizeof(int64_t);
+    int64_t *dataSize = (int64_t*)buffer;
     *dataSize = csPkg.ByteSizeLong();
     if ( *dataSize > NETWORK_MAX_SOCKET_BUFFER ) {
         throw EdcLogException( 
@@ -61,8 +61,8 @@ Socket& operator<<( Socket& socket, const baseproto::DataPkg& csPkg ) {
                 socket.get_ipaddress().c_str() );
     }
     csPkg.SerializeToArray( bufferBody, *dataSize ); //序列化
-    ssize_t writeSize = socket.write( buffer, *dataSize + sizeof(ssize_t) ); //发送数据
-    if ( writeSize != *dataSize + sizeof(ssize_t) ) {
+    int64_t writeSize = socket.write( buffer, *dataSize + sizeof(int64_t) ); //发送数据
+    if ( writeSize != *dataSize + sizeof(int64_t) ) {
         LOG_WAR( "Write data is not the desired size!, need : %u, actual : %u", *dataSize, writeSize );
     }
     //LOG_INFO( "write size : %u", writeSize);

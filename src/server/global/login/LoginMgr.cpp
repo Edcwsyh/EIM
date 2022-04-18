@@ -91,7 +91,7 @@ void LoginMgr::handle_logout_req( uint64_t uSeqID, uint64_t ullSocketID, const s
 
 //处理注册请求
 int LoginMgr::proc_register( const cs::CSRegisterReq& oCSReq, uint64_t ullSocketID, uint64_t uSeqID ) {
-    auto oUserInfo = oCSReq.userinfo();
+    auto& oUserInfo = oCSReq.userinfo();
     //先查找是否存在相同的用户
     GlobalUser* pUser = 
         GlobalUserMgr::instance().get_user_by_account( oUserInfo.account() );

@@ -16,6 +16,7 @@
 #include "log/LogMgr.hpp"
 #include "network/Socket.hpp"
 #include "server/ServerActuator.hpp"
+#include "ss_database.pb.h"
 #include "ss_server.pb.h"
 #include "ss_enum.pb.h"
 #include "framework/GlobalMsgMgr.hpp"
@@ -33,6 +34,7 @@ void ServerMgr::init() noexcept {
     ServerActuator& oActuator = ServerActuator::instance();
     oActuator.register_message( ss::SS_REGIST_SERVER_REQ, std::make_unique<ss::SSRegisterServerReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
+    oActuator.register_message( ss::SS_QUERY_SYSTEM_INFO_RES, std::make_unique<ss::SSQuerySystemInfoRes>() );
 }
 
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
@@ -163,6 +165,23 @@ void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
 
 // 处理群聊消息转发
 void ServerMgr::handle_group_forward( baseproto::UserMessage& oMsg ) {
+}
+
+//查询系统信息(初始化系统)
+void ServerMgr::init_system_info() {
+    ss::SSQuerySystemInfoReq oReq;
+    GlobalMsgMgr::instance().send_request( GlobalDBMgr::instance().get_socket_id(), ss::SS_QUERY_SYSTEM_INFO_REQ, 0, oReq);
+}
+
+
+// 处理查询系统信息结果
+void ServerMgr::handle_query_system_info( const ss::SSQuerySystemInfoRes& oRes ) {
+    if ( !oRes.has_sysinfo() ) {
+        LOG_ERR( "System info is empty!" );
+        return;
+    }
+    m_ullCurUserID = oRes.sysinfo().curuserid();
+    m_ullCurGroupID = oRes.sysinfo().curgrouupid();
 }
 
 }

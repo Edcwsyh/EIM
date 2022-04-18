@@ -52,8 +52,10 @@ public:
     //添加用户请求
     void handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSAddUserReq& oSSReq );
     int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes );
-
+    //消息转发请求
     void handle_forward_req( baseproto::UserMessage& oMsg );
+    // 查询系统信息
+    void handle_query_system_info_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQuerySystemInfoReq& oReq );
 //Static Member Function
 public:
     
