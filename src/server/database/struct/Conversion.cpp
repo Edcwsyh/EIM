@@ -23,22 +23,43 @@ void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_gender( (uint8_t)gender );
     oPBUser.set_birthday( birthday );
     auto pBinData = oPBUser.mutable_bindata();
-    if ( !pBinData ) {
+    auto pMsgBinData = oPBUser.mutable_msgbindata();
+    if ( !(pBinData && pMsgBinData ) ) {
         throw EdcLogException( -1, "Protobuf exception!" );
     }
     std::string& buffer = Edc::Singleton<Edc::SingleBufferTools<std::string>>::instance().get_buffer();
     binData.to_string( buffer );
-    oPBUser.ParseFromString( buffer );
+    pBinData->ParseFromString( buffer );
+    msgBinData.to_string( buffer );
+    pMsgBinData->ParseFromString( buffer );
 }
 
 void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
-    ID = oPBUser.userid();
-    account = oPBUser.account();
-    name = oPBUser.username();
-    password = oPBUser.passowrd();
-    gender = oPBUser.gender();
-    birthday = oPBUser.birthday();
-    binData = oPBUser.bindata().SerializeAsString();
+    // 只有有效值才会进行修改
+    if ( oPBUser.userid() ) {
+        ID = oPBUser.userid();
+    }
+    if ( !oPBUser.account().empty() ) {
+        account = oPBUser.account();
+    }
+    if ( !oPBUser.account().empty() ) {
+        name = oPBUser.username();
+    }
+    if ( !oPBUser.passowrd().empty() ) {
+        password = oPBUser.passowrd();
+    }
+    if ( oPBUser.gender() ) {
+        gender = oPBUser.gender();
+    }
+    if ( oPBUser.birthday() ) {
+        birthday = oPBUser.birthday();
+    }
+    if ( oPBUser.has_bindata() ) {
+        binData = oPBUser.bindata().SerializeAsString();
+    }
+    if ( oPBUser.has_msgbindata() ) {
+        msgBinData = oPBUser.msgbindata().SerializeAsString();
+    }
 }
 
 }

@@ -10,6 +10,7 @@
 
 #include "base/Singleton.hpp"
 #include "base_message.pb.h"
+#include "base_user_message.pb.h"
 #include "ss_database.pb.h"
 #include <functional>
 
@@ -51,6 +52,8 @@ public:
     //添加用户请求
     void handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSAddUserReq& oSSReq );
     int proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes );
+
+    void handle_forward_req( baseproto::UserMessage& oMsg );
 //Static Member Function
 public:
     

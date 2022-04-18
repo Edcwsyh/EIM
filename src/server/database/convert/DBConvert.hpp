@@ -43,9 +43,8 @@ public :
     };
 
     typedef std::unordered_map<uint64_t, DBUser> UserMap;
-
-private:
     typedef ::google::protobuf::RepeatedPtrField<::baseproto::UserInfo> PBUserList;
+
 //SQL statements
 private:
     constexpr static std::string_view SQL_QUERY_ALL_USER = "select * from User"; //查询所有用户

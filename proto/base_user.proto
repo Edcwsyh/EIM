@@ -9,10 +9,13 @@ message UserBinData {
     repeated uint64 friendList = 1;
     //群组列表
     repeated uint64 groupList = 2;
-    //消息列表
-    repeated UserMessage messageList = 3;
     //验证消息队列
     repeated uint64 verifyList = 4;
+}
+
+message MsgBinData {
+    //消息列表
+    repeated UserMessage messageList = 1;
 }
 
 //用户信息
@@ -42,4 +45,6 @@ message UserInfo {
     uint64 birthday = 7;
     //用户的二进制数据
     UserBinData binData = 8;
+    // 消息二进制数据
+    MsgBinData msgBinData = 9;
 }

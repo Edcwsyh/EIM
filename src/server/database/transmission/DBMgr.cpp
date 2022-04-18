@@ -8,6 +8,7 @@
 #include "DBMgr.hpp"
 #include "DBConfMgr.hpp"
 #include "base/Singleton.hpp"
+#include "base_user_message.pb.h"
 #include "log/LogMgr.hpp"
 #include "ss_database.pb.h"
 #include "ss_enum.pb.h"
@@ -22,6 +23,7 @@ void DBMgr::init() {
     oActuator.register_message( ss::SS_QUERY_ALL_USER_REQ, std::make_unique<ss::SSQueryAllUserReq>() );
     oActuator.register_message( ss::SS_UPDATE_USER_REQ, std::make_unique<ss::SSUpdateUserReq>() );
     oActuator.register_message( ss::SS_ADD_USER_REQ, std::make_unique<ss::SSAddUserReq>() );
+    oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
 }
 
 //查询请求
@@ -73,6 +75,29 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss
 //新增实体函数
 int DBMgr::proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
     return DBConvert::instance().insert_user( oSSReq.userinfo() );
+}
+
+void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
+    DBConvert::PBUserList oPBUserList;
+    auto *pPBUser = oPBUserList.Add();
+    if ( !pPBUser ) {
+        LOG_ERR( "Protobuf exception" );
+        return;
+    }
+    pPBUser->set_userid( oMsg.target() );
+    auto pMsgBinData = pPBUser->mutable_msgbindata();
+    if ( !pMsgBinData ) {
+        LOG_ERR( "Protobuf exeption" );
+        return;
+    }
+    auto pMsg = pMsgBinData->add_messagelist();
+    if ( !pMsg ) {
+        LOG_ERR( "Protobuf exception" );
+        return ;
+    }
+    *pMsg = oMsg;
+    // 调用连接器保存数据
+    DBConvert::instance().save_user( oPBUserList );
 }
 
 }

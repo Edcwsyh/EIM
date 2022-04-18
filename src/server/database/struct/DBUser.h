@@ -15,15 +15,16 @@
 namespace DB {
 
 // User Table
-sql_create_7(
-    User, 1, 7, 
+sql_create_8(
+    User, 1, 8, 
     mysqlpp::sql_bigint_unsigned,   ID,         //ID
     mysqlpp::sql_varchar,           account,    //账号
     mysqlpp::sql_varchar,           name,       //用户名
     mysqlpp::sql_varchar,           password,   //密码
     mysqlpp::sql_tinyint_unsigned,  gender,     //性别
     mysqlpp::sql_bigint_unsigned,   birthday,   //生日
-    mysqlpp::sql_blob,              binData     //用户的二进制数据
+    mysqlpp::sql_blob,              binData,      //用户的二进制数据
+    mysqlpp::sql_blob,              msgBinData     //用户的二进制消息数据
 );
 
 class DBUser : public User {
