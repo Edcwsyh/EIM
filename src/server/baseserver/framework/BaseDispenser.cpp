@@ -62,6 +62,7 @@ void BaseDispenser::run() {
 void BaseDispenser::handle_epoll( int events, Socket& socket ) {
     LOG_INFO( "Epoll events : %d, socket : { %s }", events, socket.debug_info().c_str() );
     if ( socket.get_fd() == m_oServer.get_fd() ) {
+        // 处理新的连接请求
         handle_connect_request( socket );
     } else if ( events & EPOLLRDHUP || events & EPOLLHUP ) {
         // 对端关闭套接字
@@ -70,8 +71,8 @@ void BaseDispenser::handle_epoll( int events, Socket& socket ) {
         // 处理业务请求
         handle_business_request( socket );
     } else {
-        LOG_ERR( "Framework exception, socket fd : %d, id address : %s, error no : %d, event : %d", 
-                socket.get_fd(), socket.get_ipaddress().c_str(), errno, events );
+        LOG_ERR( "Framework exception, socket info :{ %s }, error no : %d, event : %d", 
+                socket.debug_info().c_str(), errno, events );
     }
 }
 
@@ -91,11 +92,18 @@ void BaseDispenser::handle_business_request( Socket& client ) {
     baseproto::DataPkg oCSPkg;
     client >> oCSPkg;
     LOG_DBG( "Received message : { %s }", oCSPkg.ShortDebugString().c_str() );
+    // 根据消息找到对应分发器
     BaseActuator& oActuator = get_actuator( oCSPkg.head().megid() );
+    // 获取对应的请求实体
     ::google::protobuf::Message& oCSReq = oActuator.get_request_entry( oCSPkg.head().megid() );
-    oCSReq.ParseFromString( oCSPkg.data() ); //反序列化实体请求
-    oActuator.handle_message( oCSPkg.head(), oCSReq, client); //处理请求
-    //构建回包数据 回包由处理函数发送
+    // 将二进制数据反序列化到请求实体中
+    oCSReq.ParseFromString( oCSPkg.data() );
+    // 处理请求
+    oActuator.handle_message( oCSPkg.head(), oCSReq, client);
+    //构建回包数据 
+    //TODO 有些请求不会立即发送回包数据, 因此回包数据改为由处理函数发送
+    //TODO Update Time : 2022年04月15日 星期五 17时56分30秒 :
+    //     可以给handle_message增加返回值, 通过返回值决定是否进行回包
     //cs::CSHead *pCSHead = oCSPkg.mutable_head();
     //if ( !pCSHead ) {
     //    //理论上不可能执行到这，一旦执行到这，直接终止程序

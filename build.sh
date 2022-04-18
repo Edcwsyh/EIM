@@ -118,7 +118,7 @@ function build_all_base() {
 }
 
 function help() {
-    echo "Usage $0 [option] [param]";
+    echo "Usage $0 [option]";
     echo "  --proto                     generate cpp from protobuf";
     echo "  --reproto                   regenerate cpp from protobuf";
     echo "  --proto-clear               clear cpp from protobuf";

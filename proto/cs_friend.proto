@@ -78,8 +78,6 @@ message CSResponAddReq {
 message CSResponAddRes {
     // 错误码
     int32 error = 1;
-    // 对方的信息
-    baseproto.UserInfo userInfo = 2;
 }
 
 // CS_DELETE_FRIEND_REQ 删除好友请求

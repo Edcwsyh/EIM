@@ -52,21 +52,37 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
         LOG_ERR( "%s | Failed to add a friend because the user is already a friend, userid : %lu", 
             oUser.debug_info().c_str(), oReq.userid() );
     }
+    // 先转化基本信息
+    baseproto::UserInfo oPBUser;
+    oUser.to_base_protobuf( oPBUser );
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
     if ( pUser ) {
         //用户在同一进程的情况
         //添加用户验证信息
         pUser->add_friend_verify_info( oUser.get_userid() );
-        cs::CSAddFriendNodify oNotify;
-        oNotify.set_verifyinfo( oReq.verifyinfo() );
-        oMsgMgr.send_notify( pUser->get_socketid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+        notify_friend_add( *pUser, oPBUser, oReq.verifyinfo() );
     } else {
         baseproto::UserMessage oMsg;
         oMsg.set_target( oReq.userid() );
         oMsg.set_source( oUser.get_userid() );
         oMsg.set_messagetype( baseproto::UserMessage::USER_MSG_ADD_FRIEND_REQ );
+        oMsg.set_content( oReq.verifyinfo() );
+
+        oMsg.set_extradata( oPBUser.SerializeAsString() ); //将用户数据存放到消息包的额外数据中
+        // 转发到Global
         oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     }
+    return 0;
+}
+
+// 通知好友申请
+int FriendMgr::notify_friend_add( User& oUser, baseproto::UserInfo& oPBUser, const std::string& verifyInfo ) {
+    cs::CSAddFriendNodify oNotify;
+    // 给出基本的用户消息
+    oNotify.set_allocated_userinfo( &oPBUser ); //直接引用参数
+    oNotify.set_verifyinfo( verifyInfo );
+    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+    oNotify.release_userinfo(); //使用完记得release
     return 0;
 }
 
@@ -108,40 +124,42 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
             oUser.add_friend( pUser->get_userid() );
             pUser->add_friend( oUser.get_userid() );
             // 下发通知pUser添加好友成功通知
-            cs::CSAddFriendResultNotify oNotify;
-            baseproto::UserInfo* pUserInfo = oNotify.mutable_userinfo();
-            if ( !pUserInfo ) {
-                throw EdcLogException( -1, "protobuf exception" );
-            }
-            pUserInfo->set_userid( oUser.get_userid() );
-            pUserInfo->set_account( oUser.get_account() );
-            oNotify.set_result( oReq.result() );
-            oMsgMgr.send_notify( pUser->get_userid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
-
-            // 填充oRes的数据
-            pUserInfo = oNotify.release_userinfo();
-            if ( !pUserInfo ) {
-                throw EdcLogException( -1, "protobuf exception" );
-            }
-            pUserInfo->set_userid( pUser->get_userid() );
-            pUserInfo->set_account( pUser->get_account() );
-            oRes.set_allocated_userinfo( pUserInfo );
+            baseproto::UserInfo oPBUser;
+            oUser.to_base_protobuf( oPBUser );
+            notify_add_friend_res( *pUser, &oPBUser, oReq.result() );
         } else {
             //用户拒绝添加好友
-            cs::CSAddFriendResultNotify oNotify;
-            oNotify.set_result( oReq.result() );
-            oMsgMgr.send_notify( pUser->get_userid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+            notify_add_friend_res( *pUser, nullptr, oReq.result() );
         }
     } else {
         // 用户不在本进程的情况
         baseproto::UserMessage oMessage;
         oMessage.set_target( oReq.userid() );
         oMessage.set_source( oUser.get_userid() );
-        uint32_t uResult = oReq.result();
-        oMessage.set_content( (const char*)&uResult, sizeof( uint32_t ) );;
-        oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
+        oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_ADD_FRIEND_RES );
+        // 同意的话则发送用户数据
+        if ( oReq.result() ) {
+            baseproto::UserInfo oPBUser;
+            oUser.to_base_protobuf( oPBUser );
+            oMessage.set_extradata( oPBUser.SerializeAsString() );
+        }
         
         oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
+    }
+    return 0;
+}
+
+// 通知添加好友结构
+int FriendMgr::notify_add_friend_res( User& oUser, baseproto::UserInfo* pPBUser, bool bResult ) {
+    // 下发通知pUser添加好友成功通知
+    cs::CSAddFriendResultNotify oNotify;
+    if ( pPBUser ) {
+        oNotify.set_allocated_userinfo( pPBUser );
+    }
+    oNotify.set_result( bResult );
+    oMsgMgr.send_notify( oUser.get_userid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+    if ( oNotify.has_userinfo() ) {
+        oNotify.release_userinfo(); //使用完记得release
     }
     return 0;
 }
@@ -173,15 +191,7 @@ int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs:
         oUser.delete_friend( oReq.userid() );
         pUser->delete_friend( oUser.get_userid() );
         // 通知用户好友被删除
-        cs::CSUpdateFriendListNotify oNotify;
-        oNotify.set_operatetyep( cs::CSUpdateFriendListNotify::FRIEND_LIST_DELETE );
-        auto* pPBUser = oNotify.add_userlist();
-        if ( !pPBUser ) {
-            LOG_ERR( "Protobuf exeption" );
-            return -1;
-        }
-        pPBUser->set_userid( oUser.get_userid() );
-        oMsgMgr.send_notify( pUser->get_socketid(), cs::CS_UPDATE_FRIEND_LIST_NOTIFY, oNotify );
+        return notify_friend_del( *pUser, oUser.get_userid() );
     } else {
         // 用户不在线或不在本进程
         baseproto::UserMessage oMessage;
@@ -190,6 +200,20 @@ int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs:
         oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
         oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
+    return 0;
+}
+
+// 通知好友删除
+int FriendMgr::notify_friend_del( User& oUser, uint64_t ullUserID ) {
+    cs::CSUpdateFriendListNotify oNotify;
+    oNotify.set_operatetyep( cs::CSUpdateFriendListNotify::FRIEND_LIST_DELETE );
+    auto* pPBUser = oNotify.add_userlist();
+    if ( !pPBUser ) {
+        LOG_ERR( "Protobuf exeption" );
+        return -1;
+    }
+    pPBUser->set_userid( ullUserID );
+    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_UPDATE_FRIEND_LIST_NOTIFY, oNotify );
     return 0;
 }
 

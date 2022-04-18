@@ -19,10 +19,16 @@ namespace Service {
 class User;
 
 //处理私聊消息
-void hanle_private_chat( User& oUser, baseproto::UserMessage& oMsg );
+void handle_private_chat( User& oUser, baseproto::UserMessage& oMsg );
 
 //处理好友添加消息
-void hanle_add_friend( User& oUser, baseproto::UserMessage& oMsg );
+void handle_add_friend( User& oUser, baseproto::UserMessage& oMsg );
+
+//处理通知好友删除
+void handle_del_friend( User& oUser, baseproto::UserMessage& oMsg );
+
+//添加好友结果
+void handle_add_friend_reply( User& oUser, baseproto::UserMessage& oMsg );
 
 }
 #endif

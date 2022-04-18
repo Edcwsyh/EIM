@@ -5,8 +5,8 @@
     > Created Time: 2021年12月31日 星期五 10时18分34秒
 */
 
-#ifndef __MESSAGEMGR_EDC__
-#define __MESSAGEMGR_EDC__
+#ifndef __BASE_DISPENSER_EDC__
+#define __BASE_DISPENSER_EDC__
 
 #include "base/Singleton.hpp"
 #include "cs_enum.pb.h"

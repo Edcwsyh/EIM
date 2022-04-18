@@ -10,6 +10,7 @@
 
 #include "base/Singleton.hpp"
 #include "framework/BaseDispenser.hpp"
+#include "MessageMgr.hpp"
 
 namespace Service {
 

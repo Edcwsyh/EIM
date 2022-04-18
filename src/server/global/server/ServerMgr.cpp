@@ -57,7 +57,7 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
 }
 
 
-int ServerMgr::proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes oRes, uint64_t ullSocketID ) 
+int ServerMgr::proc_register( const ss::SSRegisterServerReq& oReq, ss::SSRegisterServerRes& oRes, uint64_t ullSocketID ) 
 {
     //验证请求是否合法
     if ( GlobalServerMgr::instance().get_server_password() != oReq.password() ) {
@@ -109,6 +109,9 @@ int ServerMgr::register_service_server( std::unique_ptr<GlobalServer>&& pServer,
     if ( pDatabaseServer ) {
         oRes.set_port( pDatabaseServer->get_service_port() );
         oRes.set_ipaddress( pDatabaseServer->get_bin_ip() );
+        LOG_INFO( "Database server info : %s", pDatabaseServer->debug_info().c_str() );
+    } else {
+        LOG_ERR( "Not found server server id : %lu", GlobalDBMgr::instance().get_socket_id() );
     }
     LOG_INFO( "Service register succeeded server info : %s", pServer->debug_info().c_str() );
     //测试服务器的是否能够正常连接
@@ -120,9 +123,11 @@ int ServerMgr::register_service_server( std::unique_ptr<GlobalServer>&& pServer,
 
 void ServerMgr::test_server_connect( Edc::BaseServer& oServer ) {
     Edc::Socket oServerConnect( oServer.get_service_port(), oServer.get_bin_ip() );
-    LOG_INFO("Start test server connect,  server info { %s }", oServer.debug_info().c_str() );
+    LOG_INFO("Start test server connect,  server info { %s },  connect info : { %s }", 
+        oServer.debug_info().c_str(), oServerConnect.debug_info().c_str() );
     oServerConnect.connect();
-    LOG_WAR( "Server connect success, server info : { %s }", oServer.debug_info().c_str() );
+    LOG_WAR( "Server connect success, server info : { %s }, connect info : { %s }", 
+        oServer.debug_info().c_str(), oServerConnect.debug_info().c_str() );
 }
 
 

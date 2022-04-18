@@ -23,12 +23,15 @@ function server_start() {
     case $SERVER_NAME in
         "all")
             nohup $BIN_GLOBAL_SERVER >$LOG_START_GLOBAL 2>&1 &
+            sleep 0.3s
             cat $LOG_START_GLOBAL
             echo -e "\e[1;32mSuccess\e[0m : Start Global.server success";
             nohup $BIN_DATABASE_SERVER>$LOG_START_DATABASE 2>&1 &
+            sleep 0.3s
             cat $LOG_START_DATABASE
             echo -e "\e[1;32mSuccess\e[0m : Start Database.server success";
             nohup $BIN_SERVICE_SERVER>$LOG_START_SERVICE 2>&1 &
+            sleep 0.3s
             cat $LOG_START_SERVICE
             echo -e "\e[1;32mSuccess\e[0m : Start Service.server success";
             ;;
@@ -117,6 +120,15 @@ function clear_log() {
     
 }
 
+function run_help() {
+    echo "Usage $0 [option] [param]";
+    echo "  --start [param]( global/database/service/all )      run server";
+    echo "  --stop [param]( global/database/service/all )       stop server";
+    echo "  --restart [param]( global/database/service/all )    restart server";
+    echo "  --clearlog [param]( global/database/service/all )    clear server log";
+    echo "  --help                                              echo help info";
+}
+
 case $CMD in
     "--start")
         server_start $PARAM;
@@ -130,4 +142,11 @@ case $CMD in
     "--clearlog")
         clear_log $PARAM;
         ;;
+    "--help")
+        run_help
+        ;;
+    *)
+        run_help
+        ;;
 esac
+

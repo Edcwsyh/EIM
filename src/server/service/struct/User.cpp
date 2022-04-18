@@ -27,11 +27,9 @@ User::User( uint32_t ID, std::string_view account, std::string_view name, std::s
 }
 
 void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
-    oCSUser.set_userid( m_ullUserID );
-    oCSUser.set_account( m_sAccount );
+    to_base_protobuf( oCSUser );
     oCSUser.set_username( m_sName );
     oCSUser.set_passowrd( m_sPassword );
-    oCSUser.set_gender( m_bGender );
     oCSUser.set_birthday( m_ullBirthday );
     oCSUser.set_state( m_ullSocketID ? UserInfo::USER_STATE_ONLINE : UserInfo::USER_STATE_OFFINE );
     auto* pBinData = oCSUser.mutable_bindata();
@@ -44,6 +42,13 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
     for ( uint64_t ullVerifyID : m_oVerifyMap ) {
         pBinData->add_verifylist( ullVerifyID );
     }
+}
+
+//只转换基本的信息
+void User::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
+    oPBUser.set_userid( m_ullUserID );
+    oPBUser.set_account( m_sAccount );
+    oPBUser.set_gender( m_bGender );
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {

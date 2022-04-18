@@ -8,6 +8,7 @@
 #ifndef __USER_EDC__
 #define __USER_EDC__
 
+#include "base_user.pb.h"
 #include "user/BaseUser.hpp"
 #include <cstdint>
 #include <cstdlib>
@@ -73,6 +74,8 @@ public:
 
     //转化为协议对象
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const override;
+    //只转换基本的信息
+    void to_base_protobuf( baseproto::UserInfo& oPBUser ) const;
     // 从协议对象转换
     virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
     //调试信息

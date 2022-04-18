@@ -11,6 +11,7 @@
 #include "ss_enum.pb.h"
 #include "GlobalConnect.hpp"
 #include "ss_server.pb.h"
+#include "MessageMgr.hpp"
 #include "ServiceDispenser.hpp"
 
 namespace Service {
@@ -22,6 +23,18 @@ void ServerActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID,
     switch ( uMessageID ) {
         case ss::SS_REGIST_SERVER_RES :
             GlobalConnect::instance().hanle_register_server( ( const ss::SSRegisterServerRes& )oCSReq );
+            break;
+        default : 
+            LOG_ERR( "[%s] : Message ids are not supported, message id : %u", m_strName.c_str(), uMessageID );
+            break;
+    }
+}
+
+void ServerActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, const BaseProtocol& oCSReq, uint64_t ullSocketID )
+{
+    switch ( uMessageID ) {
+        case ss::SS_FORWARD_REQ:
+            MessageMgr::instance().handle_message( (baseproto::UserMessage&)oCSReq );
             break;
         default : 
             LOG_ERR( "[%s] : Message ids are not supported, message id : %u", m_strName.c_str(), uMessageID );
