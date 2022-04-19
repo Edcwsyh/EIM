@@ -56,8 +56,10 @@ DBConvert::DBConvert() :
 #define oTimedTask Edc::Singleton<Edc::TimedTask>::instance()
 
 void DBConvert::init() {
+    // 读取配置的数据库保存间隔
+    m_ullSaveInterval = Edc::ConfigMgr::instance().get_uvalue( "save.interval" );
     // 第一步, 初始化定时任务模块
-    oTimedTask.set_listen_interval( TIMETASK_WORK_INTERVAL );
+    oTimedTask.set_listen_interval( Edc::ConfigMgr::instance().get_uvalue( "TimedTask.interval" ) );
 
     // 第二步, 初始化各表
     init_user_table(); //初始化用户表
@@ -85,7 +87,7 @@ void DBConvert::init_user_table() {
     }
     LOG_INFO( "Build user map fini, map size : %u", m_oUserMap.size() );
     //注册保存用户的定时任务
-    oTimedTask.register_task( 1000, "save user", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
+    oTimedTask.register_task( 1000, "save user", m_ullSaveInterval, std::bind( &DBConvert::save_user_to_database, this ) );
 }
 
 //初始化系统信息
@@ -107,7 +109,7 @@ void DBConvert::init_system_table() {
             oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
     }
     // 注册定时任务
-    oTimedTask.register_task( 1001, "save system_info", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
+    oTimedTask.register_task( 1001, "save system_info", m_ullSaveInterval, std::bind( &DBConvert::save_system_to_database, this ) );
     LOG_INFO( "Init system info fini" );
 }
 
@@ -191,6 +193,7 @@ int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
     // <是否修改, 用户对象>
     DBUser oNewDBUser;
     oNewDBUser.from_protobuf( oPBUser );
+    oNewDBUser.set_update_flag( true );
     std::pair<UserMap::iterator, bool> oInsertRes;
     LOG_INFO( "Will insert user : %s", oPBUser.ShortDebugString().c_str() );
     {
@@ -207,10 +210,6 @@ int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
 
 void DBConvert::save_user_to_database() {
     LOG_INFO( "Start save user table to database" );
-    if ( m_oUserMap.empty() ) {
-        LOG_WAR( "The user table has no data" );
-        return;
-    }
     mysqlpp::Query oUpdate( &m_connector );
     //TODO 待优化, 暂时的解决方案是拷贝需要更新的字段到数组当中
     std::vector<DBUser> oUserVec;
@@ -220,8 +219,13 @@ void DBConvert::save_user_to_database() {
         for( auto &[_, oDBUser] : m_oUserMap ) {
             if ( oDBUser.get_update_flag() ) {
                 oUserVec.push_back( oDBUser );
+                oDBUser.set_update_flag( false ); //重置更新标志
             }
         }
+    }
+    if ( oUserVec.empty() ) {
+        LOG_WAR( "No data has been modified and the user does not need to be saved" );
+        return;
     }
     LOG_INFO( "Check fini, will save user num : %u", oUserVec.size() );
     //TODO 开始操作数据库
@@ -235,6 +239,23 @@ void DBConvert::save_user_to_database() {
         oTrans.rollback();
     }
     oTrans.commit();
+}
+
+// 保存系统信息
+void DBConvert::save_system_to_database() {
+    LOG_INFO( "Start save system info" );
+    mysqlpp::Query oUpdate( &m_connector );
+    auto& oSystemObj = SystemMgr::instance().get_system_object();
+    LOG_INFO( "New system obj : userid : %lu, group id : %lu", 
+            oSystemObj.cur_user_id, oSystemObj.cur_group_id );
+    oUpdate.replace( SystemMgr::instance().get_system_object() );
+}
+
+const DBUser* DBConvert::get_user_by_id( uint64_t ullUserID ) const noexcept {
+    if ( auto oRes = m_oUserMap.find( ullUserID ); oRes != m_oUserMap.end() ) {
+        return &oRes->second;
+    }
+    return nullptr;
 }
 
 }

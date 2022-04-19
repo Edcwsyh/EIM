@@ -64,9 +64,4 @@ void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
     }
 }
 
-void DBSystemInfo::to_protobuf( ss::SystemInfo& oPBSystemInfo ) {
-    oPBSystemInfo.set_curuserid( cur_user_id );
-    oPBSystemInfo.set_curgrouupid( cur_group_id );
-}
-
 }

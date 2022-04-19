@@ -44,7 +44,7 @@ protected:
     
 //Member Function
 public:
-    DBUser() = default;
+    DBUser() : User(0, "", "", "", 0, 0,mysqlpp::sql_blob(), mysqlpp::sql_blob() ), m_bUpdate(false) {  }
     explicit DBUser( const DBUser& ) = default;
     explicit DBUser( const User& user ) : User( user ), m_bUpdate( true ) {  }
     explicit DBUser( DBUser&& ) = default;

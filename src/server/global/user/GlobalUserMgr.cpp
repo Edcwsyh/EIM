@@ -57,11 +57,12 @@ void GlobalUserMgr::build_account_and_socket() {
 
 void GlobalUserMgr::insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept {
     //先插入base表再插入账号表
-    GlobalUser* pBackUser = pUser.get(); //提前原始指针
+    GlobalUser* pBackUser = pUser.get(); //提取原始指针
     try {
         add_base_user( std::move( pUser ) );
     } catch ( Edc::BaseException& e ) {
-        BASE_LOG_ERR( "Framework error : %s", e.what() );
+        __LOG_ERR( "Framework error : %s", 
+            e.get_file().c_str(), e.get_func().c_str(), e.get_line(),  e.what() );
         return ;
     } catch ( std::exception& e ) {
         LOG_ERR( "System error : %s", e.what() );
@@ -73,6 +74,9 @@ void GlobalUserMgr::insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept {
             //理论上不可能执行到这
             LOG_ERR( "A conflict occurred while inserting the account hash table, account : %s", 
                 pBackUser->get_account().c_str() );
+        } else {
+            LOG_INFO( "Insert user to Account map , key : %s, user : %s", 
+                pBackUser->get_account().c_str(), pBackUser->debug_info().c_str() );
         }
     }
     {
@@ -81,6 +85,9 @@ void GlobalUserMgr::insert_user( std::unique_ptr<GlobalUser> pUser ) noexcept {
             //理论上不可能执行到这
             LOG_ERR( "A conflict occurred while inserting the socket hash table, socket id : %s", 
                 pBackUser->get_socket_id() );
+        } else {
+            LOG_INFO( "Insert user to Account map , key : %s, user : %s", 
+                pBackUser->get_account().c_str(), pBackUser->debug_info().c_str() );
         }
     }
 }
@@ -96,7 +103,7 @@ void GlobalUserMgr::update_socket_id( GlobalUser& oUser, uint64_t ullNewSocketID
     // 若SocketID不为0则在SocketID表上建立新的映射
     if ( ullNewSocketID  ) {
         auto oRes = m_oUserSocketMap.insert( std::make_pair( ullNewSocketID, &oUser ) );
-        if ( oRes.second ) {
+        if ( !oRes.second ) {
             LOG_ERR( "%s | Failed to create SocketID mapping, socket id : %lu ", 
                 oUser.debug_info().c_str(), ullNewSocketID );
         }

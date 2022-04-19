@@ -70,7 +70,7 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
 
         oMsg.set_extradata( oPBUser.SerializeAsString() ); //将用户数据存放到消息包的额外数据中
         // 转发到Global
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
+        oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     }
     return 0;
 }
@@ -88,7 +88,7 @@ int FriendMgr::notify_friend_add( User& oUser, baseproto::UserInfo& oPBUser, con
 
 // 处理查找用户
 void FriendMgr::handle_search_user( User& oUser, uint32_t uReqID, const cs::CSQueryUserNameReq& oReq ) {
-    oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_QUERY_USER_NAME_REQ, uReqID, oReq );
+    oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_QUERY_USER_NAME_REQ, uReqID, oReq );
 }
 
 // 查找用户结果
@@ -144,7 +144,7 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
             oMessage.set_extradata( oPBUser.SerializeAsString() );
         }
         
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
+        oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
     return 0;
 }
@@ -198,7 +198,7 @@ int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs:
         oMessage.set_target( oReq.userid() );
         oMessage.set_source( oUser.get_userid() );
         oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
+        oMsgMgr.send_request( oUser.get_socketid(),  GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
     return 0;
 }

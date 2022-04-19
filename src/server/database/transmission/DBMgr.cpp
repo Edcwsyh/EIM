@@ -16,6 +16,7 @@
 #include "DBConvert.hpp"
 #include "DBActuator.hpp"
 #include "SystemMgr.hpp"
+#include "ExceptionTools.h"
 
 namespace DB {
 
@@ -25,6 +26,7 @@ void DBMgr::init() {
     oActuator.register_message( ss::SS_UPDATE_USER_REQ, std::make_unique<ss::SSUpdateUserReq>() );
     oActuator.register_message( ss::SS_ADD_USER_REQ, std::make_unique<ss::SSAddUserReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
+    oActuator.register_message( ss::SS_QUERY_SINGLE_USER_REQ, std::make_unique<ss::SSQuerySingleUserReq>() );
 }
 
 //查询请求
@@ -43,8 +45,7 @@ int DBMgr::proc_query_user( const ss::SSQueryAllUserReq& oSSReq, ss::SSQueryAllU
         LOG_ERR( "Protocol exception" );
         return -1;
     }
-    //return DBConvert::instance().get_all_user( *pPBUserList );
-    return 0;
+    return DBConvert::instance().get_all_user( *pPBUserList );
 }
 
 //保存请求
@@ -70,8 +71,9 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, ss::SSAd
     int iRet = proc_add_user( oSSReq, oSSRes );
     oSSRes.set_error( iRet );
     Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
-            ullSocketID, ss::SS_UPDATE_USER_RES, uSeqID, oSSRes );
+            ullSocketID, ss::SS_ADD_USER_RES, uSeqID, oSSRes );
 }
+
 
 //新增实体函数
 int DBMgr::proc_add_user( ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
@@ -84,6 +86,35 @@ int DBMgr::proc_add_user( ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
     oSSRes.set_allocated_userinfo( pPBUser );
     oSSRes.set_socketid( oSSReq.socketid() );
     return DBConvert::instance().insert_user( *pPBUser );
+}
+
+// 查询单个用户请求
+void DBMgr::handle_query_single_user( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQuerySingleUserReq& oReq ) 
+{
+    ss::SSQuerySingleUserRes oRes;
+    int iRet = 0;
+    exception_hanle(
+        iRet, 
+        proc_query_single_user( oReq, oRes )
+    );
+    oRes.set_error( iRet );
+    Edc::Singleton<Edc::BaseMsgMgr>::instance().send_message( 
+            ullSocketID, ss::SS_QUERY_SINGLE_USER_RES, uSeqID, oRes );
+}
+int DBMgr::proc_query_single_user( const ss::SSQuerySingleUserReq& oReq, ss::SSQuerySingleUserRes& oRes )
+{
+    auto pUser = DBConvert::instance().get_user_by_id( oReq.userid() );
+    if ( !pUser ) {
+        LOG_ERR( "User not found, user id : %lu", oReq.userid() );
+        return -1;
+    }
+    auto pPBUser = oRes.mutable_user();
+    if ( !pPBUser ) {
+        LOG_ERR( "Protobuf exeption" );
+        return -1;
+    }
+    pUser->to_protobuf( *pPBUser );
+    return 0;
 }
 
 void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
@@ -109,6 +140,7 @@ void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
     // 调用连接器保存数据
     DBConvert::instance().save_user( oPBUserList );
 }
+
 
 
 }

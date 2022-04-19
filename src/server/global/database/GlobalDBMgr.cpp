@@ -13,7 +13,6 @@
 #include "server/ServerMgr.hpp"
 #include "ss_database.pb.h"
 #include "ss_enum.pb.h"
-#include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
 #include "framework/GlobalMsgMgr.hpp"
 #include "server/ServerActuator.hpp"
@@ -22,6 +21,7 @@
 #include <algorithm>
 #include <memory>
 #include <type_traits>
+#include <utility>
 
 
 namespace EIM {
@@ -35,7 +35,7 @@ void GlobalDBMgr::init() {
 
 void GlobalDBMgr::query_all_user() noexcept {
     ss::SSQueryAllUserReq oSSReq;
-    GlobalMsgMgr::instance().send_request( m_ullSocketID, ss::SS_QUERY_ALL_USER_REQ, 0, oSSReq );
+    GlobalMsgMgr::instance().send_request(0, m_ullSocketID, ss::SS_QUERY_ALL_USER_REQ, 0, oSSReq );
 }
 
 //创建用户
@@ -48,21 +48,13 @@ void GlobalDBMgr::create_user( uint64_t ullClientSocketID, uint64_t uSeqID, cons
     }
     oSSReq.set_socketid( ullClientSocketID );
     *pPBUser = oPBUser;;
-    GlobalMsgMgr::instance().send_request( m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
+    GlobalMsgMgr::instance().send_request(ullClientSocketID, m_ullSocketID, ss::SS_ADD_USER_REQ, uSeqID, oSSReq );
     LOG_DBG( "Create user req : %s", oSSReq.ShortDebugString().c_str() );
 }
     
 void GlobalDBMgr::handle_create_user_res( uint64_t ullSeqID, const ss::SSAddUserRes& oSSRes ) {
     // 若database进程发生错误
-    auto oPBUser = oSSRes.userinfo();
-    if ( oSSRes.error() ) {
-        LOG_ERR( "An error occurred when adding a user, error code : %d", oSSRes.error() );
-    } else {
-        auto pUser = std::make_unique<GlobalUser>();
-        pUser->from_protocol_user( oPBUser );
-        GlobalUserMgr::instance().insert_user( std::move( pUser ) );
-    }
-    LoginMgr::instance().proc_register_res( oSSRes.socketid(), ullSeqID, oSSRes.error() );
+    LoginMgr::instance().proc_register_res( oSSRes.socketid(), ullSeqID, oSSRes );
     LOG_DBG( "Create user res : %s", oSSRes.ShortDebugString().c_str() );
 }
 
@@ -96,7 +88,14 @@ void GlobalDBMgr::handle_updaye_user_notify( const ss::SSUpdateUserNotify& oSSNo
 
 // 保存用户数据
 void GlobalDBMgr::save_user_to_database( baseproto::UserInfo& oPBUser ) {
-    //TODO code
+    ss::SSUpdateUserReq oReq;
+    auto pPBUser = oReq.add_userlist();
+    if ( !pPBUser ) {
+        LOG_ERR( "Protobuf exception" );
+        return;
+    }
+    *pPBUser = std::move( oPBUser );
+    GlobalMsgMgr::instance().send_request(0,  GlobalDBMgr::instance().get_socket_id(), ss::SS_UPDATE_USER_REQ, 0, oReq );
 }
 
 //void GlobalDBMgr::test_database_server_connect() const {

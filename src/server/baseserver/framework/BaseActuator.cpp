@@ -88,8 +88,16 @@ void BaseActuator::handle_message(const baseproto::DataHead& oPBHead, const Base
                 handle_server_notify( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
                 break;
             case ENM_TYPE_SERVER_RESULT :
-                handle_server_result( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
-                break;
+                {
+                    auto oOldInfo = FrameworkMgr::instance().get_msg_mgr().verify_seqID( oPBHead.seqid() );
+                    if ( !oOldInfo.m_bEffective ) {
+                        LOG_ERR( "Packet back authentication failed, seqid : %lu, socket id : %lu, head : %s, data : %s", 
+                            oPBHead.seqid(), ullSocketID, oPBHead.ShortDebugString().c_str(), oCSReq.ShortDebugString().c_str() );
+                        break;
+                    }
+                    handle_server_result( oOldInfo.m_ullClientSeqID, oPBHead.megid(), oCSReq, oOldInfo.m_ullSocketID );
+                    break;
+                }
             case ENM_TYPE_CLIENT_REQUEST :
                 handle_client_request( oPBHead.seqid(), oPBHead.megid(), oCSReq, ullSocketID );
                 break;

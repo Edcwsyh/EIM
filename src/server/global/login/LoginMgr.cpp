@@ -16,6 +16,7 @@
 #include "exception/LogException.hpp"
 #include "framework/GlobalServer.hpp"
 #include "database/GlobalDBMgr.hpp"
+#include "ss_database.pb.h"
 #include "ss_enum.pb.h"
 #include "cs_login.pb.h"
 #include "ss_login.pb.h"
@@ -28,6 +29,7 @@
 #include <functional>
 #include <google/protobuf/message.h>
 #include <memory>
+#include <utility>
 #include "ExceptionTools.h"
 #include "framework/GlobalDispener.hpp"
 
@@ -127,7 +129,6 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
         }
     } else {
         //若用户未在线，直接请求登录
-        //先绑定SocketID
         GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
         user_login_to_service( *pUser, uSeqID );
     }
@@ -137,7 +138,6 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
 
 //处理登出请求实体 预留该函数，方便后续扩展
 int LoginMgr::proc_logout( GlobalUser& oUser, const ss::SSLogoutReq& oCSReq, ss::SSLogoutRes& oCSRes, uint64_t uSeqID ) {
-    GlobalUserMgr::instance().update_socket_id( oUser, 0 );
     oUser.set_server_id( 0 );
     return 0;
 }
@@ -148,7 +148,7 @@ int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const 
     GlobalServer& oService = GlobalServerMgr::instance().get_server(); //为用户分配一个服务器
     oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
     // 发送登录请求到Service
-    GlobalMsgMgr::instance().send_request( oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
+    GlobalMsgMgr::instance().send_request( oUser.get_socket_id(), oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
     return 0;
 }
 
@@ -162,7 +162,7 @@ int LoginMgr::user_logout( uint64_t uSeqID, GlobalUser& oUser, uint64_t ullSocke
     ssReq.set_userid( oUser.get_userid() );
     ssReq.set_socketid( ullSocketID );
     GlobalServer* pService = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
-    GlobalMsgMgr::instance().send_request( pService->get_socket_id(), ss::SS_LOGOUT_REQ, uSeqID, ssReq );
+    GlobalMsgMgr::instance().send_request( ullSocketID, pService->get_socket_id(), ss::SS_LOGOUT_REQ, uSeqID, ssReq );
     return 0;
 }
 
@@ -200,9 +200,19 @@ int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stR
     return 0;
 }
 
-void LoginMgr::proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode ) {
+void LoginMgr::proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, const ss::SSAddUserRes& oRes ) {
     cs::CSRegisterRes oCSRes;
-    oCSRes.set_error( iRetCode );
+    oCSRes.set_error( oRes.error() );
+    auto pUser = std::make_unique<GlobalUser>();
+    if ( !pUser ) {
+        LOG_ERR( "Failed to allocate user object" );
+        oCSRes.set_error( -1 );
+    } else {
+        // 新建用户对象, 添加到GlobalUserMgr
+        pUser->from_protocol_user( oRes.userinfo() );
+        LOG_INFO ( "New user : %s", pUser->debug_info().c_str() );
+        GlobalUserMgr::instance().insert_user( std::move( pUser ) );
+    }
     GlobalMsgMgr::instance().send_message( ullClientSocketID, cs::CS_REGISTER_RES, uSeqID, oCSRes );
 }
 

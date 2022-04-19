@@ -62,11 +62,11 @@ private:
     std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
     //用户哈希表
     UserMap m_oUserMap;
+
+    uint32_t m_ullSaveInterval;
     
 //Static Member Variables
 private:
-    constexpr static uint32_t SAVE_INTERVAL = 3600; // 一小时
-    constexpr static uint32_t TIMETASK_WORK_INTERVAL = 600; //十分钟
     
 //Member Function
 private:
@@ -85,6 +85,8 @@ public:
 
     //获取所有用户数据
     int get_all_user( PBUserList& oPBUserList ) noexcept;
+    // 通过ID查询用户
+    const DBUser* get_user_by_id( uint64_t ullUserID ) const noexcept;
     //保存用户数据
     // 该函数仅保存到缓存表当中，缓存表再定时写入数据库
     int save_user( const PBUserList& oPBUserList) ;

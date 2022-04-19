@@ -48,6 +48,9 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
         case ss::SS_FORWARD_REQ:
             DBMgr::instance().handle_forward_req( (baseproto::UserMessage&)oCSReq );
             break;
+        case ss::SS_QUERY_SINGLE_USER_REQ:
+            DBMgr::instance().handle_query_single_user( ullSocketID, uSeqID, (ss::SSQuerySingleUserReq&)oCSReq );
+            break;
         default:
             LOG_ERR( "Unknown request, message id : %u", uMessageID );
             break;

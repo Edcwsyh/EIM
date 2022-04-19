@@ -35,8 +35,6 @@ public:
     ~ServiceDBMgr() = default;
     ServiceDBMgr& operator=( const ServiceDBMgr& ) = default;
 
-    void query_user( uint64_t ullUserID );
-
     void save_user( const User& oUser );
 //Static Member Function
 public:

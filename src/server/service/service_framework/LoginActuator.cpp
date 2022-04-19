@@ -15,10 +15,11 @@
 #include "ss_enum.pb.h"
 #include "ss_login.pb.h"
 #include "ServiceDispenser.hpp"
+#include "ServiceMsgMgr.h"
 
 namespace Service {
 
-LoginActuator::LoginActuator() : Edc::BaseActuator( ServiceDispenser::instance(), "FriendActuator" ) {  }
+LoginActuator::LoginActuator() : Edc::BaseActuator( ServiceDispenser::instance(), "LoginActuator" ) {  }
 
 void LoginActuator::init() {
     LoginMgr::instance().init();

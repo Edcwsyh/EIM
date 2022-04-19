@@ -41,6 +41,8 @@ public:
     uint64_t get_unique_user_id() const noexcept { return m_oSysInfo.cur_user_id++; }
     // 获取一个唯一的群ID
     uint64_t get_unique_group_id() const noexcept { return m_oSysInfo.cur_group_id++; }
+    // 获取SystemInfo对象
+    const SystemInfo& get_system_object() const noexcept { return m_oSysInfo; };
 //Static Member Function
 public:
     
