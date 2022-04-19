@@ -23,35 +23,6 @@ sql_create_3(
     mysqlpp::sql_bigint_unsigned,   cur_group_id
 );
 
-class DBSystemInfo : public SystemInfo {
-//Type
-public:
-    
-//Constant
-public:
-protected:
-    
-//Member Variables
-protected:
-    
-//Static Member Variables
-protected:
-    
-//Member Function
-public:
-    DBSystemInfo() = default;
-    explicit DBSystemInfo( const DBSystemInfo& ) = default;
-    explicit DBSystemInfo( DBSystemInfo&& ) = default;
-    ~DBSystemInfo() = default;
-    DBSystemInfo& operator=( const DBSystemInfo& ) = default;
-    DBSystemInfo& operator=( DBSystemInfo&& ) = default;
-
-    void to_protobuf( ss::SystemInfo& oPBSystemInfo );
-//Static Member Function
-public:
-    
-};
-
 }
 
 #endif

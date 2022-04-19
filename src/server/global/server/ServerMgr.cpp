@@ -49,7 +49,7 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
         LOG_ERR( "std error : %s", e.what() );
         oRes.set_error( -1 );
     }
-    LOG_INFO( "Send message : { %s }", oRes.ShortDebugString().c_str() );
+    LOG_INFO( "Server info : { %s }", GlobalServerMgr::instance().debug_info().c_str() );
     GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_REGIST_SERVER_RES, uSeqID, oRes );
     // 注册时发生错误直接断开连接
     if ( oRes.error() ) {
@@ -153,7 +153,7 @@ void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
             return;
         }
         // 转发到对应的进程进行处理
-        GlobalMsgMgr::instance().send_request( pServer->get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
+        GlobalMsgMgr::instance().send_request( 0,  pServer->get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     } else {
         //用户不在线的情况, 保存到数据库
         baseproto::UserInfo oPBUser;

@@ -11,6 +11,7 @@
 #include "base/Singleton.hpp"
 #include "cs_login.pb.h"
 #include "network/Socket.hpp"
+#include "ss_database.pb.h"
 #include "ss_login.pb.h"
 #include "user/GlobalUser.hpp"
 
@@ -59,7 +60,7 @@ public:
     void handle_login_res( uint64_t uSeqID, ss::SSLoginRes& stReq ) const noexcept;
 
     //database 进程回包
-    void proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, int iRetCode );
+    void proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, const ss::SSAddUserRes& oRes);
 private:
     // 处理登出结果实体
     int proc_ss_logout_res( GlobalUser& oUser, const ss::SSLogoutRes& oReq );

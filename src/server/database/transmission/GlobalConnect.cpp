@@ -42,7 +42,7 @@ void GlobalConnect::init() {
     oReq.set_servertype( Edc::BaseServer::ENM_SERVER_DATABASE );
     oReq.set_port( Edc::ConfigMgr::instance().get_uvalue( "port" ) );
     std::cout << "Request registration to Global..." << std::endl;
-    Edc::Singleton<Edc::BaseMsgMgr>::instance().send_request( m_ullSocketID, ss::SS_REGIST_SERVER_REQ, 0, oReq );
+    Edc::Singleton<Edc::BaseMsgMgr>::instance().send_request(0, m_ullSocketID, ss::SS_REGIST_SERVER_REQ, 0, oReq );
 }
 
 }

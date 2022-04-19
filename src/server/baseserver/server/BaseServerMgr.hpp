@@ -44,7 +44,7 @@ protected:
 protected:
     ServerList m_oServerList; //服务器集合
     std::unordered_map<uint64_t, BaseServer*> m_oMaskMap; //服务器ID集合
-    ServerList::iterator m_pIter; //服务器集合迭代器
+    mutable ServerList::iterator m_pIter; //服务器集合迭代器
     std::string m_password; //服务器密码
     
 //Static Member Variables
@@ -88,21 +88,6 @@ public:
 public:
     
 };
-
-inline void BaseServerMgr::register_server( std::unique_ptr<BaseServer> pServer ) {
-    if ( nullptr == pServer ) {
-        throw EdcLogException( -1, "Pointer is null!" );
-    }
-    auto oRes = m_oMaskMap.insert( std::make_pair( pServer->get_server_id(), pServer.get() ) );
-    if ( !oRes.second ) {
-        throw EdcLogException( 
-            FrameworkError::ERROR_SERVER_ALREADY_REGISTER, 
-            "The server is registered, server id : %lu, old server type :%u", 
-            pServer->get_server_id(), pServer->get_server_type()
-        );
-    }
-    m_oServerList.push_back( std::move( pServer ) );
-}
 
 inline BaseServer* BaseServerMgr::get_base_server_by_id( uint64_t ullServerID ) const {
     auto oTarget = m_oMaskMap.find( ullServerID );

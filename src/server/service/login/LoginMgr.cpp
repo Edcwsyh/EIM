@@ -6,6 +6,7 @@
 */
 
 #include "LoginMgr.hpp"
+#include "DatabaseConnect.hpp"
 #include "User.hpp"
 #include "UserMgr.hpp"
 #include "ExceptionTools.h"
@@ -43,7 +44,7 @@ void LoginMgr::hanle_login_req( uint64_t ullSocketID, uint64_t uSeqID, const ss:
     int iRetCode = 0;
     exception_hanle( 
         iRetCode, 
-        proc_login_req( oReq, oRes )
+        proc_login_req( ullSocketID, uSeqID,  oReq, oRes )
     );
     oRes.set_error( iRetCode );
     if ( oRes.error() ) {
@@ -52,14 +53,16 @@ void LoginMgr::hanle_login_req( uint64_t ullSocketID, uint64_t uSeqID, const ss:
 }
 
 //登录请求实体
-int LoginMgr::proc_login_req( const ss::SSLoginReq& oReq, ss::SSLoginRes& oRes ) {
+int LoginMgr::proc_login_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSLoginReq& oReq, ss::SSLoginRes& oRes ) {
     //检测UserMgr是否已存在该用户
     if ( UserMgr::instance().get_user_by_id( oReq.userid() ) ) {
         LOG_ERR( "The user has logged in, user id : %lu", oReq.userid() );
         return -1;
     }
-    // 从数据库拉取用户数据
-    ServiceDBMgr::instance().query_user( oReq.userid() );
+    // 请求数据库拉取用户数据
+    ss::SSQuerySingleUserReq oSSReq;
+    oSSReq.set_userid( oReq.userid() );
+    oMsgMgr.send_request( ullSocketID, DatabaseConnect::instance().get_socket_id(), ss::SS_QUERY_SINGLE_USER_REQ, uSeqID, oSSReq );
     return 0;
 }
 
@@ -130,7 +133,7 @@ int LoginMgr::proc_user_logout( User& oUser ) {
     ss::SSLogoutReq oReq;
     oReq.set_userid( oUser.get_userid() );
     // 同步用户状态到Global进程
-    oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_LOGOUT_REQ, 0, oReq );
+    oMsgMgr.send_request( 0, GlobalConnect::instance().get_socket_id(), ss::SS_LOGOUT_REQ, 0, oReq );
     //删除UserMgr中的对象
     UserMgr::instance().erase_user( oUser.get_userid() );
     return 0;

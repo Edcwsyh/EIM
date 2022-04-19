@@ -73,7 +73,7 @@ int ChatMgr::proc_send_private_chat_req( User& oUser, cs::CSSendChatInfoReq& oRe
         handle_notify_chat_message( *pUser, oReq.release_messagebody() );
     } else {
         // 用户未在线或不在本进程, 转发到Global
-        oMsgMgr.send_request( GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oReq.messagebody() );
+        oMsgMgr.send_request( oUser.get_socketid(),  GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oReq.messagebody() );
     }
     return 0;
 }

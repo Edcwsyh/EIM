@@ -39,12 +39,13 @@ class BaseMsgMgr {
 //Type
 public:
     struct SeqMap {
+        bool m_bEffective;
         uint64_t m_ullClientSeqID;
         uint64_t m_ullSocketID;
 
-        SeqMap() = default;
+        SeqMap() : m_bEffective(false) {  }
         SeqMap( uint64_t ullClientSeqID, uint64_t ullSocketID ) : 
-            m_ullClientSeqID( ullClientSeqID ), m_ullSocketID( ullSocketID ) {  }
+            m_bEffective(true), m_ullClientSeqID( ullClientSeqID ), m_ullSocketID( ullSocketID ) {  }
     };
 
 //Constant
@@ -108,12 +109,13 @@ public:
      *              该接口是对send_message的一层封装
      *              区别是, 发送的时候会将sqlID保存起来, 以便收到回包时进行校验
      *
-     * @param ullSocketID
+     * @param ullCurSocketID 当前SocketID
+     * @param ullTargetSocketID 目标的SocketID
      * @param uMessageID
      * @param uSeqID
      * @param oData
      */
-    void send_request( uint64_t ullSocketID, uint32_t uMessageID, uint64_t ullSeqID, const ::google::protobuf::Message& oData ) noexcept;
+    void send_request( uint64_t ullCurSocketID, uint64_t ullTargetSocketID, uint32_t uMessageID, uint64_t ullSeqID, const ::google::protobuf::Message& oData ) noexcept;
     /**
      * @description verify_seqID 验证seqID，验证后seqID队列中的seqID将会被删除
      *
@@ -164,7 +166,6 @@ inline void BaseMsgMgr::send_notify( uint64_t ullSocketID, uint32_t uMessageID,
 inline BaseMsgMgr::SeqMap BaseMsgMgr::verify_seqID( uint64_t ullSeqID ) noexcept {
     auto oTarget = m_oSeqIDMap.find( ullSeqID );
     SeqMap oSeqMap;
-    oSeqMap.m_ullClientSeqID = UINT64_MAX; //返回该值表示未找到
     if ( m_oSeqIDMap.end() != oTarget ) {
         oSeqMap = oTarget->second;
         m_oSeqIDMap.erase( ullSeqID );
