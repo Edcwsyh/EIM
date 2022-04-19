@@ -65,7 +65,6 @@ private:
     
 //Static Member Variables
 private:
-    constexpr static std::string_view FILE_CONFIGURE = "config";
     constexpr static uint32_t SAVE_INTERVAL = 3600; // 一小时
     constexpr static uint32_t TIMETASK_WORK_INTERVAL = 600; //十分钟
     
@@ -92,11 +91,11 @@ public:
     
     //新增一个用户
     int insert_user( const baseproto::UserInfo& oPBUser ) ;
-private :
     //生成更新的sql语句集合 该接口暂时废弃...
     //std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;
     //入库函数
-    void save_user_to_database();
+    void save_user_to_database(); //保存用户
+    void save_system_to_database(); //保存系统信息
 
     
 //Static Member Function

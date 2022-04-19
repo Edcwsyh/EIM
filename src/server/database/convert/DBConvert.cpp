@@ -106,6 +106,8 @@ void DBConvert::init_system_table() {
         LOG_INFO( "Init system info : userid : %lu, group id : %lu", 
             oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
     }
+    // 注册定时任务
+    oTimedTask.register_task( 1001, "save system_info", SAVE_INTERVAL, std::bind( &DBConvert::save_user_to_database, this ) );
     LOG_INFO( "Init system info fini" );
 }
 

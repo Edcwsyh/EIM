@@ -91,6 +91,7 @@ int TimedTask::register_task( TimeSingleTask&& oTask ) {
         LOG_ERR( "The task ID has been duplicated, id : %lu", oInsertRes.first->second->m_ullTaskID );
         return -1;
     }
+    LOG_INFO( "Register timed task success : { %s }", oInsertRes.first->second->debug_info().c_str() );
     return 0;
 }
 
