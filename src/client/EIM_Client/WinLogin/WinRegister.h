@@ -15,6 +15,11 @@ public:
     explicit WinRegister(QWidget *parent = nullptr);
     virtual ~WinRegister() override;
 
+private slots:
+    void on_BtnLogin_clicked();
+
+    void on_BtnRegister_clicked();
+
 private:
     Ui::WinRegister *ui;
 };
