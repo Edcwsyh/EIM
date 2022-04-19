@@ -35,7 +35,8 @@ public:
     virtual void system_manager_init() override;
     // 重写执行器初始化函数
     virtual void actuator_init() override;
-    // 处理新的请求
+    //断开套接字
+    virtual void disconnect( Edc::Socket& oSocket ) override;
 //Static Member Function
 public:
     

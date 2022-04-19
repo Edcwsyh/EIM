@@ -15,7 +15,6 @@
 namespace Edc {
 
 void handle_read_fail( int64_t readSize, Socket& socket ) {
-    LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", readSize, readSize );
     int iError = 0;
     switch ( readSize ) {
         case 0 : iError = SocketException::ERR_OTHER_CLOSE_NORMAL;break;
@@ -31,6 +30,7 @@ Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
     int64_t readSize = socket.read( &dataSize, sizeof( int64_t ) );
     // TODO 此处代码待优化 判断读取是否发生异常
     if ( readSize != sizeof( int64_t ) ) {
+        LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", readSize, sizeof(int64_t) );
         handle_read_fail( readSize, socket );
     }
     //前4字节记录该消息的总长度
@@ -42,6 +42,7 @@ Socket& operator>>( Socket& socket, baseproto::DataPkg& csPkg ) {
     readSize = socket.read( buffer, dataSize );
     //TODO 此处代码待优化, 判断读取是否发生异常
     if ( readSize != dataSize ) {
+        LOG_WAR( "The data read does not match what is expected, need : %u, actual : %u", readSize, dataSize );
         handle_read_fail( readSize, socket );
     }
     csPkg.ParseFromArray( buffer, readSize ); //反序列化

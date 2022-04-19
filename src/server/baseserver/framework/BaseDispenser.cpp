@@ -128,7 +128,7 @@ void BaseDispenser::handle_connect_request( Socket& socket ) {
 }
 
 //断开某一连接
-void BaseDispenser::disconnect( uint64_t ullSocketID  ) {
+void BaseDispenser::disconnect_socketid( uint64_t ullSocketID  ) {
     //先从epoll中移除
     Socket* pSocket = FrameworkMgr::instance().get_msg_mgr().get_socket_by_id( ullSocketID );
     if ( !pSocket ) {

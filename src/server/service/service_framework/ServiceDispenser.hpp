@@ -34,6 +34,8 @@ public:
     virtual ~ServiceDispenser() = default;
 
     virtual void actuator_init() override;
+
+    virtual void disconnect( Edc::Socket& oSocket ) override;
 //Static Member Function
 public:
     

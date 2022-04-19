@@ -73,7 +73,7 @@ public:
     //获取对应的执行器
     BaseActuator& get_actuator( uint32_t uMessageID );
     // 断开某一连接
-    void disconnect( uint64_t ullSocketID );
+    void disconnect_socketid( uint64_t ullSocketID ); //TODO 派生类override会导致重载函数失效?
     virtual void disconnect( Socket& oSocket );
     // 消息ID转换函数
     //virtual uint32_t request_to_result( uint32_t uMessageID ) { return uMessageID + cs::CS_ENUM_REVISED_VALUE; };

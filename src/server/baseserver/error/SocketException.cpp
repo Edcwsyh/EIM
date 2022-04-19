@@ -42,6 +42,7 @@ void SocketException::handle_read_errno() {
     switch ( errno ) {
         case EAGAIN : 
             LOG_ERR( "EAGAIN ERROR! socket : { %s }", m_pExceptionSocket->debug_info().c_str() );
+            break;
         case EINTR :
             LOG_ERR( "EINTR ERROR! socket : { %s }", m_pExceptionSocket->debug_info().c_str() );
             break;

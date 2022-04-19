@@ -181,7 +181,7 @@ void LoginMgr::handle_login_res( uint64_t uSeqID, ss::SSLoginRes& stReq ) const 
     oRes.set_error( iRet );
     GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_LOGIN_RES, uSeqID, oRes );
     //断开用户连接
-    GlobalDispener::instance().disconnect( pUser->get_socket_id() );
+    GlobalDispener::instance().disconnect_socketid( pUser->get_socket_id() );
     GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
 }
 

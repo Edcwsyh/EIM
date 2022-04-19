@@ -53,7 +53,7 @@ void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, cons
     GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_REGIST_SERVER_RES, uSeqID, oRes );
     // 注册时发生错误直接断开连接
     if ( oRes.error() ) {
-        GlobalDispener::instance().disconnect( ullSocketID );
+        GlobalDispener::instance().disconnect_socketid( ullSocketID );
     }
 }
 
