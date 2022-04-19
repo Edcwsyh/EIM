@@ -38,7 +38,7 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
         case ss::SS_ADD_USER_REQ :
             //TODO 新增用户
             DBMgr::instance().handle_add_user_req( ullSocketID, uSeqID, 
-                dynamic_cast<const ss::SSAddUserReq&>( oCSReq ) );
+                (ss::SSAddUserReq&)oCSReq );
             break;
         //保存用户
         case ss::SS_UPDATE_USER_REQ:
@@ -47,9 +47,6 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
             break;
         case ss::SS_FORWARD_REQ:
             DBMgr::instance().handle_forward_req( (baseproto::UserMessage&)oCSReq );
-            break;
-        case ss::SS_QUERY_SYSTEM_INFO_REQ:
-            DBMgr::instance().handle_query_system_info_req( ullSocketID, uSeqID, (ss::SSQuerySystemInfoReq&)oCSReq );
             break;
         default:
             LOG_ERR( "Unknown request, message id : %u", uMessageID );

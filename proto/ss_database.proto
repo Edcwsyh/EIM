@@ -63,13 +63,3 @@ message SystemInfo {
     uint64 curUserID = 1; //当前用户ID
     uint64 curGrouupID = 2; //当前群组ID
 }
-
-// 查询系统信息 SS_QUERY_SYSTEM_INFO_REQ
-message SSQuerySystemInfoReq {
-    
-}
-
-// 查询系统信息结果 SS_QUERY_SYSTEM_INFO_RES 
-message SSQuerySystemInfoRes{
-    SystemInfo sysinfo = 1; //系统信息
-}

@@ -15,6 +15,7 @@
 #include "framework/BaseMsgMgr.hpp"
 #include "DBConvert.hpp"
 #include "DBActuator.hpp"
+#include "SystemMgr.hpp"
 
 namespace DB {
 
@@ -24,7 +25,6 @@ void DBMgr::init() {
     oActuator.register_message( ss::SS_UPDATE_USER_REQ, std::make_unique<ss::SSUpdateUserReq>() );
     oActuator.register_message( ss::SS_ADD_USER_REQ, std::make_unique<ss::SSAddUserReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
-    oActuator.register_message( ss::SS_QUERY_SYSTEM_INFO_REQ, std::make_unique<ss::SSQuerySystemInfoReq>() );
 }
 
 //查询请求
@@ -64,7 +64,7 @@ int DBMgr::proc_save_user( const ss::SSUpdateUserReq& oSSReq, ss::SSUpdateUserRe
 }
 
 // 新增请求
-void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSAddUserReq& oSSReq )
+void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, ss::SSAddUserReq& oSSReq )
 {
     ss::SSAddUserRes oSSRes;
     int iRet = proc_add_user( oSSReq, oSSRes );
@@ -74,8 +74,16 @@ void DBMgr::handle_add_user_req( uint64_t ullSocketID, uint32_t uSeqID, const ss
 }
 
 //新增实体函数
-int DBMgr::proc_add_user( const ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
-    return DBConvert::instance().insert_user( oSSReq.userinfo() );
+int DBMgr::proc_add_user( ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
+    auto pPBUser = oSSReq.release_userinfo();
+    if ( !pPBUser ) {
+        LOG_ERR( "The user object is empty!" );
+        return -1;
+    }
+    pPBUser->set_userid( SystemMgr::instance().get_unique_user_id() );
+    oSSRes.set_allocated_userinfo( pPBUser );
+    oSSRes.set_socketid( oSSReq.socketid() );
+    return DBConvert::instance().insert_user( *pPBUser );
 }
 
 void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
@@ -102,15 +110,5 @@ void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
     DBConvert::instance().save_user( oPBUserList );
 }
 
-    // 查询系统信息
-void DBMgr::handle_query_system_info_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQuerySystemInfoReq& oReq ) 
-{
-    ss::SSQuerySystemInfoRes oRes;
-    auto oSystemInfo = DBConvert::instance().get_system_info();
-    oRes.set_allocated_sysinfo( &oSystemInfo );
-    Edc::Singleton<Edc::BaseMsgMgr>::instance().
-        send_message( ullSocketID, ss::SS_QUERY_SYSTEM_INFO_RES, uSeqID, oRes );
-    oRes.release_sysinfo(); //用完记得release
-}
 
 }

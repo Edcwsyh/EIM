@@ -14,6 +14,7 @@
 #include "ss_database.pb.h"
 #include "tools/TimedTask/TimedTask.hpp"
 #include "ConfigMgr.hpp"
+#include "SystemMgr.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -100,8 +101,10 @@ void DBConvert::init_system_table() {
     if ( oSystemVec.size() != 1 ) {
         LOG_ERR( "System info num error : %u", oSystemVec.size() );
     } else {
-        m_oSysInfo.cur_user_id = oSystemVec.front().cur_user_id;
-        m_oSysInfo.cur_group_id = oSystemVec.front().cur_group_id;
+        auto oSystemInfo = oSystemVec.front();
+        SystemMgr::instance().init( oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
+        LOG_INFO( "Init system info : userid : %lu, group id : %lu", 
+            oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
     }
     LOG_INFO( "Init system info fini" );
 }
@@ -139,48 +142,48 @@ int DBConvert::save_user( const PBUserList& oPBUserList ) {
     return 0;
 }
 
-std::vector<std::string> DBConvert::generate_update_seq( const PBUserList& oPBUserList ) noexcept {
-    std::vector<std::string> sqlList;
-    std::stringstream idSql, nameSql, passwordSql, genderSql, birthdaySql;
-    uint32_t uCouter = 0;
-    for ( auto& oUser : oPBUserList ) {
-        idSql << oUser.userid() << ',';
-        nameSql << "where" << oUser.userid() << "then \'" << oUser.username() << '\'';
-        passwordSql << "where" << oUser.userid() << "then \'" << oUser.passowrd() << '\'';
-        genderSql << "where" << oUser.userid() << "then " << oUser.gender();
-        birthdaySql << "where" << oUser.userid() << "then " << oUser.birthday();
-        if ( uCouter >= MAX_UPATE_SQL_RECORD ) {
-            // 生成实际的sql语句
-            std::string idSqlStr = idSql.str();
-            //移除最后一个','
-            idSqlStr.pop_back();
-            std::stringstream sql;
-            sql << "update User set name = case ID " << nameSql.str()
-                << " end, password = case ID " << passwordSql.str()
-                << " end, gender = case ID " << genderSql.str()
-                << " end, birthday = case ID " << birthdaySql.str()
-                << " end where ID in ( " << idSql.str() << ')';
-            idSql.str(""), nameSql.str(""), passwordSql.str(""), genderSql.str(""), birthdaySql.str("");
-            sqlList.push_back( std::move( idSqlStr ) );
-            uCouter = 0;
-        }
-        ++uCouter;
-    }
-    if ( uCouter ) {
-        // 生成实际的sql语句
-        std::string idSqlStr = idSql.str();
-        //移除最后一个, 
-        idSqlStr.pop_back();
-        std::stringstream sql;
-        sql << "update User set name = case ID " << nameSql.str()
-            << " end, password = case ID " << passwordSql.str()
-            << " end, gender = case ID " << genderSql.str()
-            << " end, birthday = case ID " << birthdaySql.str()
-            << " end where ID in ( " << idSql.str() << ')';
-        sqlList.push_back( std::move( idSqlStr ) );
-    }
-    return sqlList;
-}
+//std::vector<std::string> DBConvert::generate_update_seq( const PBUserList& oPBUserList ) noexcept {
+//    std::vector<std::string> sqlList;
+//    std::stringstream idSql, nameSql, passwordSql, genderSql, birthdaySql;
+//    uint32_t uCouter = 0;
+//    for ( auto& oUser : oPBUserList ) {
+//        idSql << oUser.userid() << ',';
+//        nameSql << "where" << oUser.userid() << "then \'" << oUser.username() << '\'';
+//        passwordSql << "where" << oUser.userid() << "then \'" << oUser.passowrd() << '\'';
+//        genderSql << "where" << oUser.userid() << "then " << oUser.gender();
+//        birthdaySql << "where" << oUser.userid() << "then " << oUser.birthday();
+//        if ( uCouter >= MAX_UPATE_SQL_RECORD ) {
+//            // 生成实际的sql语句
+//            std::string idSqlStr = idSql.str();
+//            //移除最后一个','
+//            idSqlStr.pop_back();
+//            std::stringstream sql;
+//            sql << "update User set name = case ID " << nameSql.str()
+//                << " end, password = case ID " << passwordSql.str()
+//                << " end, gender = case ID " << genderSql.str()
+//                << " end, birthday = case ID " << birthdaySql.str()
+//                << " end where ID in ( " << idSql.str() << ')';
+//            idSql.str(""), nameSql.str(""), passwordSql.str(""), genderSql.str(""), birthdaySql.str("");
+//            sqlList.push_back( std::move( idSqlStr ) );
+//            uCouter = 0;
+//        }
+//        ++uCouter;
+//    }
+//    if ( uCouter ) {
+//        // 生成实际的sql语句
+//        std::string idSqlStr = idSql.str();
+//        //移除最后一个, 
+//        idSqlStr.pop_back();
+//        std::stringstream sql;
+//        sql << "update User set name = case ID " << nameSql.str()
+//            << " end, password = case ID " << passwordSql.str()
+//            << " end, gender = case ID " << genderSql.str()
+//            << " end, birthday = case ID " << birthdaySql.str()
+//            << " end where ID in ( " << idSql.str() << ')';
+//        sqlList.push_back( std::move( idSqlStr ) );
+//    }
+//    return sqlList;
+//}
 
 int DBConvert::insert_user( const baseproto::UserInfo& oPBUser ) {
     // <是否修改, 用户对象>
@@ -230,14 +233,6 @@ void DBConvert::save_user_to_database() {
         oTrans.rollback();
     }
     oTrans.commit();
-}
-
-ss::SystemInfo DBConvert::get_system_info() const noexcept {
-    ss::SystemInfo sysInfo;
-    sysInfo.set_curuserid( m_oSysInfo.cur_user_id );
-    sysInfo.set_curgrouupid( m_oSysInfo.cur_group_id );
-    // RVO 优化
-    return sysInfo;
 }
 
 }

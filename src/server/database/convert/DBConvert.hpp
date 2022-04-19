@@ -62,8 +62,6 @@ private:
     std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
     //用户哈希表
     UserMap m_oUserMap;
-    // 系统信息
-    DBSystemInfo m_oSysInfo;
     
 //Static Member Variables
 private:
@@ -94,11 +92,9 @@ public:
     
     //新增一个用户
     int insert_user( const baseproto::UserInfo& oPBUser ) ;
-    // 获取系统信息
-    ss::SystemInfo get_system_info() const noexcept;
 private :
     //生成更新的sql语句集合 该接口暂时废弃...
-    std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;
+    //std::vector<std::string> generate_update_seq( const PBUserList& oPBUserList ) noexcept;
     //入库函数
     void save_user_to_database();
 
