@@ -8,9 +8,12 @@
 #ifndef __DBUSER_EDC__
 #define __DBUSER_EDC__
 
+#include "base_user_message.pb.h"
 #include "ssqls_header_support.h"
 #include "base_user.pb.h"
+#include "log/LogMgr.hpp"
 #include <functional>
+#include <utility>
 
 namespace DB {
 
@@ -38,6 +41,7 @@ protected:
 //Member Variables
 protected:
     bool m_bUpdate;
+    baseproto::MsgBinData m_oTmpMessageList; //临时消息队列
     
 //Static Member Variables
 protected:
@@ -54,10 +58,15 @@ public:
 
     void from_protobuf( const baseproto::UserInfo& oPBUser );
     void to_protobuf( baseproto::UserInfo& oPBUser ) const ;
+    void to_base_protobuf( baseproto::UserInfo& oPBUser ) const;
     std::string debug_info() const;
 
     bool get_update_flag() const noexcept { return m_bUpdate; };
     void set_update_flag( bool bUpdate ) noexcept { m_bUpdate = bUpdate; };
+
+    void add_msg( baseproto::UserMessage& oMsg );
+    const baseproto::MsgBinData& get_msg_data() const noexcept { return m_oTmpMessageList; }
+    void clear_msg_data() noexcept { m_oTmpMessageList.Clear(); }
 //Static Member Function
 public:
     
@@ -65,7 +74,17 @@ public:
 
 std::string debug_info( User& oUser );
 
+inline void DBUser::add_msg( baseproto::UserMessage& oMsg ) {
+    auto pMsg = m_oTmpMessageList.add_messagelist();
+    if ( !pMsg ) {
+        LOG_ERR( "Protobuf exception" );
+        return;
+    }
+    *pMsg = std::move( oMsg );
 }
+
+}
+
 
 namespace std {
 

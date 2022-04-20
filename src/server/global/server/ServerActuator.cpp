@@ -37,7 +37,7 @@ void ServerActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID
             ServerMgr::instance().handle_register_req( uSeqID, ullSocketID, (const ss::SSRegisterServerReq&)oCSReq );
             break;
         case ss::SS_FORWARD_REQ:
-            ServerMgr::instance().hanlde_forward_req( (baseproto::UserMessage&)oCSReq );
+            ServerMgr::instance().hanlde_forward_req( ullSocketID, uSeqID, (baseproto::UserMessage&)oCSReq );
             break;
         default : 
             LOG_ERR( "The message does not belong to the client login module, message id : %u", uMessageID );
@@ -52,6 +52,8 @@ void ServerActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID,
             GlobalDBMgr::instance().handle_query_user_res( (const ss::SSQueryAllUserRes&)oCSRes );break;
         case ss::SS_ADD_USER_RES : //新增用户
             GlobalDBMgr::instance().handle_create_user_res( uSeqID, (const ss::SSAddUserRes&)oCSRes ); break;
+        case ss::SS_FORWARD_RES:
+            
         default : 
             LOG_ERR( "The message does not belong to the server manager module, message id : %u", uMessageID );
             break;

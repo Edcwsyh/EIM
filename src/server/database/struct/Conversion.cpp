@@ -18,10 +18,8 @@
 namespace DB {
 
 void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) const {
-    oPBUser.set_userid( ID );
-    oPBUser.set_account( account );
+    to_base_protobuf( oPBUser );
     oPBUser.set_username( name );
-    oPBUser.set_passowrd( password );
     oPBUser.set_gender( (uint8_t)gender );
     oPBUser.set_birthday( birthday );
     auto pBinData = oPBUser.mutable_bindata();
@@ -33,7 +31,14 @@ void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) const {
     binData.to_string( buffer );
     pBinData->ParseFromString( buffer );
     msgBinData.to_string( buffer );
-    pMsgBinData->ParseFromString( buffer );
+    pMsgBinData->ParseFromString( buffer ); //读取数据库中的离线消息
+    pMsgBinData->MergeFrom( m_oTmpMessageList ); //读取临时离线消息
+}
+
+void DBUser::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
+    oPBUser.set_userid( ID );
+    oPBUser.set_account( account );
+    oPBUser.set_passowrd( password );
 }
 
 void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {

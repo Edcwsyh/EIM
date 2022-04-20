@@ -22,6 +22,7 @@
 #include "framework/GlobalMsgMgr.hpp"
 #include "framework/GlobalDispener.hpp"
 #include "user/GlobalUserMgr.hpp"
+#include "ExceptionTools.h"
 #include <algorithm>
 #include <exception>
 #include <memory>
@@ -34,6 +35,7 @@ void ServerMgr::init() noexcept {
     ServerActuator& oActuator = ServerActuator::instance();
     oActuator.register_message( ss::SS_REGIST_SERVER_REQ, std::make_unique<ss::SSRegisterServerReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
+    oActuator.register_message( ss::SS_FORWARD_RES, std::make_unique<ss::SSForWardRes>() );
 }
 
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
@@ -131,8 +133,18 @@ void ServerMgr::test_server_connect( Edc::BaseServer& oServer ) {
         oServer.debug_info().c_str(), oServerConnect.debug_info().c_str() );
 }
 
+// 处理转发请求
+void ServerMgr::hanlde_forward_req( uint64_t ullSocketID, uint64_t uSeqID, baseproto::UserMessage& oMsg ) {
+    ss::SSForWardRes oRes;
+    int iRet = 0;
+    exception_hanle(
+        iRet, 
+        proc_forward_req( ullSocketID, uSeqID, oMsg )
+    );
+    GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_FORWARD_RES, uSeqID, oRes );
+}
 
-void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
+int ServerMgr::proc_forward_req( uint64_t ullSocketID, uint64_t uSeqID,  baseproto::UserMessage& oMsg ) {
     switch ( oMsg.messagetype() ) {
         // 群聊的消息
         case ForwardMsg::USER_MSG_GROUP_CHAT:
@@ -142,7 +154,7 @@ void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
     GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oMsg.target() );
     if ( !pUser ) {
         LOG_ERR( "User not found, user id : %lu", oMsg.target() );
-        return;
+        return -1;
     }
     if ( pUser->get_server_id() ) {
         // 用户在线的情况
@@ -150,16 +162,20 @@ void ServerMgr::hanlde_forward_req( baseproto::UserMessage& oMsg ) {
             GlobalServerMgr::instance().get_server_by_id( pUser->get_server_id() );
         if ( !pServer ) {
             LOG_ERR( "Server not found, server id : %lu", pUser->get_server_id() );
-            return;
+            return -1;
         }
         // 转发到对应的进程进行处理
-        GlobalMsgMgr::instance().send_request( 0,  pServer->get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
+        GlobalMsgMgr::instance().send_request( ullSocketID,  pServer->get_socket_id(), ss::SS_FORWARD_REQ, uSeqID, oMsg );
     } else {
-        //用户不在线的情况, 保存到数据库
-        baseproto::UserInfo oPBUser;
-        pUser->to_protocol_user( oPBUser );
-        GlobalDBMgr::instance().save_user_to_database( oPBUser );
+        //用户不在线的情况, 转给数据库进程
+        GlobalMsgMgr::instance().send_request( ullSocketID, GlobalDBMgr::instance().get_socket_id(), ss::SS_FORWARD_REQ, uSeqID, oMsg );
     }
+    return 0;
+}
+
+void ServerMgr::handle_forward_res( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSForWardRes& oRes ) 
+{
+    LOG_INFO ( "Forward res code : %d", oRes.error() );
 }
 
 // 处理群聊消息转发

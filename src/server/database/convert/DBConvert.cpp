@@ -122,13 +122,14 @@ int DBConvert::get_all_user( PBUserList& oPBUserList ) noexcept {
             LOG_ERR( "Add to protobuf user list error, user info : %s", oDBUser.debug_info().c_str() );
             continue;
         }
-        oDBUser.to_protobuf( *pPBUser );
+        oDBUser.to_base_protobuf( *pPBUser );
     }
     return 0;
 }
 
 int DBConvert::save_user( const PBUserList& oPBUserList ) {
     LOG_INFO( "Start update user, will update user num : %u", oPBUserList.size() );
+    std::unique_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] ); //锁定用户表
     for ( auto & oPBUser : oPBUserList ) {
         auto oTarget = m_oUserMap.find( oPBUser.userid() );
         if ( oTarget == m_oUserMap.end() ) {
@@ -218,6 +219,18 @@ void DBConvert::save_user_to_database() {
         std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
         for( auto &[_, oDBUser] : m_oUserMap ) {
             if ( oDBUser.get_update_flag() ) {
+                // 合并用户的离线数据
+                baseproto::MsgBinData oTmpMsgData;
+                std::string buffer;
+                // 先反序列化原始离线数据
+                oDBUser.msgBinData.to_string( buffer );
+                oTmpMsgData.ParseFromString( buffer );
+                // 合并离线数据
+                oTmpMsgData.MergeFrom( oDBUser.get_msg_data() );
+                // 序列化离线消息数据
+                oDBUser.msgBinData = std::move( oTmpMsgData.SerializeAsString() );
+                oDBUser.clear_msg_data(); //清空临时离线消息
+
                 oUserVec.push_back( oDBUser );
                 oDBUser.set_update_flag( false ); //重置更新标志
             }
@@ -245,17 +258,39 @@ void DBConvert::save_user_to_database() {
 void DBConvert::save_system_to_database() {
     LOG_INFO( "Start save system info" );
     mysqlpp::Query oUpdate( &m_connector );
+    // 锁定系统表
+    std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_SYS] );
     auto& oSystemObj = SystemMgr::instance().get_system_object();
     LOG_INFO( "New system obj : userid : %lu, group id : %lu", 
             oSystemObj.cur_user_id, oSystemObj.cur_group_id );
     oUpdate.replace( SystemMgr::instance().get_system_object() );
 }
 
-const DBUser* DBConvert::get_user_by_id( uint64_t ullUserID ) const noexcept {
-    if ( auto oRes = m_oUserMap.find( ullUserID ); oRes != m_oUserMap.end() ) {
-        return &oRes->second;
+void DBConvert::get_user_by_id( uint64_t ullUserID, baseproto::UserInfo& oPBUser ) noexcept {
+    // 锁定用户表
+    std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
+    if ( auto pRes = m_oUserMap.find( ullUserID ); pRes != m_oUserMap.end() ) {
+        auto& oUser = pRes->second;
+        oUser.to_protobuf( oPBUser );
+        // 清空离线消息数据
+        oUser.msgBinData = mysqlpp::sql_blob();
+        oUser.clear_msg_data();
     }
-    return nullptr;
+    return;
+}
+
+// 添加消息到数据库
+void DBConvert::add_msg_to_user( baseproto::UserMessage& oMessage ) {
+    // 锁定用户表
+    std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
+    auto pRes = m_oUserMap.find( oMessage.source() );
+    if ( m_oUserMap.end() == pRes ) {
+        LOG_ERR( "Description Failed to add an offline message, user not found, package : %s", 
+            oMessage.ShortDebugString().c_str() );
+        return;
+    }
+    auto& oUser = pRes->second;
+    oUser.add_msg( oMessage );
 }
 
 }

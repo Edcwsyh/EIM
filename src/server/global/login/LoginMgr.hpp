@@ -76,7 +76,7 @@ private:
 
     //TODO 登录相关函数
     // 登录Service进程
-    int user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept;
+    int user_login_to_service( GlobalUser& oUser, uint64_t uSeqID, uint32_t uLoginIp ) const noexcept;
 
     //TODO 登出相关函数
     /**

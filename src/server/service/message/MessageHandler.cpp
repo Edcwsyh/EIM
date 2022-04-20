@@ -21,7 +21,7 @@
 
 namespace Service {
 
-void handle_private_chat( User& oUser, baseproto::UserMessage& oMsg ) {
+void handle_private_chat( User& oUser, const baseproto::UserMessage& oMsg ) {
     if ( oUser.get_userid() != oMsg.target() ) {
         LOG_ERR( "%s | The user is inconsistent with the message target, target : %lu", 
             oUser.debug_info().c_str(), oMsg.target() );
@@ -36,7 +36,7 @@ void handle_private_chat( User& oUser, baseproto::UserMessage& oMsg ) {
     ChatMgr::instance().handle_notify_chat_message( oUser, oMsg );
 }
 
-void handle_add_friend( User& oUser, baseproto::UserMessage& oMsg ) {
+void handle_add_friend( User& oUser, const baseproto::UserMessage& oMsg ) {
     baseproto::UserInfo oPBUser;
     if ( oMsg.extradata().empty() ) {
         LOG_WAR( "%s | Extra data is null!, message : { %s }", 
@@ -48,12 +48,12 @@ void handle_add_friend( User& oUser, baseproto::UserMessage& oMsg ) {
 }
 
 //处理通知好友删除
-void handle_del_friend( User& oUser, baseproto::UserMessage& oMsg ) {
+void handle_del_friend( User& oUser, const baseproto::UserMessage& oMsg ) {
     FriendMgr::instance().notify_friend_del( oUser, oMsg.source() );
 }
 
-
-void handle_add_friend_reply( User& oUser, baseproto::UserMessage& oMsg ) {
+//添加好友结果
+void handle_add_friend_reply( User& oUser, const baseproto::UserMessage& oMsg ) {
     if ( oMsg.extradata().empty() ) {
         FriendMgr::instance().notify_add_friend_res( oUser, nullptr, false );
     } else {

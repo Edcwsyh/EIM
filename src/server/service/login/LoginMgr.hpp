@@ -10,6 +10,7 @@
 
 #include "base/Singleton.hpp"
 #include <cstdint>
+#include <unordered_map>
 #include "ss_database.pb.h"
 #include "ss_login.pb.h"
 #include "cs_login.pb.h"
@@ -28,6 +29,8 @@ protected:
     
 //Member Variables
 protected:
+    // 登录验证信息: <用户ID, 登录IP | 验证Key>
+    std::unordered_map<uint64_t, uint64_t> m_oVerifyInfo;
     
 //Static Member Variables
 protected:
@@ -44,7 +47,7 @@ public:
     void hanle_login_req( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSLoginReq& oReq );
     //登录请求实体
     int proc_login_req( uint64_t ullSocketID, uint32_t uSeqID, const ss::SSLoginReq& oReq, ss::SSLoginRes& oRes );
-    // 处理查询用户结果
+    // 处理查询用户结果( 用户初始化请求回包 )
     void handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQuerySingleUserRes& oReq );
     // 处理客户端退出登录请求
     void handle_client_logout_req( User& oUser, uint64_t uSeqID, const cs::CSLogoutReq& oReq );
@@ -55,7 +58,7 @@ public:
     // 处理用户初始化请求
     void handle_user_init_req( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSUserInitReq& oReq );
     // 用户初始化实体
-    int proc_user_init( const cs::CSUserInitReq& oReq, cs::CSUserInitRes& oRes );
+    int proc_user_init( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSUserInitReq& oReq, cs::CSUserInitRes& oRes );
     // 处理同步用户状态到Global的结果
     void hanlde_sync_user_to_global_res( const ss::SSLogoutRes& oRes );
 //Static Member Function

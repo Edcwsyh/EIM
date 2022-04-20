@@ -130,7 +130,7 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
     } else {
         //若用户未在线，直接请求登录
         GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
-        user_login_to_service( *pUser, uSeqID );
+        user_login_to_service( *pUser, uSeqID, ullSocketID >> 32 );
     }
     return 0;
 }
@@ -142,9 +142,11 @@ int LoginMgr::proc_logout( GlobalUser& oUser, const ss::SSLogoutReq& oCSReq, ss:
     return 0;
 }
 
-int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept{
+int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID, uint32_t uLoginIp ) const noexcept
+{
     ss::SSLoginReq ssReq;
     ssReq.set_userid( oUser.get_userid() );
+    ssReq.set_ipaddress( uLoginIp );
     GlobalServer& oService = GlobalServerMgr::instance().get_server(); //为用户分配一个服务器
     oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
     // 发送登录请求到Service
@@ -180,9 +182,6 @@ void LoginMgr::handle_login_res( uint64_t uSeqID, ss::SSLoginRes& stReq ) const 
     );
     oRes.set_error( iRet );
     GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_LOGIN_RES, uSeqID, oRes );
-    //断开用户连接
-    GlobalDispener::instance().disconnect_socketid( pUser->get_socket_id() );
-    GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
 }
 
 int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, 
@@ -226,7 +225,7 @@ void LoginMgr::handle_logout_res( uint64_t uSeqID, uint64_t ullSocketID, const s
     } else {
         exception_hanle(
             iRet, 
-            user_login_to_service( *pUser, uSeqID )
+            user_login_to_service( *pUser, uSeqID, ullSocketID >> 32 )
         );
     }
     if ( iRet ) {
