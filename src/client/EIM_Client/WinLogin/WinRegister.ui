@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>387</width>
-    <height>507</height>
+    <width>390</width>
+    <height>368</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,8 +16,8 @@
   <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
-     <x>110</x>
-     <y>220</y>
+     <x>80</x>
+     <y>160</y>
      <width>231</width>
      <height>29</height>
     </rect>
@@ -38,8 +38,8 @@
   <widget class="QWidget" name="layoutWidget_2">
    <property name="geometry">
     <rect>
-     <x>110</x>
-     <y>250</y>
+     <x>80</x>
+     <y>190</y>
      <width>231</width>
      <height>29</height>
     </rect>
@@ -60,8 +60,8 @@
   <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
-     <x>120</x>
-     <y>420</y>
+     <x>90</x>
+     <y>240</y>
      <width>168</width>
      <height>31</height>
     </rect>
@@ -86,8 +86,8 @@
   <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
-     <x>110</x>
-     <y>190</y>
+     <x>80</x>
+     <y>130</y>
      <width>231</width>
      <height>29</height>
     </rect>

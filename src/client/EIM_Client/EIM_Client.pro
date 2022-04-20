@@ -9,8 +9,11 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    Mgr/ErrorInfoMgr.cpp \
     Mgr/MessageMgr.cpp \
+    Mgr/RulesMgr.cpp \
     Mgr/SeqIDMgr.cpp \
+    WinLogin/LoginMessageHandler.cpp \
     main.cpp \
     ./WinLogin/WinLogin.cpp \
     ./WinLogin/WinRegister.cpp \
@@ -39,8 +42,11 @@ HEADERS += \
     ../../proto/cs_group.pb.h \
     ../../proto/cs_login.pb.h \
     ../../proto/cs_friend.pb.h \
+    Mgr/ErrorInfoMgr.h \
     Mgr/MessageMgr.h \
-    Mgr/SeqIDMgr.h
+    Mgr/RulesMgr.h \
+    Mgr/SeqIDMgr.h \
+    WinLogin/LoginMessageHandler.h
 
 QT += network
 
