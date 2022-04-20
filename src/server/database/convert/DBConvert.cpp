@@ -245,11 +245,13 @@ void DBConvert::save_user_to_database() {
     mysqlpp::Transaction oTrans( m_connector ); //事务管理
     try {
         oUpdate.replace( oUserVec.begin(), oUserVec.end() ); //更新数据到数据库
+        LOG_DBG( "Exec sql : %s", oUpdate.str().c_str() );
         auto oUpdateRes = oUpdate.execute();
         LOG_INFO( "Updating User Data : %s", oUpdateRes.info() );
     } catch ( std::exception& e ) {
         LOG_ERR( "An exception occurred while saving data!, error info : %s", e.what() );
         oTrans.rollback();
+        return;
     }
     oTrans.commit();
 }
@@ -257,13 +259,24 @@ void DBConvert::save_user_to_database() {
 // 保存系统信息
 void DBConvert::save_system_to_database() {
     LOG_INFO( "Start save system info" );
-    mysqlpp::Query oUpdate( &m_connector );
-    // 锁定系统表
-    std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_SYS] );
-    auto& oSystemObj = SystemMgr::instance().get_system_object();
-    LOG_INFO( "New system obj : userid : %lu, group id : %lu", 
-            oSystemObj.cur_user_id, oSystemObj.cur_group_id );
-    oUpdate.replace( SystemMgr::instance().get_system_object() );
+    mysqlpp::Transaction oTrans( m_connector ); //事务管理
+    try {
+        mysqlpp::Query oUpdate( &m_connector );
+        // 锁定系统表
+        std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_SYS] );
+        auto& oSystemObj = SystemMgr::instance().get_system_object();
+        LOG_INFO( "New system obj : userid : %lu, group id : %lu", 
+                oSystemObj.cur_user_id, oSystemObj.cur_group_id );
+        oUpdate.replace( SystemMgr::instance().get_system_object() );
+        LOG_DBG( "Exec sql : %s", oUpdate.str().c_str() );
+        auto oUpdateRes = oUpdate.execute();
+        LOG_INFO( "Update system data : %s", oUpdateRes.info() );
+    } catch ( std::exception& e ) {
+        LOG_ERR( "An exception occurred while saving data!, error info : %s", e.what() );
+        oTrans.rollback();
+        return;
+    }
+    oTrans.commit();
 }
 
 void DBConvert::get_user_by_id( uint64_t ullUserID, baseproto::UserInfo& oPBUser ) noexcept {
