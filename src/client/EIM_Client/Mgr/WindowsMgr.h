@@ -32,8 +32,17 @@ public:
 
     bool is_open_window(enmWindows uWindowID); //判断窗口是否开启
 
+    QWidget* get_window( enmWindows uWindowID ) const noexcept;
+
 private:
-    bool id_check(enmWindows uWindowID); //检测ID是否合法
+    bool id_check(enmWindows uWindowID) const noexcept ; //检测ID是否合法
 };
+
+inline QWidget* WindowsMgr::get_window( enmWindows uWindowID ) const noexcept {
+    if ( !id_check(uWindowID) ) {
+        return nullptr;
+    }
+    return m_oWindowList[uWindowID].get();
+}
 
 #endif // WINDOWSMGR_H

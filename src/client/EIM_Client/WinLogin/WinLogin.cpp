@@ -14,13 +14,13 @@ WinLogin::WinLogin(QWidget *parent)
     , ui(new Ui::WinLogin)
 {
     ui->setupUi(this);
+    ui->InPwd->setEchoMode(QLineEdit::Password);
 }
 
 WinLogin::~WinLogin()
 {
     delete ui;
 }
-
 
 void WinLogin::on_BtnRegister_clicked()
 {
@@ -33,8 +33,8 @@ void WinLogin::on_BtnRegister_clicked()
 void WinLogin::on_BtnLogin_clicked()
 {
     cs::CSLoginReq oReq;
-    oReq.set_account( StringTools::Instance().to_string( ui->InUsername->displayText() ) );
-    oReq.set_password( StringTools::Instance().to_string(ui->InPwd->displayText() ) );
+    oReq.set_account( StringTools::Instance().to_string( ui->InUsername->text() ) );
+    oReq.set_password( StringTools::Instance().to_string(ui->InPwd->text() ) );
     if ( oReq.account().empty() || oReq.password().empty() ) {
         qDebug( "Username or password is empty!");
         QMessageBox::information(this, tr("登录失败"),tr("用户名和密码不能为空!"), QMessageBox::Ok, QMessageBox::Ok);
@@ -42,6 +42,6 @@ void WinLogin::on_BtnLogin_clicked()
     }
     qDebug( "login : username : %s, password : %s",oReq.account().c_str(),oReq.password().c_str() );
     //TODO 发送请求
-    MessageMgr::Instance().send_request(cs::CS_LOGIN_REQ, oReq );
+    Edc::Singleton<MessageMgr>::Instance().send_request(cs::CS_LOGIN_REQ, oReq );
 }
 

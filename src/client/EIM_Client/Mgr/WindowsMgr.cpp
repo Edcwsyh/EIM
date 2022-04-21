@@ -64,10 +64,10 @@ bool WindowsMgr::is_open_window(enmWindows uWindowID)
     return false;
 }
 
-bool WindowsMgr::id_check(enmWindows uWindowID)
+bool WindowsMgr::id_check(enmWindows uWindowID) const noexcept
 {
     if ( uWindowID >= _ENM_WIN_NUM ) {
-        std::cout << "Window id to big..., max : " << _ENM_WIN_NUM << "param : " << uWindowID << std::endl;
+        qDebug( "Window id to big..., max : %u, input : %u",_ENM_WIN_NUM, uWindowID);
         return false;
     }
     return true;
