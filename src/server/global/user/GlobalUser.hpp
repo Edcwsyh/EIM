@@ -9,6 +9,7 @@
 #define __GLOBALUSER_EDC__
 
 #include "BaseUser.hpp"
+#include "base_user.pb.h"
 #include "string"
 #include <utility>
 
@@ -48,6 +49,7 @@ public:
     bool is_online() const noexcept { return m_ullServerID; }
 
     virtual std::string debug_info() const noexcept override;
+    void to_base_protocol(baseproto::UserInfo& oCSUser) const noexcept;
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
     virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
 

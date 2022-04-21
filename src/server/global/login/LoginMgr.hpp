@@ -13,6 +13,7 @@
 #include "network/Socket.hpp"
 #include "ss_database.pb.h"
 #include "ss_login.pb.h"
+#include "cs_friend.pb.h"
 #include "user/GlobalUser.hpp"
 
 namespace EIM {
@@ -61,6 +62,11 @@ public:
 
     //database 进程回包
     void proc_register_res( uint64_t ullClientSocketID, uint64_t uSeqID, const ss::SSAddUserRes& oRes);
+
+    //处理查询好友列表请求
+    void hanle_query_friend_req( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSQueryFriendListReq& oReq );
+    int proc_query_friend_req(GlobalUser& oUser,  const cs::CSQueryFriendListReq& oReq, cs::CSQueryFriendListRes& oRes );
+
 private:
     // 处理登出结果实体
     int proc_ss_logout_res( GlobalUser& oUser, const ss::SSLogoutRes& oReq );
@@ -89,6 +95,7 @@ private:
      * @return 
      */
     int user_logout( uint64_t uSeqID, GlobalUser& oUser, uint64_t ullSocketID = 0 );
+
 
     
 //Static Member Function

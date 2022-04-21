@@ -12,6 +12,7 @@
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_enum.pb.h"
+#include "cs_friend.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "framework/GlobalServer.hpp"
@@ -40,6 +41,7 @@ void LoginMgr::init() {
     // 注册协议
     oActuator.register_message( cs::CS_REGISTER_REQ, std::make_unique<cs::CSRegisterReq>() );
     oActuator.register_message( cs::CS_LOGIN_REQ, std::make_unique<cs::CSLoginReq>() );
+    oActuator.register_message( cs::CS_QUERY_FRIEND_LIST_REQ, std::make_unique<cs::CSQueryFriendListReq>() );
     oActuator.register_message( ss::SS_LOGIN_RES, std::make_unique<ss::SSLoginRes>() );
     oActuator.register_message( ss::SS_LOGOUT_REQ, std::make_unique<ss::SSLogoutReq>() );
     oActuator.register_message( ss::SS_LOGOUT_RES, std::make_unique<ss::SSLogoutRes>() );
@@ -234,6 +236,42 @@ void LoginMgr::handle_logout_res( uint64_t uSeqID, uint64_t ullSocketID, const s
         oRes.set_error( iRet );
         GlobalMsgMgr::instance().send_message( oReq.socketid(), cs::CS_LOGIN_RES, uSeqID, oRes );
     }
+}
+
+//处理查询好友列表请求
+void LoginMgr::hanle_query_friend_req( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSQueryFriendListReq& oReq ) 
+{
+    cs::CSQueryFriendListRes oRes;
+    int iRet = 0;
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_socketid( ullSocketID );
+    if ( !pUser ) {
+        iRet = -1;
+    } else {
+        exception_hanle(
+            iRet, 
+            proc_query_friend_req( *pUser, oReq, oRes )
+        );
+    }
+    oRes.set_error( iRet );
+    GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_QUERY_FRIEND_LIST_RES, uSeqID, oRes );
+}
+
+int LoginMgr::proc_query_friend_req( GlobalUser& oUser, const cs::CSQueryFriendListReq& oReq, cs::CSQueryFriendListRes& oRes )
+{
+    for ( auto ullUserID : oReq.useridlist() ) {
+        GlobalUser* pFriend = GlobalUserMgr::instance().get_user_by_id( ullUserID );
+        if ( !pFriend ) {
+            LOG_ERR( "%s | User not found, user id : %lu", oUser.debug_info().c_str(), ullUserID );
+            continue;
+        }
+        auto pPBFriend = oRes.add_userlist();
+        if ( !pPBFriend ) {
+            LOG_ERR( "Protobuf exception" );
+            continue;
+        }
+        pFriend->to_base_protocol( *pPBFriend );
+    }
+    return 0;
 }
 
 }

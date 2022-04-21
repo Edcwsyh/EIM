@@ -103,3 +103,16 @@ message CSUpdateFriendListNotify {
     uint32 operateTyep = 1; //通知操作类型
     repeated baseproto.UserInfo userList = 2; //用户列表
 }
+
+// CS_QUERY_FRIEND_LIST_REQ 查询用户的好友列表
+message CSQueryFriendListReq {
+    repeated uint64 useridList = 1;
+}
+
+// CS_QUERY_FRIEND_LIST_RES 查询用户的好友列表结果
+message CSQueryFriendListRes {
+    //错误码
+    int32 error = 1;
+    //好友列表
+    repeated baseproto.UserInfo userList = 2;
+}
