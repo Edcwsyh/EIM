@@ -3,6 +3,7 @@
 #include "base_message.pb.h"
 #include "cs_enum.pb.h"
 #include "cs_login.pb.h"
+#include "cs_friend.pb.h"
 #include "WinLogin/WinLogin.h"
 #include "WinLogin/LoginMessageHandler.h"
 
@@ -60,6 +61,7 @@ void MessageMgr::register_all_message()
     register_message(cs::CS_LOGIN_RES, std::make_unique<cs::CSLoginRes>()); //登录-验证协议
     register_message(cs::CS_USER_INIT_RES, std::make_unique<cs::CSUserInitRes>()); //登录-初始化协议
     register_message(cs::CS_LOGOUT_RES, std::make_unique<cs::CSLogoutRes>()); //登录-初始化协议
+    register_message(cs::CS_QUERY_FRIEND_LIST_RES, std::make_unique<cs::CSQueryFriendListRes>()); //查询好友列表协议
 }
 
 void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
@@ -84,6 +86,9 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
             break;
         case cs::CS_USER_INIT_RES:
             LoginMessageHandler::Instance().handle_user_init_result( (cs::CSUserInitRes&)(*pMessage) );
+            break;
+        case cs::CS_QUERY_FRIEND_RES :
+            LoginMessageHandler::Instance().handle_query_friend_list_result( (cs::CSQueryFriendListRes&)(*pMessage) );
             break;
         default :
             qDebug("Unsupported message, message :%u", oPkg.head().megid() );

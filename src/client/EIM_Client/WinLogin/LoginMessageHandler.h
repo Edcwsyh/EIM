@@ -2,6 +2,7 @@
 #define LOGINMESSAGEHANDLER_H
 
 #include "cs_login.pb.h"
+#include "cs_friend.pb.h"
 #include "Base/Singleton.hpp"
 
 class LoginMessageHandler : public Edc::Singleton<LoginMessageHandler>
@@ -17,6 +18,8 @@ public:
     void handle_user_init_result(const cs::CSUserInitRes& oRes);
     // 处理退出登录结果
     void handle_logout_result(const cs::CSLogoutRes& oRes);
+    // 处理查询好友列表协议
+    void handle_query_friend_list_result(const cs::CSQueryFriendListRes& oRes);
 };
 
 #endif // LOGINMESSAGEHANDLER_H

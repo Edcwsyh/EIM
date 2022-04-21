@@ -7,6 +7,7 @@
 #include "cs_enum.pb.h"
 #include "User/LocalUser.h"
 #include "WinChat/WinChat.h"
+#include "cs_friend.pb.h"
 
 LoginMessageHandler::LoginMessageHandler()
 {
@@ -65,14 +66,28 @@ void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
         return;
     }
     //TODO 查询好友数据
-    auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
-    oWinChat.init_windows(); //初始化聊天窗口
-    //隐藏登录并打开聊天窗口
-    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_LOGIN);
-    oWinChat.show();
-    // 关闭登录与注册窗口
-    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
-    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+    cs::CSQueryFriendListReq oReq;
+    auto pUserList = oReq.mutable_useridlist();
+    if (!pUserList) {
+        ErrorInfoMgr::Instance().displayer_error(WindowsMgr::Instance().get_window(WindowsMgr::ENM_WIN_LOGIN), -100 );
+        qDebug("Protobuf exception");
+        return;
+    }
+    *pUserList = oRes.userinfo().bindata().friendlist();
+    // 若好友列表为空则不发送请求直接打开聊天窗口
+    if (pUserList->empty()) {
+        auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
+        oWinChat.init_windows(); //初始化聊天窗口
+        //隐藏登录并打开聊天窗口
+        WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_LOGIN);
+        oWinChat.show();
+        // 关闭登录与注册窗口
+        WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
+        WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+    } else {
+        // 好友列表不为空时请求Global获取好友数据
+        Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_QUERY_GROUP_LIST_REQ, oReq);
+    }
 }
 
 void LoginMessageHandler::handle_logout_result(const cs::CSLogoutRes &oRes)
@@ -89,4 +104,17 @@ void LoginMessageHandler::handle_logout_result(const cs::CSLogoutRes &oRes)
     WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_CHAT);
     WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_CHAT));
     WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
+}
+
+void LoginMessageHandler::handle_query_friend_list_result(const cs::CSQueryFriendListRes &oRes)
+{
+    qDebug("需要添加处理好友列表的代码");
+    auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
+    oWinChat.init_windows(); //初始化聊天窗口
+    //隐藏登录并打开聊天窗口
+    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_LOGIN);
+    oWinChat.show();
+    // 关闭登录与注册窗口
+    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
+    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
 }
