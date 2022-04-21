@@ -15,6 +15,7 @@ public:
     enum enmWindows{
         ENM_WIN_LOGIN = 0, //登录页面
         ENM_WIN_REGISTER,  //注册页面
+        ENM_WIN_CHAT,  		//聊天页面
         _ENM_WIN_NUM,       //窗口总数量
     };
 private:
@@ -27,7 +28,7 @@ public:
 
     void show_window(enmWindows uWindowID); //显示某个窗口
     void hide_window(enmWindows uWindowID); //隐藏某个窗口
-    void open_window(enmWindows uWindowID, std::unique_ptr<QWidget> pWindow); //打开某个窗口
+    QWidget& open_window(enmWindows uWindowID, std::unique_ptr<QWidget> pWindow); //打开某个窗口 - 返回已打开的窗口对象
     void close_window(enmWindows uWindowID); //关闭某个窗口
 
     bool is_open_window(enmWindows uWindowID); //判断窗口是否开启

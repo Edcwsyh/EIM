@@ -13,6 +13,9 @@ SOURCES += \
     Mgr/MessageMgr.cpp \
     Mgr/RulesMgr.cpp \
     Mgr/SeqIDMgr.cpp \
+    User/BaseUser.cpp \
+    User/LocalUser.cpp \
+    WinChat/WinChat.cpp \
     WinLogin/LoginMessageHandler.cpp \
     main.cpp \
     ./WinLogin/WinLogin.cpp \
@@ -46,12 +49,16 @@ HEADERS += \
     Mgr/MessageMgr.h \
     Mgr/RulesMgr.h \
     Mgr/SeqIDMgr.h \
+    User/BaseUser.h \
+    User/LocalUser.h \
+    WinChat/WinChat.h \
     WinLogin/LoginMessageHandler.h
 
 QT += network
 
 FORMS += \
-   ./WinLogin/WinLogin.ui \ 
+   ./WinLogin/WinLogin.ui \
+   WinChat/WinChat.ui \
    ./WinLogin/WinRegister.ui
 
 INCLUDEPATH += ../../proto

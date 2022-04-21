@@ -2,6 +2,11 @@
 #include "Mgr/WindowsMgr.h"
 #include "Mgr/ErrorInfoMgr.h"
 #include "WinLogin/WinRegister.h"
+#include "WinLogin/WinLogin.h"
+#include "Mgr/MessageMgr.h"
+#include "cs_enum.pb.h"
+#include "User/LocalUser.h"
+#include "WinChat/WinChat.h"
 
 LoginMessageHandler::LoginMessageHandler()
 {
@@ -15,6 +20,11 @@ void LoginMessageHandler::handle_global_login(const cs::CSLoginRes &oRes)
         return;
     }
     //TODO 处理连接至Service，并发送初始化请求
+    Edc::Singleton<MessageMgr>::Instance().update_service_info( oRes.address(), oRes.port() );
+    cs::CSUserInitReq oReq;
+    oReq.set_userid(oRes.userid());
+    oReq.set_verifykey(oRes.verifykey());
+    Edc::Singleton<MessageMgr>::Instance().send_request_to_service(cs::CS_USER_INIT_REQ, oReq);
 }
 
 void LoginMessageHandler::handle_register_result(const cs::CSRegisterRes &oRes)
@@ -44,4 +54,39 @@ void LoginMessageHandler::handle_register_result(const cs::CSRegisterRes &oRes)
     }
     // 清空用户输入的注册信息
     pWinRegister->clear_register_info();
+}
+
+void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
+{
+    // 填充用户信息
+    LocalUser::Instance().from_protobuf(oRes.userinfo());
+    if ( oRes.error()) {
+        ErrorInfoMgr::Instance().displayer_error(WindowsMgr::Instance().get_window(WindowsMgr::ENM_WIN_LOGIN), oRes.error() );
+        return;
+    }
+    //TODO 查询好友数据
+    auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
+    oWinChat.init_windows(); //初始化聊天窗口
+    //隐藏登录并打开聊天窗口
+    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_LOGIN);
+    oWinChat.show();
+    // 关闭登录与注册窗口
+    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
+    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+}
+
+void LoginMessageHandler::handle_logout_result(const cs::CSLogoutRes &oRes)
+{
+    if ( oRes.error() ) {
+        ErrorInfoMgr::Instance().displayer_error(WindowsMgr::instance().get_window(WindowsMgr::ENM_WIN_CHAT), oRes.error() );
+        return;
+    }
+    // 退出成功, 清空本地用户数据
+    LocalUser::Instance().clear_data();
+    // 关闭聊天窗口, 打开登录、注册窗口
+    WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_LOGIN, std::make_unique<WinLogin>());
+    WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_REGISTER, std::make_unique<WinRegister>());
+    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_CHAT);
+    WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_CHAT));
+    WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
 }

@@ -13,6 +13,10 @@ public:
     void handle_global_login(const cs::CSLoginRes& oRes);
     // 处理注册
     void handle_register_result(const cs::CSRegisterRes& oRes);
+    // 处理用户初始化
+    void handle_user_init_result(const cs::CSUserInitRes& oRes);
+    // 处理退出登录结果
+    void handle_logout_result(const cs::CSLogoutRes& oRes);
 };
 
 #endif // LOGINMESSAGEHANDLER_H

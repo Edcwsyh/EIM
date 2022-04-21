@@ -25,6 +25,7 @@ WinRegister::~WinRegister()
 void WinRegister::clear_register_info()
 {
     ui->InUsername->clear();
+    ui->InName->clear();
     ui->InConfirmPwd->clear();
     ui->InPwd->clear();
 }
@@ -40,13 +41,18 @@ void WinRegister::on_BtnLogin_clicked()
 void WinRegister::on_BtnRegister_clicked()
 {
     // 第一步, 验证注册消息不能为空
-    std::string sUsername = StringTools::Instance().to_string( ui->InUsername->text() );
-    std::string sPwd = StringTools::Instance().to_string( ui->InPwd->text() );
-    std::string sConfirmPwd = StringTools::Instance().to_string( ui->InConfirmPwd->text() );
+    std::string sUsername = ui->InUsername->text().toStdString();
+    std::string sPwd = ui->InPwd->text().toStdString();
+    std::string sConfirmPwd = ui->InConfirmPwd->text().toStdString();
+    std::string sName = ui->InName->text().toStdString();
     if ( !RulesMgr::Instance().check_username( sUsername.c_str() ) ) {
         qDebug("register : The user name is invalid :%s ", sUsername.c_str() );
         QMessageBox::information(this, tr("注册失败"),tr("用户名只能包含字母、数字或下划线，长度在4到16，首字母必须大写"), QMessageBox::Ok, QMessageBox::Ok);
         return;
+    }
+    if ( sName.empty() ) {
+        qDebug( "name is empty!" );
+        QMessageBox::information(this, tr("注册失败"),tr("昵称不能为空!"), QMessageBox::Ok, QMessageBox::Ok);
     }
     if ( !RulesMgr::Instance().check_password( sPwd.c_str() ) ) {
         qDebug("register : The password is invalid :%s ", sPwd.c_str() );
@@ -65,7 +71,8 @@ void WinRegister::on_BtnRegister_clicked()
     }
     pPBUser->set_account(std::move(sUsername));
     pPBUser->set_passowrd(std::move(sPwd));
+    pPBUser->set_username(std::move(sName));
     qDebug("register info : %s", oReq.ShortDebugString().c_str() );
-    Edc::Singleton<MessageMgr>::Instance().send_request(cs::CS_REGISTER_REQ, oReq);
+    Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_REGISTER_REQ, oReq);
 }
 

@@ -42,6 +42,6 @@ void WinLogin::on_BtnLogin_clicked()
     }
     qDebug( "login : username : %s, password : %s",oReq.account().c_str(),oReq.password().c_str() );
     //TODO 发送请求
-    Edc::Singleton<MessageMgr>::Instance().send_request(cs::CS_LOGIN_REQ, oReq );
+    Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_LOGIN_REQ, oReq );
 }
 

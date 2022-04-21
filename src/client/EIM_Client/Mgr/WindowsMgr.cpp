@@ -1,6 +1,7 @@
 #include "WindowsMgr.h"
 #include "WinLogin/WinLogin.h"
 #include "WinLogin/WinRegister.h"
+#include "WinChat/WinChat.h"
 #include <iostream>
 
 WindowsMgr::WindowsMgr()
@@ -36,14 +37,15 @@ void WindowsMgr::hide_window(enmWindows uWindowID)
     pWindow->show();
 }
 
-void WindowsMgr::open_window(enmWindows uWindowID, std::unique_ptr<QWidget> pWindow)
+QWidget& WindowsMgr::open_window(enmWindows uWindowID, std::unique_ptr<QWidget> pWindow)
 {
     if ( is_open_window(uWindowID) ) {
         std::cout << "Window is open, window id : " << uWindowID << std::endl;
-        return;
+        return *m_oWindowList[uWindowID];
     }
     // 将窗口对象交由WindosMgr管理
     m_oWindowList[uWindowID] = std::move(pWindow);
+    return *m_oWindowList[uWindowID];
 }
 
 void WindowsMgr::close_window(enmWindows uWindowID)

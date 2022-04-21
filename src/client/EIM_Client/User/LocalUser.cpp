@@ -1,0 +1,26 @@
+#include "LocalUser.h"
+#include <memory>
+#include <QDebug>
+
+LocalUser::LocalUser()
+{
+
+}
+
+BaseUser *LocalUser::get_friend_by_id(uint64_t ullUserID)
+{
+    if ( auto oTarget = m_oFriendList.find(ullUserID); m_oFriendList.end() == oTarget ) {
+        return nullptr;
+    } else {
+        return &oTarget->second;
+    }
+}
+
+void LocalUser::add_firend(BaseUser &&oFriend)
+{
+    auto oRes = m_oFriendList.insert( std::make_pair( oFriend.get_user_id(), std::forward<BaseUser>(oFriend) ) );
+    if ( !oRes.second ) {
+        qDebug("insert friend list fail, user id : %lu", oFriend.get_user_id() );
+        return;
+    }
+}
