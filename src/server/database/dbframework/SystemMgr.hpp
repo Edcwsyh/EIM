@@ -35,7 +35,7 @@ public:
     SystemMgr& operator=( const SystemMgr& ) = default;
     
     // 初始化
-    void init( uint64_t ullUserID, uint64_t ullGroupID ) { m_oSysInfo.cur_user_id = ullUserID, m_oSysInfo.cur_group_id = ullGroupID; }
+    void init( const SystemInfo& sysInfo ) { m_oSysInfo = sysInfo; }
 
     // 获取一个唯一的用户ID
     uint64_t get_unique_user_id() const noexcept { return m_oSysInfo.cur_user_id++; }

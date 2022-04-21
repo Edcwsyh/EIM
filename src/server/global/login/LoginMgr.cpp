@@ -196,6 +196,7 @@ int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stR
     stRes.set_port( pServer->get_service_port() );
     stRes.set_address( pServer->get_bin_ip() );
     stRes.set_verifykey( stReq.verifykey() );
+    stRes.set_userid( oUser.get_userid() );
     return 0;
 }
 

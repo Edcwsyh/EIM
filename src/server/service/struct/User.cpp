@@ -49,6 +49,7 @@ void User::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_userid( m_ullUserID );
     oPBUser.set_account( m_sAccount );
     oPBUser.set_gender( m_bGender );
+    oPBUser.set_username( m_sName );
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {

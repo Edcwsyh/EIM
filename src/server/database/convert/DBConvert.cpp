@@ -103,10 +103,9 @@ void DBConvert::init_system_table() {
     if ( oSystemVec.size() != 1 ) {
         LOG_ERR( "System info num error : %u", oSystemVec.size() );
     } else {
-        auto oSystemInfo = oSystemVec.front();
-        SystemMgr::instance().init( oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
+        SystemMgr::instance().init( oSystemVec.front() );
         LOG_INFO( "Init system info : userid : %lu, group id : %lu", 
-            oSystemInfo.cur_user_id, oSystemInfo.cur_group_id );
+            oSystemVec.front().cur_user_id, oSystemVec.front().cur_group_id );
     }
     // 注册定时任务
     oTimedTask.register_task( 1001, "save system_info", m_ullSaveInterval, std::bind( &DBConvert::save_system_to_database, this ) );

@@ -38,6 +38,7 @@ void LoginMgr::init() {
     oActuator.register_message( ss::SS_LOGOUT_RES, std::make_unique<ss::SSLogoutRes>() );
     oActuator.register_message( cs::CS_USER_INIT_REQ, std::make_unique<cs::CSUserInitReq>() );
     oActuator.register_message( cs::CS_LOGOUT_REQ, std::make_unique<cs::CSLogoutReq>() );
+    oActuator.register_message( cs::CS_LOGOUT_RES, std::make_unique<cs::CSLogoutRes>() );
 }
 
 //处理登录请求
@@ -76,7 +77,7 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
     if ( oReq.error() ) {
         LOG_ERR( "The Database process has an error, socket id : %lu, error code : %d", 
             ullSocketID, oReq.error() );
-        oMsgMgr.send_message( ullSocketID, ss::SS_LOGIN_RES, uSeqID, oRes );
+        oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
         return;
     }
     {
@@ -87,16 +88,16 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
         if ( !pPBUser ) {
             LOG_ERR( "Protobuf exception" );
             oRes.set_error( -1 );
-            oMsgMgr.send_message( ullSocketID, ss::SS_LOGIN_RES, uSeqID, oRes );
+            oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
             return;
         }
-        pUser->from_protocol_user( *pPBUser );
+        pUser->to_base_protobuf( *pPBUser );
         pPBUser->clear_passowrd(); //删除密码信息
         //新增用户到UserMgr
         UserMgr::instance().insert_user( std::move( pUser ) );
     }
     // 发送消息告知客户端登录成功
-    oMsgMgr.send_message( ullSocketID, ss::SS_LOGIN_RES, uSeqID, oRes );
+    oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
     // 开始处理用户的离线消息
     for ( auto& oMessage : oReq.user().msgbindata().messagelist() ) {
         MessageMgr::instance().handle_message( oMessage );
@@ -113,7 +114,7 @@ void LoginMgr::handle_client_logout_req( User& oUser, uint64_t uSeqID, const cs:
     );
     cs::CSLogoutRes oRes;
     oRes.set_error( iRetCode );
-    oMsgMgr.send_message( ullSocketID, cs::CS_LOGIN_RES, uSeqID, oRes );
+    oMsgMgr.send_message( ullSocketID, cs::CS_LOGOUT_RES, uSeqID, oRes );
 }
 
 // 处理服务器退出登录请求
@@ -121,12 +122,12 @@ void LoginMgr::handle_server_logout_req( uint64_t uSeqID, const ss::SSLogoutReq&
     int iRetCode = 0;
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
     // 先通知用户异地登录
-    {
-        cs::CSRepeatLoginNotify oNotify;
-        oNotify.set_address( oReq.socketid() >> 32 );
-        oMsgMgr.send_notify( pUser->get_socketid(), cs::CS_REPEAT_LOGIN_NOTIFY, oNotify );
-    }
     if ( pUser ) {
+        {
+            cs::CSRepeatLoginNotify oNotify;
+            oNotify.set_address( oReq.socketid() >> 32 );
+            oMsgMgr.send_notify( pUser->get_socketid(), cs::CS_REPEAT_LOGIN_NOTIFY, oNotify );
+        }
         exception_hanle( 
             iRetCode, 
             proc_user_logout( *pUser )
@@ -139,7 +140,7 @@ void LoginMgr::handle_server_logout_req( uint64_t uSeqID, const ss::SSLogoutReq&
     oRes.set_error( iRetCode );
     oRes.set_socketid( oReq.socketid() );
     oRes.set_userid( oReq.userid() );
-    oMsgMgr.send_message( GlobalConnect::instance().get_socket_id(), ss::SS_LOGIN_RES, uSeqID, oRes );
+    oMsgMgr.send_message( GlobalConnect::instance().get_socket_id(), ss::SS_LOGOUT_RES, uSeqID, oRes );
 }
 
 

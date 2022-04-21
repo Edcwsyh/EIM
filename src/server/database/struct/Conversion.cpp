@@ -39,6 +39,7 @@ void DBUser::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_userid( ID );
     oPBUser.set_account( account );
     oPBUser.set_passowrd( password );
+    oPBUser.set_username( name );
 }
 
 void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
