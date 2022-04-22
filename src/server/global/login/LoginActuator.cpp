@@ -44,6 +44,7 @@ void LoginActuator::handle_client_request(uint32_t uSeqID, uint32_t uMessageID, 
             LoginMgr::instance().handle_login_req(
                     uSeqID, ullSocketID, 
                     dynamic_cast<const cs::CSLoginReq&>( oCSReq ) );
+            break;
         case cs::CS_QUERY_FRIEND_LIST_REQ : //查询用户好友列表
             LoginMgr::instance().hanle_query_friend_req( ullSocketID, uSeqID, (const cs::CSQueryFriendListReq&)oCSReq );
             break;

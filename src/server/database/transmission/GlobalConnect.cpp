@@ -25,6 +25,7 @@ GlobalConnect::GlobalConnect() {
     uint32_t uPort = Edc::ConfigMgr::instance().get_uvalue( "Global.port" );
     //保存SocketID并将注册Socket对象到MsgMgr中
     Edc::Socket oGlobalSocket( oIp, uPort );
+    oGlobalSocket.set_tcp_keep_alive(); //开启tcp keep alive
     m_ullSocketID = Edc::Singleton<Edc::BaseMsgMgr>::instance().get_socket_id( oGlobalSocket );
     std::cout << "Request a connection to Global..."<< std::endl;
     oGlobalSocket.connect();

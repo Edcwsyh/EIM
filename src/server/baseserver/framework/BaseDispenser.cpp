@@ -31,6 +31,7 @@ void BaseDispenser::init() {
     //默认读取ip与port创建套接字
     int iPort = stConfMgr.get_ivalue( "port" );
     m_oServer = std::move( Socket( iPort ) );
+    m_oServer.set_reuse_addr(); //允许地址被复用
     m_oServer.bind();
     m_oServer.listen();
     m_oEPollMgr.register_event( EPOLLIN | EPOLLET, m_oServer );

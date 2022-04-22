@@ -13,8 +13,16 @@
 #include "ExceptionTools.h"
 #include "framework/GlobalMsgMgr.hpp"
 #include "ss_enum.pb.h"
+#include "server/ServerActuator.hpp"
+#include <memory>
 
 namespace EIM {
+
+void ServiceMgr::init() {
+    auto& oActuator = ServerActuator::instance();
+    oActuator.register_message( ss::SS_QUERY_USER_NAME_REQ, std::make_unique<ss::SSQueryUserNameReq>() );
+}
+    
 void ServiceMgr::handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQueryUserNameReq& oReq ) 
 {
     ss::SSQueryUserNameRes oRes;

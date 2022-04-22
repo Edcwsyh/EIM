@@ -124,6 +124,11 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
     }
     //判断用户是否在线，若在线，则踢下线
     if ( pUser->is_online() ) {
+        // 存在与Global的连接时直接断开旧连接
+        if ( pUser->get_socket_id() ) {
+            GlobalDispener::instance().disconnect_socketid( pUser->get_socket_id() );
+        }
+        GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
         int iRet = user_logout( uSeqID, *pUser, ullSocketID );
         if ( iRet ) {
             LOG_ERR( "%s | User offline failure, error code : %d", pUser->debug_info().c_str(), iRet );
@@ -151,6 +156,7 @@ int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID, uint32_
     ssReq.set_ipaddress( uLoginIp );
     GlobalServer& oService = GlobalServerMgr::instance().get_server(); //为用户分配一个服务器
     oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
+    LOG_INFO( "User start login to server : { %s }", oUser.debug_info().c_str() );
     // 发送登录请求到Service
     GlobalMsgMgr::instance().send_request( oUser.get_socket_id(), oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
     return 0;
@@ -253,7 +259,7 @@ void LoginMgr::hanle_query_friend_req( uint64_t ullSocketID, uint64_t uSeqID, co
         );
     }
     oRes.set_error( iRet );
-    GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_QUERY_FRIEND_LIST_RES, uSeqID, oRes );
+    GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_QUERY_FRIEND_LIST_RES, uSeqID, oRes );
 }
 
 int LoginMgr::proc_query_friend_req( GlobalUser& oUser, const cs::CSQueryFriendListReq& oReq, cs::CSQueryFriendListRes& oRes )
