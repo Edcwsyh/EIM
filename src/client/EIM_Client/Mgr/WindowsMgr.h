@@ -16,6 +16,7 @@ public:
         ENM_WIN_LOGIN = 0, //登录页面
         ENM_WIN_REGISTER,  //注册页面
         ENM_WIN_CHAT,  		//聊天页面
+        ENM_WIN_SEARCH,     //查找用户页面
         _ENM_WIN_NUM,       //窗口总数量
     };
 private:

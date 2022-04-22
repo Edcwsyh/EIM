@@ -84,6 +84,8 @@ void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
         // 关闭登录与注册窗口
         WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
         WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+        //关闭Global的连接
+        Edc::Singleton<MessageMgr>::Instance().disconnect_global();
     } else {
         // 好友列表不为空时请求Global获取好友数据
         Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_QUERY_GROUP_LIST_REQ, oReq);
@@ -117,4 +119,5 @@ void LoginMessageHandler::handle_query_friend_list_result(const cs::CSQueryFrien
     // 关闭登录与注册窗口
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+    Edc::Singleton<MessageMgr>::Instance().disconnect_global();
 }

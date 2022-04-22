@@ -8,6 +8,7 @@
 #include "Mgr/WindowsMgr.h"
 #include "WinLogin/WinLogin.h"
 #include "WinLogin/WinRegister.h"
+#include "WinChat/WinSearch.h"
 
 WinChat::WinChat(QWidget *parent) :
     QWidget(parent),
@@ -35,9 +36,17 @@ void WinChat::init_windows()
     }
 }
 
-void WinChat::on_pushButton_clicked()
+void WinChat::on_BtnLogout_clicked()
 {
     cs::CSLogoutReq oReq;
     Edc::Singleton<MessageMgr>::Instance().send_request_to_service( cs::CS_LOGOUT_REQ, oReq );
+}
+
+
+void WinChat::on_BtnAddFriend_clicked()
+{
+    WindowsMgr::Instance().open_window( WindowsMgr::ENM_WIN_SEARCH, std::make_unique<WinSearch>() );
+    this->hide();
+    WindowsMgr::Instance().show_window( WindowsMgr::ENM_WIN_SEARCH );
 }
 

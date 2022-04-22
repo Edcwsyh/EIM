@@ -18,7 +18,10 @@ public:
     void init_windows();
 
 private slots:
-    void on_pushButton_clicked();
+
+    void on_BtnLogout_clicked();
+
+    void on_BtnAddFriend_clicked();
 
 private:
     Ui::WinChat *ui;

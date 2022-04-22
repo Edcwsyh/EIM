@@ -6,6 +6,8 @@
 #include "cs_friend.pb.h"
 #include "WinLogin/WinLogin.h"
 #include "WinLogin/LoginMessageHandler.h"
+#include "WinChat/ChatMessageMgr.h"
+#include <QMessageBox>
 
 MessageMgr::MessageMgr()
 {
@@ -15,11 +17,9 @@ MessageMgr::MessageMgr()
 
 void MessageMgr::init()
 {
-    auto& oSocket = m_oSocketList[SOCKET_GLOBAL];
-    oSocket.connectToHost("42.194.184.43", 50671);
     auto& oSocketInfo = m_oSocketInfo[SOCKET_GLOBAL];
-    oSocketInfo.uIpAddRess = oSocketInfo.uIpAddRess;
-    oSocketInfo.uPort = oSocketInfo.uPort;
+    oSocketInfo.uIpAddRess = QHostAddress("42.194.184.43");
+    oSocketInfo.uPort = 50671;
     if( !QObject::connect(&m_oSocketList[SOCKET_GLOBAL], &QTcpSocket::readyRead, this, &MessageMgr::read_global_message ) ) {
         qDebug("The signal slot fails to be connected, readyRead to read_message()");
     }
@@ -38,12 +38,14 @@ void MessageMgr::update_service_info(uint32_t uIp, uint32_t uPort)
 
 void MessageMgr::disconnect_service()
 {
-    m_oSocketList[SOCKET_SERVICE].disconnect();
+    m_oSocketList[SOCKET_SERVICE].disconnectFromHost();
+    //m_oSocketList[SOCKET_SERVICE].waitForDisconnected();
 }
 
 void MessageMgr::disconnect_global()
 {
-    m_oSocketList[SOCKET_GLOBAL].disconnect();
+    m_oSocketList[SOCKET_GLOBAL].disconnectFromHost();
+    //m_oSocketList[SOCKET_GLOBAL].waitForDisconnected();
 }
 
 void MessageMgr::register_message(uint32_t uMessageID, std::unique_ptr<Message> pMessage)
@@ -62,6 +64,7 @@ void MessageMgr::register_all_message()
     register_message(cs::CS_USER_INIT_RES, std::make_unique<cs::CSUserInitRes>()); //登录-初始化协议
     register_message(cs::CS_LOGOUT_RES, std::make_unique<cs::CSLogoutRes>()); //登录-初始化协议
     register_message(cs::CS_QUERY_FRIEND_LIST_RES, std::make_unique<cs::CSQueryFriendListRes>()); //查询好友列表协议
+    register_message(cs::CS_QUERY_USER_NAME_RES, std::make_unique<cs::CSQueryUserNameRes>()); //查询好友列表协议
 }
 
 void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
@@ -89,6 +92,9 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
             break;
         case cs::CS_QUERY_FRIEND_RES :
             LoginMessageHandler::Instance().handle_query_friend_list_result( (cs::CSQueryFriendListRes&)(*pMessage) );
+            break;
+        case cs::CS_QUERY_USER_NAME_RES :
+            ChatMessageMgr::Instance().handle_query_username( (cs::CSQueryUserNameRes&)(*pMessage) );
             break;
         default :
             qDebug("Unsupported message, message :%u", oPkg.head().megid() );
@@ -139,6 +145,7 @@ void MessageMgr::send_request( MessageMgr::SocketType uSocketID, uint32_t uMessa
         oSocket.connectToHost(oServerInfo.uIpAddRess, oServerInfo.uPort);
         if ( !oSocket.waitForConnected() ) {
             qDebug("connect fail, socket id : %u, ipdata :%s, port : %u", uSocketID, oServerInfo.uIpAddRess.toString().toStdString().c_str(), oServerInfo.uPort);
+            QMessageBox::information(nullptr, QMessageBox::tr("网络异常"),QMessageBox::tr("连接服务器失败, 请检查网络"), QMessageBox::Ok, QMessageBox::Ok);
             return;
         }
         qDebug("connect success, socket id : %u", uSocketID);
