@@ -5,12 +5,17 @@
     > Created Time: 2021-05-08 23:16:44
 */
 
+#include <asm-generic/socket.h>
 #include <cerrno>
 #include <cstdio>
 #include <iostream>
 #include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netinet/tcp.h>
 #include <sys/socket.h>
+#include <netdb.h>
 #include <utility>
+#include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "Socket.hpp"
 
@@ -152,5 +157,26 @@ std::string Socket::debug_info() const noexcept {
         m_fd, get_ipaddress().c_str(), get_address_data().second );
     return buffer;
 }
+
+#if defined ( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
+
+void Socket::set_tcp_keep_alive( int keepAilveInterval, int sendInterval, int sendCount, int keepAlive ) 
+{
+    // 设置Keep alive属性
+    set_socket_opt( SOL_SOCKET, SO_KEEPALIVE, keepAlive );
+    // 设置检测间隔
+    set_socket_opt( SOL_TCP, TCP_KEEPIDLE, keepAilveInterval );
+    // 设置检测重发时间
+    set_socket_opt( SOL_TCP, TCP_KEEPINTVL, sendInterval );
+    // 设置重发次数
+    set_socket_opt( SOL_TCP, TCP_KEEPCNT, sendCount );
+}
+
+void Socket::set_reuse_addr() {
+    set_socket_opt( SOL_SOCKET, SO_REUSEADDR, 1 );
+}
+
+
+#endif
 
 }

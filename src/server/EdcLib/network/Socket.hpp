@@ -165,6 +165,28 @@ public:
     int release_fd() noexcept { int fd = m_fd; m_fd = -1; return fd; }
     // 获取调试信息
     std::string debug_info() const noexcept;
+    #if defined ( __linux ) || defined ( __linux__ ) || defined( __gnu_linux__ )
+
+    // 开启TCP的keep alive
+    void set_tcp_keep_alive( int keepAilveInterval = 60, int sendInterval = 5, int sendCount = 3, int keepAlive = 1 );
+    // 允许地址被复用
+    void set_reuse_addr();
+
+    // socket 设置接口
+    template<typename T>
+    void set_socket_opt( int level, int opt_name, T data ) {
+        if ( m_fd == SOCKET_EMPTY ) {
+            throw EdcTerminationException( -1, "Set socket opt fail, socket no init" );
+        }
+        if ( setsockopt( m_fd, level, opt_name, (const void*)&data, sizeof(T) ) ) {
+            throw EdcTerminationException( -1, 
+                "Set socket opt fail, Socket info : { %s }, opt : { level : %d, optname : %d }, error : %d", 
+                debug_info().c_str(), level, opt_name, errno
+            );
+        }
+    }
+
+    #endif
 
 //Static Member Function
 public:
@@ -183,6 +205,7 @@ public:
     static int16_t decoding( const int16_t data );
     static int32_t decoding( const int32_t data );
     static int64_t decoding( const int64_t data );
+
 };
 
 inline void Socket::listen( int backlog ) {
