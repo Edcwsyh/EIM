@@ -44,6 +44,7 @@ void handle_add_friend( User& oUser, const baseproto::UserMessage& oMsg ) {
     } else {
         oPBUser.ParseFromString( oMsg.extradata() );
     }
+    oUser.add_friend_verify_info( oPBUser.userid() ); //添加验证信息
     FriendMgr::instance().notify_friend_add( oUser, oPBUser, oMsg.content() );
 }
 

@@ -30,9 +30,12 @@ void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) const {
     std::string& buffer = Edc::Singleton<Edc::SingleBufferTools<std::string>>::instance().get_buffer();
     binData.to_string( buffer );
     pBinData->ParseFromString( buffer );
+    LOG_INFO( "%s | User bin data : %s", account.c_str(), pBinData->ShortDebugString().c_str() );
     msgBinData.to_string( buffer );
     pMsgBinData->ParseFromString( buffer ); //读取数据库中的离线消息
     pMsgBinData->MergeFrom( m_oTmpMessageList ); //读取临时离线消息
+    LOG_INFO( "%s | User message data : { tmp size : %u, data : %s }", 
+        account.c_str(), m_oTmpMessageList.messagelist_size(), pBinData->ShortDebugString().c_str() );
 }
 
 void DBUser::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {

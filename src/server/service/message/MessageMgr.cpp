@@ -30,6 +30,7 @@ void MessageMgr::register_func( uint32_t uMessageType, Func&& oFunc ) {
     if ( !oInsertRes.second ) {
         LOG_ERR( "A registered message handler has collided, message type : %u", uMessageType );
     }
+    LOG_INFO( "register message handle func success, message id : %u", uMessageType );
 }
 
 void MessageMgr::handle_message( const baseproto::UserMessage& oMsg ) {
