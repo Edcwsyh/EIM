@@ -64,6 +64,8 @@ message CSAddFriendNodify {
     baseproto.UserInfo userInfo = 1;
     //验证信息
     string verifyInfo = 2;
+    // 好友请求的Idx
+    uint32 msgIdx = 3;
 }
 
 // CS_RESPOND_ADD_REQ 回应好友添加请求
@@ -72,6 +74,8 @@ message CSResponAddReq {
     uint32 userID = 1;
     // 应答结果 ( true : 接受，false : 拒绝 )
     uint32 result = 2;
+    // 好友请求的Idx
+    uint32 msgIdx = 3;
 }
 
 // CS_RESPOND_ADD_REQ 回应好友添加结果

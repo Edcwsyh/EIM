@@ -11,6 +11,9 @@ message UserBinData {
     repeated uint64 groupList = 2;
     //验证消息队列
     repeated uint64 verifyList = 4;
+    // 持久消息列表
+    repeated UserMessage persistentMsg = 5;
+    // 临时消息列表
 }
 
 message MsgBinData {

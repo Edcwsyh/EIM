@@ -18,4 +18,5 @@ message UserMessage {
     string content = 4; //消息内容
     uint64 sendTime = 5; //消息发送时间
     bytes extraData = 6; //消息的额外数据(用于拓展)
+    uint32 msgidx = 7; //消息索引( 只有持久消息才有该字段, 用户服务器确认客户端的回包 )
 }

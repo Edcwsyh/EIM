@@ -26,7 +26,7 @@ void ServiceDBMgr::save_user(const User& oUser) {
     ss::SSUpdateUserReq oReq;
     LOG_DBG( "%s | save user data", oUser.debug_info().c_str() );
     auto* pUser = oReq.add_userlist();
-    oUser.to_protocol_user( *pUser );
+    oUser.to_protocol_and_msg( *pUser );
     oMsgMgr.send_request( oUser.get_socketid(), DatabaseConnect::instance().get_socket_id(), ss::SS_UPDATE_USER_REQ, 0, oReq );
 }
 

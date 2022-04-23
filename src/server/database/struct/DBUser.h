@@ -57,7 +57,7 @@ public:
     DBUser& operator=( DBUser&& ) = default;
 
     void from_protobuf( const baseproto::UserInfo& oPBUser );
-    void to_protobuf( baseproto::UserInfo& oPBUser ) const ;
+    void to_protobuf( baseproto::UserInfo& oPBUser );
     void to_base_protobuf( baseproto::UserInfo& oPBUser ) const;
     std::string debug_info() const;
 
@@ -67,6 +67,8 @@ public:
     void add_msg( baseproto::UserMessage& oMsg );
     const baseproto::MsgBinData& get_msg_data() const noexcept { return m_oTmpMessageList; }
     void clear_msg_data() noexcept { m_oTmpMessageList.Clear(); }
+    // 刷新临时数据到用户的二进制数据当中
+    void refresh_tmp_data();
 //Static Member Function
 public:
     

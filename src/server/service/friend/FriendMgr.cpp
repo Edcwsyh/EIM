@@ -56,19 +56,19 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
     baseproto::UserInfo oPBUser;
     oUser.to_base_protobuf( oPBUser );
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    baseproto::UserMessage oMsg;
+    oMsg.set_target( oReq.userid() );
+    oMsg.set_source( oUser.get_userid() );
+    oMsg.set_messagetype( baseproto::UserMessage::USER_MSG_ADD_FRIEND_REQ );
+    oMsg.set_content( oReq.verifyinfo() );
+    oMsg.set_extradata( oPBUser.SerializeAsString() ); //将用户数据存放到消息包的额外数据中
     if ( pUser ) {
         //用户在同一进程的情况
         //添加用户验证信息
-        pUser->add_friend_verify_info( oUser.get_userid() );
+        //给用户新增好友申请
         notify_friend_add( *pUser, oPBUser, oReq.verifyinfo() );
+        pUser->add_friend_verify_info( oMsg );
     } else {
-        baseproto::UserMessage oMsg;
-        oMsg.set_target( oReq.userid() );
-        oMsg.set_source( oUser.get_userid() );
-        oMsg.set_messagetype( baseproto::UserMessage::USER_MSG_ADD_FRIEND_REQ );
-        oMsg.set_content( oReq.verifyinfo() );
-
-        oMsg.set_extradata( oPBUser.SerializeAsString() ); //将用户数据存放到消息包的额外数据中
         // 转发到Global
         oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     }
@@ -117,7 +117,7 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
         return ERR_ALREALY_FRIEND;
     }
     // 验证请求
-    if ( !oUser.verify_add_friend( oReq.userid() ) ) {
+    if ( !oUser.verify_friend_request( oReq.msgidx(), oReq.userid() ) ) {
         LOG_ERR( "%s | No such friend authentication information exists!, user id : %lu", 
             oUser.debug_info().c_str(), oReq.userid() );
         return -1;
