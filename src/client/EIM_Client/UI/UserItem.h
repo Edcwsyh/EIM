@@ -20,14 +20,20 @@ public:
 
     QString get_account() const noexcept;
     QString get_username() const noexcept;
+    uint64_t get_userid() const noexcept { return m_ullUserID;}
+    const std::string& get_verify_info() const noexcept { return m_verifyInfo; }
 
     void set_account(const QString& account);
     void set_username(const QString& username);
+    void set_userid(uint64_t ullUserID) { m_ullUserID = ullUserID; }
+    void set_verify_info( const std::string& verifyInfo ) { m_verifyInfo = verifyInfo; }
 
-    void set_data(const QString& account, const QString& username){ set_account(account); set_username(username);}
+    void set_data(uint64_t ullUserID, const QString& account, const QString& username){ set_userid(ullUserID),set_account(account); set_username(username);}
 
 private:
     Ui::UserItem *ui;
+    uint64_t m_ullUserID;
+    std::string m_verifyInfo;
 };
 
 #endif // USERITEM_H

@@ -11,6 +11,7 @@ private :
     std::unordered_map<uint64_t, BaseUser> m_oFriendList;
 public:
     LocalUser();
+    virtual ~LocalUser() override = default;
 
     BaseUser* get_friend_by_id( uint64_t ullUserID );
     void add_firend(BaseUser&& oFriend);

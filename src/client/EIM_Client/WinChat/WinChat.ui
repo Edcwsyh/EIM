@@ -16,16 +16,6 @@
   <property name="windowTitle">
    <string/>
   </property>
-  <widget class="QListView" name="oFriendList">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>100</y>
-     <width>181</width>
-     <height>391</height>
-    </rect>
-   </property>
-  </widget>
   <widget class="QSplitter" name="splitter_3">
    <property name="geometry">
     <rect>
@@ -116,10 +106,10 @@
     </rect>
    </property>
    <property name="text">
-    <string>添加好友</string>
+    <string>查找用户</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="BtnDeleteFriend">
+  <widget class="QPushButton" name="BtnFriendRequest">
    <property name="geometry">
     <rect>
      <x>100</x>
@@ -129,7 +119,17 @@
     </rect>
    </property>
    <property name="text">
-    <string>删除好友</string>
+    <string>好友申请</string>
+   </property>
+  </widget>
+  <widget class="QListWidget" name="listFriend">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>90</y>
+     <width>191</width>
+     <height>401</height>
+    </rect>
    </property>
   </widget>
  </widget>

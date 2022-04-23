@@ -7,6 +7,7 @@
 #include "WinLogin/WinLogin.h"
 #include "WinLogin/LoginMessageHandler.h"
 #include "WinChat/ChatMessageMgr.h"
+#include "WinUser/FriendMessageMgr.h"
 #include <QMessageBox>
 
 MessageMgr::MessageMgr()
@@ -65,6 +66,9 @@ void MessageMgr::register_all_message()
     register_message(cs::CS_LOGOUT_RES, std::make_unique<cs::CSLogoutRes>()); //登录-初始化协议
     register_message(cs::CS_QUERY_FRIEND_LIST_RES, std::make_unique<cs::CSQueryFriendListRes>()); //查询好友列表协议
     register_message(cs::CS_QUERY_USER_NAME_RES, std::make_unique<cs::CSQueryUserNameRes>()); //查询好友列表协议
+    register_message(cs::CS_ADD_FRIREND_RES, std::make_unique<cs::CSAddFriendRes>()); //添加好友请求结果
+    register_message(cs::CS_ADD_FRIEND_NODIFY, std::make_unique<cs::CSAddFriendNodify>()); //添加好友请求结果
+    register_message(cs::CS_RESPOND_ADD_RES, std::make_unique<cs::CSResponAddRes>()); //同意添加好友结果
 }
 
 void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
@@ -96,6 +100,13 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
         case cs::CS_QUERY_USER_NAME_RES :
             ChatMessageMgr::Instance().handle_query_username( (cs::CSQueryUserNameRes&)(*pMessage) );
             break;
+        case cs::CS_ADD_FRIREND_RES :
+            FriendMessageMgr::Instance().handle_add_friend_result( (cs::CSAddFriendRes&)(*pMessage) );
+            break;
+        case cs::CS_ADD_FRIEND_NODIFY :
+            FriendMessageMgr::Instance().handle_add_friend_notify( (cs::CSAddFriendNodify&)(*pMessage));
+            break;
+        case cs::CS_RESPOND_ADD_RES :
         default :
             qDebug("Unsupported message, message :%u", oPkg.head().megid() );
             break;

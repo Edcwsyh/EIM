@@ -17,6 +17,7 @@ public:
         ENM_WIN_REGISTER,  //注册页面
         ENM_WIN_CHAT,  		//聊天页面
         ENM_WIN_SEARCH,     //查找用户页面
+        ENM_WIN_FRIEND_REQUEST, //好友请求窗口
         _ENM_WIN_NUM,       //窗口总数量
     };
 private:

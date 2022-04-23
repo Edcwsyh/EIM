@@ -25,7 +25,7 @@ void ChatMessageMgr::handle_query_username(const cs::CSQueryUserNameRes &oRes)
     // 将查询到的信息添加到用户列表中
     for ( auto oUser : oRes.userlist() ) {
         UserItem* newItem = new UserItem;
-        newItem->set_data( QString( oUser.account().c_str() ), QString(oUser.username().c_str()) );
+        newItem->set_data( oUser.userid(),QString( oUser.account().c_str() ), QString(oUser.username().c_str()) );
         pWinSearch->add_item_to_userlist( newItem );
     }
 }

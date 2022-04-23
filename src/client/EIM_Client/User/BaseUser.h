@@ -16,6 +16,9 @@ protected:
 
 public:
     BaseUser() = default;
+    BaseUser(BaseUser&&) = default;
+    BaseUser& operator=(BaseUser&&) = default;
+    virtual ~BaseUser() = default;
 
     uint64_t get_user_id() const noexcept { return m_ullUserID;}
     const std::string& get_account() const noexcept { return m_account; }

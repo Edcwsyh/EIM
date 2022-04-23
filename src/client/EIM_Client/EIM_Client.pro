@@ -15,11 +15,16 @@ SOURCES += \
     Mgr/SeqIDMgr.cpp \
     UI/UserItem.cpp \
     User/BaseUser.cpp \
+    User/FriendRequestListMgr.cpp \
     User/LocalUser.cpp \
     WinChat/ChatMessageMgr.cpp \
     WinChat/WinChat.cpp \
+    WinChat/WinFriendRequestList.cpp \
     WinChat/WinSearch.cpp \
     WinLogin/LoginMessageHandler.cpp \
+    WinUser/FriendMessageMgr.cpp \
+    WinUser/WinFriendRequest.cpp \
+    WinUser/WinFriendVerify.cpp \
     WinUser/WinUserInfo.cpp \
     main.cpp \
     ./WinLogin/WinLogin.cpp \
@@ -55,11 +60,17 @@ HEADERS += \
     Mgr/SeqIDMgr.h \
     UI/UserItem.h \
     User/BaseUser.h \
+    User/FriendRequest.h \
+    User/FriendRequestListMgr.h \
     User/LocalUser.h \
     WinChat/ChatMessageMgr.h \
     WinChat/WinChat.h \
+    WinChat/WinFriendRequestList.h \
     WinChat/WinSearch.h \
     WinLogin/LoginMessageHandler.h \
+    WinUser/FriendMessageMgr.h \
+    WinUser/WinFriendRequest.h \
+    WinUser/WinFriendVerify.h \
     WinUser/WinUserInfo.h
 
 QT += network
@@ -69,7 +80,10 @@ FORMS += \
    UI/UserItem.ui \
    WinChat/WinChat.ui \
    ./WinLogin/WinRegister.ui \
+   WinChat/WinFriendRequestList.ui \
    WinChat/WinSearch.ui \
+   WinUser/WinFriendRequest.ui \
+   WinUser/WinFriendVerify.ui \
    WinUser/WinUserInfo.ui
 
 INCLUDEPATH += ../../proto
