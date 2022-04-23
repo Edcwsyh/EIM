@@ -111,6 +111,12 @@ void FriendMgr::handle_respon_add_friend( User& oUser, uint32_t uSeqID, const cs
 
 // 回复添加好友实体
 int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oReq, cs::CSResponAddRes& oRes) {
+    // 先验证是否已经是好友
+    if ( oUser.is_friend( oReq.userid() ) ) {
+        LOG_ERR( "%s | They're already friends!, user id : %lu", oUser.debug_info().c_str(), oReq.userid() );
+        return ERR_ALREALY_FRIEND;
+    }
+    // 验证请求
     if ( !oUser.verify_add_friend( oReq.userid() ) ) {
         LOG_ERR( "%s | No such friend authentication information exists!, user id : %lu", 
             oUser.debug_info().c_str(), oReq.userid() );
@@ -157,7 +163,7 @@ int FriendMgr::notify_add_friend_res( User& oUser, baseproto::UserInfo* pPBUser,
         oNotify.set_allocated_userinfo( pPBUser );
     }
     oNotify.set_result( bResult );
-    oMsgMgr.send_notify( oUser.get_userid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
     if ( oNotify.has_userinfo() ) {
         oNotify.release_userinfo(); //使用完记得release
     }

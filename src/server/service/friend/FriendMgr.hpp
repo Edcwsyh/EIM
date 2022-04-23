@@ -11,6 +11,7 @@
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_friend.pb.h"
+#include "ServiceeErrorCode.h"
 #include <cstdint>
 
 namespace ss {
@@ -25,6 +26,11 @@ class User;
 class FriendMgr : public Edc::Singleton<FriendMgr> {
 //Type
 public:
+    enum ErrorCode {
+        // 好友请求已经存在
+        ERROR_FRIEND_REQUEST_ALREALY_EXIST = ServiceError::ENM_SERVICE_FRIEND_BEGIN, 
+        ERR_ALREALY_FRIEND,  //已经是好友了
+    };
     
 //Constant
 public:

@@ -41,6 +41,10 @@ void FriendActuator::handle_client_request( uint32_t uSeqID, uint32_t uMessageID
             break;
         case cs::CS_DEL_FRIEND_REQ :
             FriendMgr::instance().hanle_del_friend_req( *pUser, uSeqID, (cs::CSDelFriendReq&)oCSReq );
+            break;
+        case cs::CS_RESPOND_ADD_REQ :
+            FriendMgr::instance().handle_respon_add_friend( *pUser, uSeqID, (cs::CSResponAddReq&)oCSReq );
+            break;
         default : 
             LOG_ERR( "[%s] : Message ids are not supported, message id : %u", m_strName.c_str(), uMessageID );
             break;

@@ -295,7 +295,7 @@ void DBConvert::get_user_by_id( uint64_t ullUserID, baseproto::UserInfo& oPBUser
 void DBConvert::add_msg_to_user( baseproto::UserMessage& oMessage ) {
     // 锁定用户表
     std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
-    auto pRes = m_oUserMap.find( oMessage.source() );
+    auto pRes = m_oUserMap.find( oMessage.target() );
     if ( m_oUserMap.end() == pRes ) {
         LOG_ERR( "Description Failed to add an offline message, user not found, package : %s", 
             oMessage.ShortDebugString().c_str() );

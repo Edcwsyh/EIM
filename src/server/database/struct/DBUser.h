@@ -81,6 +81,7 @@ inline void DBUser::add_msg( baseproto::UserMessage& oMsg ) {
         return;
     }
     *pMsg = std::move( oMsg );
+    LOG_INFO( "%s | add offline msg to user : %s", account.c_str(), pMsg->ShortDebugString().c_str() );
 }
 
 }

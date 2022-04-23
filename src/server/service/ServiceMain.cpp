@@ -9,6 +9,7 @@
 #include "tools/TimedTask/TimedTask.hpp"
 #include "ServiceDispenser.hpp"
 #include "init/InitTools.hpp"
+#include "MessageMgr.hpp"
 
 class ServiceInitTools : public Edc::InitTools {
 //Type
@@ -40,6 +41,7 @@ public:
 };
 
 void ServiceInitTools::system_init_plus() const  {
+    Service::MessageMgr::instance().init();
 }
 
 int main() {

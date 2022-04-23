@@ -88,6 +88,8 @@ public:
     bool is_friend( uint64_t ullUserID ) const noexcept;
     //验证好友添加
     bool verify_add_friend( uint64_t ullUserID );
+    // 判断是否已经发送过验证信息
+    bool is_send_add_req( uint64_t ullUserID ) const noexcept { return m_oVerifyMap.count( ullUserID ); }
     //添加好友请求验证
     bool add_friend_verify_info( uint64_t ullUserID );
     // 生成一个随机验证值并返回
