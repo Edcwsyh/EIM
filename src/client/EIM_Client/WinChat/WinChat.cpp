@@ -11,12 +11,14 @@
 #include "WinChat/WinSearch.h"
 #include "WinUser/WinUserInfo.h"
 #include "WinChat/WinFriendRequestList.h"
+#include "UI/UpdatePassword.h"
 
 WinChat::WinChat(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::WinChat)
 {
     ui->setupUi(this);
+    ui->TxtCHatTips->setText("");
 }
 
 WinChat::~WinChat()
@@ -36,6 +38,9 @@ void WinChat::init_windows()
     if ( !sName.isEmpty()) {
         ui->TxtNameDisplay->setText(sName);
     }
+    for ( auto& [_, oUser] : LocalUser::Instance().get_user_list() ) {
+        add_friends( oUser );
+    }
 }
 
 void WinChat::add_friends( const BaseUser& oUser )
@@ -46,6 +51,19 @@ void WinChat::add_friends( const BaseUser& oUser )
     pBaseItem->setSizeHint( pUserItem->sizeHint() );
     ui->listFriend->addItem(pBaseItem);
     ui->listFriend->setItemWidget(pBaseItem, pUserItem);
+}
+
+void WinChat::update_friends()
+{
+    ui->listFriend->clear();
+    for ( auto& [_, oUser] : LocalUser::Instance().get_user_list() ) {
+        add_friends( oUser );
+    }
+}
+
+void WinChat::update_username()
+{
+    ui->TxtNameDisplay->setText( LocalUser::Instance().get_name().c_str() );
 }
 
 void WinChat::on_BtnLogout_clicked()
@@ -75,5 +93,42 @@ void WinChat::on_BtnFriendRequest_clicked()
 {
     WindowsMgr::Instance().open_window( WindowsMgr::ENM_WIN_FRIEND_REQUEST, std::make_unique<WinFriendRequestList>() );
     WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_FRIEND_REQUEST);
+}
+
+
+void WinChat::on_listFriend_itemClicked(QListWidgetItem *item)
+{
+    UserItem* pUserItem = dynamic_cast<UserItem*>( ui->listFriend->itemWidget( item ) );
+    if ( !pUserItem ) {
+        qDebug("There is no corresponding widget for this column");
+        return;
+    }
+    char buffer[BUFSIZ];
+    snprintf(buffer,BUFSIZ, "正在与好友[%s]进行聊天", pUserItem->get_username().toStdString().c_str() );
+    ui->TxtCHatTips->setText( buffer );
+}
+
+
+void WinChat::on_listFriend_itemDoubleClicked(QListWidgetItem *item)
+{
+    UserItem* pUserItem = dynamic_cast<UserItem*>( ui->listFriend->itemWidget( item ) );
+    if ( !pUserItem ) {
+        qDebug("There is no corresponding widget for this column");
+        return;
+    }
+    auto pWinUserInfo = new WinUserInfo;
+    pWinUserInfo->set_friendInfo( *pUserItem );
+    pWinUserInfo->show();
+}
+
+
+void WinChat::on_BtnUpdatePwd_clicked()
+{
+    auto pWinPwd = new UpdatePassword;
+    if ( !pWinPwd ) {
+        qDebug( "get modify pwd fail" );
+        return;
+    }
+    pWinPwd->show();
 }
 

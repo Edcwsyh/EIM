@@ -26,6 +26,7 @@ void WinFriendRequestList::update_request_list()
         auto pUserItem = new UserItem();
         pUserItem->set_data( oUserInfo.get_user_id(), oUserInfo.get_account().c_str(), oUserInfo.get_name().c_str() );
         pUserItem->set_verify_info( oUserInfo.get_verifyInfo() );
+        pUserItem->set_idx( oUserInfo.get_idx() );
         QListWidgetItem* pBaseItem = new QListWidgetItem;
         pBaseItem->setSizeHint( pUserItem->sizeHint() );
         ui->listRequest->addItem(pBaseItem);

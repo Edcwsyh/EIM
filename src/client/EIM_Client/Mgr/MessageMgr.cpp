@@ -69,6 +69,11 @@ void MessageMgr::register_all_message()
     register_message(cs::CS_ADD_FRIREND_RES, std::make_unique<cs::CSAddFriendRes>()); //添加好友请求结果
     register_message(cs::CS_ADD_FRIEND_NODIFY, std::make_unique<cs::CSAddFriendNodify>()); //添加好友请求结果
     register_message(cs::CS_RESPOND_ADD_RES, std::make_unique<cs::CSResponAddRes>()); //同意添加好友结果
+    register_message(cs::CS_ADD_FRIEND_RESULT_NOTIFY, std::make_unique<cs::CSAddFriendResultNotify>()); //好友请求结果
+    register_message(cs::CS_DEL_FRIEND_RES, std::make_unique<cs::CSDelFriendRes>()); //删除好友请求结果
+    register_message(cs::CS_UPDATE_FRIEND_LIST_NOTIFY, std::make_unique<cs::CSUpdateFriendListNotify>()); //好友列表变动通知
+    register_message(cs::CS_REPEAT_LOGIN_NOTIFY, std::make_unique<cs::CSRepeatLoginNotify>()); //重复登录通知
+    register_message(cs::CS_MODIFY_USER_INFO_RES, std::make_unique<cs::CSModifyUserInfoRes>()); //修改用户信息结果
 }
 
 void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
@@ -94,9 +99,6 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
         case cs::CS_USER_INIT_RES:
             LoginMessageHandler::Instance().handle_user_init_result( (cs::CSUserInitRes&)(*pMessage) );
             break;
-        case cs::CS_QUERY_FRIEND_RES :
-            LoginMessageHandler::Instance().handle_query_friend_list_result( (cs::CSQueryFriendListRes&)(*pMessage) );
-            break;
         case cs::CS_QUERY_USER_NAME_RES :
             ChatMessageMgr::Instance().handle_query_username( (cs::CSQueryUserNameRes&)(*pMessage) );
             break;
@@ -107,6 +109,26 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
             FriendMessageMgr::Instance().handle_add_friend_notify( (cs::CSAddFriendNodify&)(*pMessage));
             break;
         case cs::CS_RESPOND_ADD_RES :
+            FriendMessageMgr::Instance().handle_respon_add_friend( (cs::CSResponAddRes&)(*pMessage));
+            break;
+        case cs::CS_QUERY_FRIEND_LIST_RES:
+            FriendMessageMgr::Instance().handle_query_friend_list( (cs::CSQueryFriendListRes&)(*pMessage) );
+            break;
+        case cs::CS_ADD_FRIEND_RESULT_NOTIFY:
+            FriendMessageMgr::Instance().handle_friend_reply( (cs::CSAddFriendResultNotify&)(*pMessage) );
+            break;
+        case cs::CS_DELETE_FRIEND_RES:
+            FriendMessageMgr::Instance().handle_del_friend_result( (cs::CSDelFriendRes&)(*pMessage) );
+            break;
+        case cs::CS_UPDATE_FRIEND_LIST_NOTIFY:
+            FriendMessageMgr::Instance().handle_friend_update_notify( (cs::CSUpdateFriendListNotify&)(*pMessage) );
+            break;
+        case cs::CS_REPEAT_LOGIN_NOTIFY:
+            LoginMessageHandler::Instance().handle_repeat_login( (cs::CSRepeatLoginNotify&)(*pMessage) );
+            break;
+        case cs::CS_MODIFY_USER_INFO_RES:
+            FriendMessageMgr::Instance().handle_modify_user_result( (cs::CSModifyUserInfoRes&)(*pMessage) );
+            break;
         default :
             qDebug("Unsupported message, message :%u", oPkg.head().megid() );
             break;

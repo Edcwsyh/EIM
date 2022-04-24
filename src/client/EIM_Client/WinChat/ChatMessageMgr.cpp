@@ -15,6 +15,10 @@ ChatMessageMgr::ChatMessageMgr()
 void ChatMessageMgr::handle_query_username(const cs::CSQueryUserNameRes &oRes)
 {
     //QMessageBox::information(nullptr, QMessageBox::tr("查询用户结果"),QMessageBox::tr(oRes.DebugString().c_str()), QMessageBox::Ok, QMessageBox::Ok);
+    if ( !oRes.userlist_size() ) {
+        QMessageBox::information(nullptr, QMessageBox::tr("查找失败"),QMessageBox::tr("没有这样的用户!"), QMessageBox::Ok, QMessageBox::Ok);
+        return;
+    }
     WinSearch* pWinSearch = dynamic_cast<WinSearch*>(WindowsMgr::Instance().get_window(WindowsMgr::ENM_WIN_SEARCH));
     if (!pWinSearch) {
         QMessageBox::information(nullptr, QMessageBox::tr("系统异常"),QMessageBox::tr("获取查询用户窗口失败"), QMessageBox::Ok, QMessageBox::Ok);

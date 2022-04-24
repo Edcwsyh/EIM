@@ -14,6 +14,11 @@ void FriendRequestListMgr::add_request(FriendRequest &&oRequest) noexcept
         return;
     }
     m_oRequestList.insert( std::make_pair( oRequest.get_user_id(), std::move(oRequest) ) );
+    // 尝试同步刷新申请队列
+    auto pWinFriendList = dynamic_cast<WinFriendRequestList*>( WindowsMgr::Instance().get_window(WindowsMgr::ENM_WIN_FRIEND_REQUEST) );
+    if ( pWinFriendList ) {
+        pWinFriendList->update_request_list();
+    }
 }
 
 void FriendRequestListMgr::remove_request(uint64_t ullUserID) noexcept

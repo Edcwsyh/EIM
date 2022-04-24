@@ -24,8 +24,13 @@ public:
     void set_userinfo( const UserItem& );
     void set_userinfo( const BaseUser& );
     void set_userinfo( const LocalUser& );
+    void set_friendInfo(const UserItem&);
 
     uint64_t get_userid() const noexcept {return m_ullUserID;}
+
+    void set_btn_name( const char* name );
+private:
+    void send_del_friend_request();
 
 private slots:
     void BtnAddFriend_clicked();

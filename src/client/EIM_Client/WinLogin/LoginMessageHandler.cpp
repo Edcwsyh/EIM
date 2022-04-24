@@ -7,6 +7,8 @@
 #include "cs_enum.pb.h"
 #include "User/LocalUser.h"
 #include "WinChat/WinChat.h"
+#include "User/FriendRequest.h"
+#include "User/FriendRequestListMgr.h"
 #include "cs_friend.pb.h"
 
 LoginMessageHandler::LoginMessageHandler()
@@ -74,6 +76,18 @@ void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
         return;
     }
     *pUserList = oRes.userinfo().bindata().friendlist();
+    // 处理好友申请的消息
+    for ( auto &oMsg : oRes.userinfo().bindata().persistentmsg() ) {
+        FriendRequest oRequest;
+        oRequest.set_idx(oMsg.msgidx());
+        oRequest.set_verifyInfo( oMsg.content() ) ;
+        baseproto::UserInfo oTmpUser;
+        oTmpUser.ParseFromString( oMsg.extradata() );
+        oRequest.set_user_id( oTmpUser.userid() );
+        oRequest.set_account( oTmpUser.account() );
+        oRequest.set_name( oTmpUser.username() );
+        FriendRequestListMgr::Instance().add_request( std::move(oRequest) );
+    }
     // 若好友列表为空则不发送请求直接打开聊天窗口
     if (pUserList->empty()) {
         auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
@@ -88,7 +102,7 @@ void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
         Edc::Singleton<MessageMgr>::Instance().disconnect_global();
     } else {
         // 好友列表不为空时请求Global获取好友数据
-        Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_QUERY_GROUP_LIST_REQ, oReq);
+        Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_QUERY_FRIEND_LIST_REQ, oReq);
     }
 }
 
@@ -105,6 +119,7 @@ void LoginMessageHandler::handle_logout_result(const cs::CSLogoutRes &oRes)
     WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_REGISTER, std::make_unique<WinRegister>());
     WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_CHAT);
     WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_CHAT));
+    WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_FRIEND_REQUEST));
     WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
 }
 
@@ -120,4 +135,20 @@ void LoginMessageHandler::handle_query_friend_list_result(const cs::CSQueryFrien
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
     Edc::Singleton<MessageMgr>::Instance().disconnect_global();
+}
+
+void LoginMessageHandler::handle_repeat_login(const cs::CSRepeatLoginNotify &oRes)
+{
+    //弹出提示异地登录
+    QHostAddress oIP(oRes.address());
+    char buffer[BUFSIZ];
+    snprintf(buffer, BUFSIZ, "用户在其他设备登录,请检查密码是否泄露\n登录IP : %s", oIP.toString().toStdString().c_str());
+    QMessageBox::information(nullptr, QMessageBox::tr("用户在其他设备登录!"),QMessageBox::tr(buffer), QMessageBox::Ok, QMessageBox::Ok);
+    LocalUser::Instance().clear_data();
+    WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_LOGIN, std::make_unique<WinLogin>());
+    WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_REGISTER, std::make_unique<WinRegister>());
+    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_CHAT);
+    WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_CHAT));
+    WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_FRIEND_REQUEST));
+    WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
 }

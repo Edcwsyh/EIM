@@ -32,6 +32,7 @@ public:
     const std::vector<baseproto::UserMessage>& get_chat_history() const noexcept { return m_oChatHistory; }
 
     virtual void from_protobuf(const baseproto::UserInfo& oPBUser);
+    virtual void to_protobuf(baseproto::UserInfo& oPBUser);
 };
 
 #endif // BASEUSER_H

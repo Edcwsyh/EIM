@@ -20,6 +20,8 @@ public:
     void handle_logout_result(const cs::CSLogoutRes& oRes);
     // 处理查询好友列表协议
     void handle_query_friend_list_result(const cs::CSQueryFriendListRes& oRes);
+    // 处理重复登录
+    void handle_repeat_login(const cs::CSRepeatLoginNotify& oRes);
 };
 
 #endif // LOGINMESSAGEHANDLER_H

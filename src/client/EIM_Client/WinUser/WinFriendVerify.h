@@ -18,6 +18,7 @@ public:
     ~WinFriendVerify() override;
 
     uint64_t get_userid() const noexcept {return m_ullUserID;}
+    uint32_t get_idx() const noexcept { return m_uIdx; }
 
     virtual void closeEvent(QCloseEvent *e) override;
 
@@ -29,6 +30,7 @@ private slots:
 private:
     Ui::WinFriendVerify *ui;
     uint64_t m_ullUserID;
+    uint32_t m_uIdx;
 };
 
 #endif // WINFRIENDVERIFY_H

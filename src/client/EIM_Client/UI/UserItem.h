@@ -30,9 +30,13 @@ public:
 
     void set_data(uint64_t ullUserID, const QString& account, const QString& username){ set_userid(ullUserID),set_account(account); set_username(username);}
 
+    void set_idx(uint32_t uIdx) { m_uIdx = uIdx; }
+    uint32_t get_idx( ) const noexcept { return m_uIdx; }
+
 private:
     Ui::UserItem *ui;
     uint64_t m_ullUserID;
+    uint32_t m_uIdx;
     std::string m_verifyInfo;
 };
 

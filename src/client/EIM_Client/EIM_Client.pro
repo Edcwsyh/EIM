@@ -13,6 +13,7 @@ SOURCES += \
     Mgr/MessageMgr.cpp \
     Mgr/RulesMgr.cpp \
     Mgr/SeqIDMgr.cpp \
+    UI/UpdatePassword.cpp \
     UI/UserItem.cpp \
     User/BaseUser.cpp \
     User/FriendRequestListMgr.cpp \
@@ -58,6 +59,7 @@ HEADERS += \
     Mgr/MessageMgr.h \
     Mgr/RulesMgr.h \
     Mgr/SeqIDMgr.h \
+    UI/UpdatePassword.h \
     UI/UserItem.h \
     User/BaseUser.h \
     User/FriendRequest.h \
@@ -77,6 +79,7 @@ QT += network
 
 FORMS += \
    ./WinLogin/WinLogin.ui \
+   UI/UpdatePassword.ui \
    UI/UserItem.ui \
    WinChat/WinChat.ui \
    ./WinLogin/WinRegister.ui \
