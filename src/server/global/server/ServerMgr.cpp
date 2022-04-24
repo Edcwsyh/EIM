@@ -21,6 +21,7 @@
 #include "ss_enum.pb.h"
 #include "framework/GlobalMsgMgr.hpp"
 #include "framework/GlobalDispener.hpp"
+#include "user/GlobalUser.hpp"
 #include "user/GlobalUserMgr.hpp"
 #include "ExceptionTools.h"
 #include <algorithm>
@@ -36,6 +37,7 @@ void ServerMgr::init() noexcept {
     oActuator.register_message( ss::SS_REGIST_SERVER_REQ, std::make_unique<ss::SSRegisterServerReq>() );
     oActuator.register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
     oActuator.register_message( ss::SS_FORWARD_RES, std::make_unique<ss::SSForWardRes>() );
+    oActuator.register_message( ss::SS_SYNC_USER_DATA_REQ, std::make_unique<ss::SSSycnUserDataReq>() );
 }
 
 void ServerMgr::handle_register_req( uint32_t uSeqID, uint64_t ullSocketID, const ss::SSRegisterServerReq& oReq ) {
@@ -180,6 +182,26 @@ void ServerMgr::handle_forward_res( uint64_t ullSocketID, uint64_t uSeqID, const
 
 // 处理群聊消息转发
 void ServerMgr::handle_group_forward( baseproto::UserMessage& oMsg ) {
+}
+
+// 处理同步用户消息
+void ServerMgr::handle_sync_user_data( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSSycnUserDataReq& oReq ) 
+{
+    ss::SSSycnUserDataRes oRes;
+    int iRet = 0;
+    exception_hanle( iRet, proc_sync_user_data( oReq, oRes ) );
+    oRes.set_error( iRet );
+    GlobalMsgMgr::instance().send_message( ullSocketID, ss::SS_SYNC_USER_DATA_RES, uSeqID, oRes );
+}
+
+int ServerMgr::proc_sync_user_data( const ss::SSSycnUserDataReq& oReq, ss::SSSycnUserDataRes& oRes )
+{
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oReq.userinfo().userid() );
+    if ( !pUser ) {
+        LOG_ERR( "User not found, user id : %lu", oReq.userinfo().userid() );
+    }
+    pUser->from_protocol_modify( oReq.userinfo() );
+    return 0;
 }
 
 }

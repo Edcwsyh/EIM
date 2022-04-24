@@ -61,7 +61,6 @@ public:
     int proc_user_init( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSUserInitReq& oReq, cs::CSUserInitRes& oRes );
     // 处理同步用户状态到Global的结果
     void hanlde_sync_user_to_global_res( const ss::SSLogoutRes& oRes );
-    // 处理同步用户状态的结果
 //Static Member Function
 public:
     

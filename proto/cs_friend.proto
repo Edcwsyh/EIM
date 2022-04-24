@@ -120,3 +120,19 @@ message CSQueryFriendListRes {
     //好友列表
     repeated baseproto.UserInfo userList = 2;
 }
+
+// CS_MODIFY_USER_INFO_REQ 修改用户信息
+message CSModifyUserInfoReq {
+    enum ModifyType {
+        __MODIFY_TYPE_FIELD = 0;
+        MODIFY_USER_NAME = 1;
+        MODIFY_USER_PASSWORD = 2;
+    }
+    uint32 modifyType = 1;
+    baseproto.UserInfo UserInfo = 2;
+}
+
+// CS_MODIFY_USER_INFO_RES 修改用户信息
+message CSModifyUserInfoRes {
+    int32 error = 1;
+}

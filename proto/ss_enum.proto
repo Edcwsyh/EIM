@@ -32,6 +32,7 @@ enum SSMessageID {
     SS_QUERY_ALL_USER_REQ   = 40100; // 查询所有用户请求
     SS_UPDATE_USER_REQ      = 40101; // 保存用户数据到数据库请求
     SS_ADD_USER_REQ         = 40102; // 新增用户请求
+    SS_SYNC_USER_DATA_REQ   = 40103; //同步用户数据
     SS_QUERY_SINGLE_USER_REQ    = 40104; // 查询单个用户请求
 
     // 服务器回包
@@ -44,6 +45,7 @@ enum SSMessageID {
     SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求结果
     SS_UPDATE_USER_RES      = 50101; // 保存用户数据到数据库请结果
     SS_ADD_USER_RES         = 50102; // 新增用户结果
+    SS_SYNC_USER_DATA_RES   = 50103; //同步用户数据结果
     SS_QUERY_SINGLE_USER_RES    = 50104; // 查询单个用户请求
 
     //通知

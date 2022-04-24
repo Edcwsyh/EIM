@@ -35,4 +35,9 @@ void GlobalUser::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexce
     m_username = oCSUser.username();
 }
 
+void GlobalUser::from_protocol_modify( const baseproto::UserInfo& oCSUser ) noexcept {
+    m_password = oCSUser.passowrd();
+    m_username = oCSUser.username();
+}
+
 }

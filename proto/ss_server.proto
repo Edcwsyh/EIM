@@ -2,6 +2,8 @@ syntax="proto3";
 
 package ss;
 
+import "base_user.proto";
+
 // SS_REGISTER_SERVER_REQ 注册服务器
 message SSRegisterServerReq {
     //注册的服务器类型
@@ -22,5 +24,14 @@ message SSRegisterServerRes {
 // SS_FORWARD_RES 转发回包
 message SSForWardRes {
     int32 error = 1;
+}
 
+//SS_SYNC_USER_DATA_REQ 同步用户数据
+message SSSycnUserDataReq {
+    baseproto.UserInfo userInfo = 1;
+}
+
+//SS_SYNC_USER_DATA_RES 同步用户结果
+message SSSycnUserDataRes {
+    int32 error =1;
 }

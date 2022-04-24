@@ -71,6 +71,9 @@ public:
     void handle_forward_res( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSForWardRes& oRes );
     // 处理群聊消息转发
     void handle_group_forward( baseproto::UserMessage& oMsg );
+    // 处理同步用户消息
+    void handle_sync_user_data( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSSycnUserDataReq& oReq );
+    int proc_sync_user_data( const ss::SSSycnUserDataReq& oReq, ss::SSSycnUserDataRes& oRes );
 //Static Member Function
 public:
     

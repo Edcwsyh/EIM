@@ -52,6 +52,8 @@ public:
     void to_base_protocol(baseproto::UserInfo& oCSUser) const noexcept;
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
     virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
+    // 通过protocol修改用户对象(此接口不允许修改id和account )
+    void from_protocol_modify( const baseproto::UserInfo& oCSUser ) noexcept;
 
     //setter
 private:

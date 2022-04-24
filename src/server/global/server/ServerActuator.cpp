@@ -43,6 +43,9 @@ void ServerActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID
         case ss::SS_QUERY_USER_NAME_REQ:
             ServiceMgr::instance().handle_query_user_name( ullSocketID, uSeqID, ( ss::SSQueryUserNameReq& ) oCSReq );
             break;
+        case ss::SS_SYNC_USER_DATA_REQ:
+            ServerMgr::instance().handle_sync_user_data( ullSocketID, uSeqID, (ss::SSSycnUserDataReq&) oCSReq );
+            break;
         default : 
             LOG_ERR( "The message does not belong to the client login module, message id : %u", uMessageID );
             break;

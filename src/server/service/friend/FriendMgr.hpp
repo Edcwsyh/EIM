@@ -11,6 +11,7 @@
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_friend.pb.h"
+#include "ss_server.pb.h"
 #include "ServiceeErrorCode.h"
 #include <cstdint>
 
@@ -85,6 +86,11 @@ public:
     int proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs::CSDelFriendRes& oRes );
     // 通知好友删除
     int notify_friend_del( User& oUser, uint64_t ullUserID );
+    // 处理用户修改个人信息
+    void handle_modify_userinfo( User& oUser, uint64_t uSeqID, const cs::CSModifyUserInfoReq& oReq );
+    int proc_modify_userinfo( User& oUser, uint64_t uSeqID,  const cs::CSModifyUserInfoReq& oReq, cs::CSModifyUserInfoRes& oRes );
+    // 处理同步用户数据至Global的结果
+    void hanle_sync_user_data_result( User& oUser, uint64_t uSeqID, const ss::SSSycnUserDataRes& oRes );
 
 //Static Member Function
 public:
