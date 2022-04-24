@@ -130,6 +130,7 @@ message CSModifyUserInfoReq {
     }
     uint32 modifyType = 1;
     baseproto.UserInfo UserInfo = 2;
+    string oldPassword = 3; //旧的密码(修改密码时有效)
 }
 
 // CS_MODIFY_USER_INFO_RES 修改用户信息

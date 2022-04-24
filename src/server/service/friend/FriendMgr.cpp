@@ -248,11 +248,17 @@ void FriendMgr::handle_modify_userinfo( User& oUser, uint64_t uSeqID, const cs::
 int FriendMgr::proc_modify_userinfo( User& oUser,uint64_t uSeqID, const cs::CSModifyUserInfoReq& oReq, cs::CSModifyUserInfoRes& oRes )
 {
     // TODO 进行信息修改
+    // 要先验证密码
+    if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_PASSWORD ) {
+        if ( oReq.oldpassword() != oUser.get_password() ) {
+            LOG_ERR( "User password error, user input : %s, correct : %s", 
+                oReq.oldpassword().c_str(), oUser.get_password().c_str() );
+            return ERR_PASSWORD;
+        }
+        oUser.set_password( oReq.userinfo().passowrd() );
+    }
     if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_NAME ) {
         oUser.set_name( oReq.userinfo().username() );
-    }
-    if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_PASSWORD ) {
-        oUser.set_password( oReq.userinfo().passowrd() );
     }
 
     // 同步数据到Global
