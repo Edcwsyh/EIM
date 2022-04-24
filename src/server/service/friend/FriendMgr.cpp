@@ -146,7 +146,10 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
         // 同意的话则发送用户数据
         if ( oReq.result() ) {
             baseproto::UserInfo oPBUser;
+            oUser.add_friend( oReq.userid() );
+            LOG_INFO( "%s | add friend : %lu", oUser.debug_info().c_str(), oReq.userid() );
             oUser.to_base_protobuf( oPBUser );
+            LOG_INFO( "%s | to extradata : %s", oUser.debug_info().c_str(), oPBUser.ShortDebugString().c_str() );
             oMessage.set_extradata( oPBUser.SerializeAsString() );
         }
         
@@ -155,7 +158,7 @@ int FriendMgr::proc_respon_add_friend( User& oUser, const cs::CSResponAddReq& oR
     return 0;
 }
 
-// 通知添加好友结构
+// 通知添加好友结果
 int FriendMgr::notify_add_friend_res( User& oUser, baseproto::UserInfo* pPBUser, bool bResult ) {
     // 下发通知pUser添加好友成功通知
     cs::CSAddFriendResultNotify oNotify;
@@ -163,7 +166,7 @@ int FriendMgr::notify_add_friend_res( User& oUser, baseproto::UserInfo* pPBUser,
         oNotify.set_allocated_userinfo( pPBUser );
     }
     oNotify.set_result( bResult );
-    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_ADD_FRIEND_NODIFY, oNotify );
+    oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_ADD_FRIEND_RESULT_NOTIFY, oNotify );
     if ( oNotify.has_userinfo() ) {
         oNotify.release_userinfo(); //使用完记得release
     }
@@ -187,14 +190,14 @@ void FriendMgr::hanle_del_friend_req( User& oUser, uint64_t uSeqID, const cs::CS
 int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs::CSDelFriendRes& oRes )
 {
     if ( !oUser.is_friend( oReq.userid() ) ) {
-        LOG_ERR( "%s | The user is not a friend, user id : %lu", oReq.userid() );
+        LOG_ERR( "%s | The user is not a friend, user id : %lu", oUser.debug_info().c_str(), oReq.userid() );
         // 返回0, 存在一种情况, 两名用户同时删除对方好友, 那么后一名用户就会执行到这
         return 0;
     }
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    oUser.delete_friend( oReq.userid() );
     if ( pUser ) {
         // 用户在同一进程的情况
-        oUser.delete_friend( oReq.userid() );
         pUser->delete_friend( oUser.get_userid() );
         // 通知用户好友被删除
         return notify_friend_del( *pUser, oUser.get_userid() );
@@ -219,6 +222,7 @@ int FriendMgr::notify_friend_del( User& oUser, uint64_t ullUserID ) {
         return -1;
     }
     pPBUser->set_userid( ullUserID );
+    LOG_INFO( "Notify : { %s }", oNotify.ShortDebugString().c_str() );
     oMsgMgr.send_notify( oUser.get_socketid(), cs::CS_UPDATE_FRIEND_LIST_NOTIFY, oNotify );
     return 0;
 }

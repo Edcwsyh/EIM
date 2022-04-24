@@ -59,6 +59,8 @@ void handle_add_friend_reply( User& oUser, const baseproto::UserMessage& oMsg ) 
     } else {
         baseproto::UserInfo oPBUser;
         oPBUser.ParseFromString( oMsg.extradata() );
+        oUser.add_friend( oPBUser.userid() );
+        LOG_INFO( "%s | Add friend : %s", oPBUser.ShortDebugString().c_str() );
         FriendMgr::instance().notify_add_friend_res( oUser, &oPBUser, true );
     }
 }

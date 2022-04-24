@@ -69,6 +69,9 @@ public:
     void clear_msg_data() noexcept { m_oTmpMessageList.Clear(); }
     // 刷新临时数据到用户的二进制数据当中
     void refresh_tmp_data();
+private:
+    // 判断消息是否为持久消息
+    bool is_persistent_msg( const baseproto::UserMessage& msg );
 //Static Member Function
 public:
     

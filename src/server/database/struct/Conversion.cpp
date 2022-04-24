@@ -6,8 +6,10 @@
 */
 
 #include "base/Singleton.hpp"
+#include "base_user_message.pb.h"
 #include "log/LogMgr.hpp"
 #include "ss_database.pb.h"
+#include <algorithm>
 #define EXPAND_MY_SSQLS_STATICS
 
 #include "DBUser.h"
@@ -68,19 +70,54 @@ void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
     if ( oPBUser.has_bindata() ) {
         binData = oPBUser.bindata().SerializeAsString();
     }
+    if ( oPBUser.has_msgbindata() ) {
+        msgBinData = oPBUser.msgbindata().SerializeAsString();
+    }
 }
 
 void DBUser::refresh_tmp_data() {
-    baseproto::MsgBinData oBinData;
+    if ( !m_oTmpMessageList.messagelist_size() ) {
+        LOG_INFO( "The temporary message is empty and no action is required" );
+        return;
+    }
+    baseproto::MsgBinData oTmpData;
+    baseproto::UserBinData oBinData;
     std::string buffer;
-    msgBinData.to_string( buffer );
+    // 先反序列化数据
+    binData.to_string( buffer );
     oBinData.ParseFromString( buffer );
+    msgBinData.to_string( buffer );
+    oTmpData.ParseFromString( buffer );
+
+    for ( auto& oMsg : m_oTmpMessageList.messagelist() ) {
+        baseproto::UserMessage* pMsg = nullptr;
+        pMsg = is_persistent_msg( oMsg ) ? 
+            oBinData.add_persistentmsg() : oTmpData.add_messagelist();
+        if ( !pMsg ) {
+            LOG_ERR( "protobuf exception" );
+            continue;
+        }
+        *pMsg = std::move( oMsg );
+        if ( is_persistent_msg( oMsg ) ) {
+            pMsg->set_msgidx( oBinData.persistentmsg_size() - 1 );
+        }
+    }
+
     LOG_INFO( "%s | Old tmp data : %s", account.c_str(), oBinData.ShortDebugString().c_str() );
-    oBinData.MergeFrom( m_oTmpMessageList );
     m_oTmpMessageList.Clear();
-    binData = oBinData.SerializeAsString();
+    msgBinData = std::move( oTmpData.SerializeAsString() );
+    binData = std::move( oBinData.SerializeAsString() );
     LOG_INFO( "%s | New tmp data : %s", account.c_str(), oBinData.ShortDebugString().c_str() );
     // 重新序列化到binData之中
+}
+
+bool DBUser::is_persistent_msg( const baseproto::UserMessage& msg ) {
+    switch( msg.messagetype() ) {
+        case baseproto::UserMessage::USER_MSG_ADD_FRIEND_REQ:
+        case baseproto::UserMessage::USER_MSG_JOIN_GROUP:
+            return true;
+    }
+    return false;
 }
 
 }

@@ -91,7 +91,7 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
             oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
             return;
         }
-        pUser->to_protocol_user( *pPBUser );
+        pUser->to_protocol_and_msg( *pPBUser );
         pPBUser->clear_passowrd(); //删除密码信息
         // 将持久消息保存到用户身上
         //新增用户到UserMgr
@@ -99,11 +99,6 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
     }
     // 发送消息告知客户端登录成功
     oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
-    // 开始处理用户的离线消息
-    // 先处理持久化消息
-    for ( auto oMessage : oReq.user().bindata().persistentmsg() ) {
-        MessageMgr::instance().handle_message( oMessage );
-    }
     // 处理临时消息
     for ( auto& oMessage : oReq.user().msgbindata().messagelist() ) {
         MessageMgr::instance().handle_message( oMessage );

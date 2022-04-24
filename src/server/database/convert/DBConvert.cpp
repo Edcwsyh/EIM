@@ -218,17 +218,7 @@ void DBConvert::save_user_to_database() {
         std::shared_lock<std::shared_mutex> oLock( m_oMutexList[ENM_TABLE_USER] );
         for( auto &[_, oDBUser] : m_oUserMap ) {
             if ( oDBUser.get_update_flag() ) {
-                // 合并用户的离线数据
-                baseproto::MsgBinData oTmpMsgData;
-                std::string buffer;
-                // 先反序列化原始离线数据
-                oDBUser.msgBinData.to_string( buffer );
-                oTmpMsgData.ParseFromString( buffer );
-                // 合并离线数据
-                oTmpMsgData.MergeFrom( oDBUser.get_msg_data() );
-                // 序列化离线消息数据
-                oDBUser.msgBinData = std::move( oTmpMsgData.SerializeAsString() );
-                oDBUser.clear_msg_data(); //清空临时离线消息
+                oDBUser.refresh_tmp_data(); //刷新临时数据
 
                 oUserVec.push_back( oDBUser );
                 oDBUser.set_update_flag( false ); //重置更新标志
