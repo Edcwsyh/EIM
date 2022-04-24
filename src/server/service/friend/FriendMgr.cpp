@@ -241,7 +241,7 @@ void FriendMgr::handle_modify_userinfo( User& oUser, uint64_t uSeqID, const cs::
     );
     if ( iRetCode ) {
         oRes.set_error( iRetCode );
-        oMsgMgr.send_message( oUser.get_socketid(), uSeqID, cs::CS_MODIFY_USER_INFO_RES, oRes );
+        oMsgMgr.send_message( oUser.get_socketid(), cs::CS_MODIFY_USER_INFO_RES, uSeqID, oRes );
     }
 }
 
@@ -269,6 +269,7 @@ int FriendMgr::proc_modify_userinfo( User& oUser,uint64_t uSeqID, const cs::CSMo
         return -1;
     }
     oUser.to_base_protobuf( *pUser );
+    pUser->set_passowrd( oUser.get_password() );
     oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_SYNC_USER_DATA_REQ, uSeqID, oSSReq );
     return 0;
 }
