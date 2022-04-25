@@ -13,8 +13,16 @@
 #include "ExceptionTools.h"
 #include "framework/GlobalMsgMgr.hpp"
 #include "ss_enum.pb.h"
+#include "server/ServerActuator.hpp"
+#include <memory>
 
 namespace EIM {
+
+void ServiceMgr::init() {
+    auto& oActuator = ServerActuator::instance();
+    oActuator.register_message( ss::SS_QUERY_USER_NAME_REQ, std::make_unique<ss::SSQueryUserNameReq>() );
+}
+    
 void ServiceMgr::handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQueryUserNameReq& oReq ) 
 {
     ss::SSQueryUserNameRes oRes;
@@ -29,16 +37,17 @@ void ServiceMgr::handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, 
 
 
 int ServiceMgr::proc_query_user_name( const ss::SSQueryUserNameReq& oReq, ss::SSQueryUserNameRes& oRes ) {
-    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_account( oReq.username() );
-    if ( !pUser ) {
-        return GlobalUserError::ENM_NOT_FOUND_USER;
-    } else {
-        baseproto::UserInfo* pPBUser = oRes.add_userlist();
+    auto oUserVec = GlobalUserMgr::instance().find_form_username( oReq.username().c_str() );
+    for ( auto pUser : oUserVec ) {
+        auto pPBUser = oRes.add_userlist();
         if ( !pPBUser ) {
-            LOG_ERR( "protobuf exception!" );
-            return -1;
+            LOG_ERR( "Protobuf exception" );
+            continue;
         }
-        pUser->to_protocol_user( *pPBUser );
+        // 只返回用户ID、账号、姓名
+        pPBUser->set_userid( pUser->get_userid() );
+        pPBUser->set_account( pUser->get_account() );
+        pPBUser->set_username( pUser->get_username() );
     }
     return 0;
 }

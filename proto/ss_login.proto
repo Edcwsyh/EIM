@@ -6,6 +6,8 @@ package ss;
 message SSLoginReq {
     // 用户ID
     uint64 userid = 1;
+    // 登录的IP地址
+    uint32 ipAddress = 2;
 }
 
 // SS_LOGIN_RES 服务器登录回包
@@ -13,7 +15,7 @@ message SSLoginRes {
     // 错误码
     int32 error = 1;
     //用户初始化验证值
-    uint64 verifyKey = 2;
+    uint32 verifyKey = 2;
     // 用户ID
     uint64 userID = 3;
 }

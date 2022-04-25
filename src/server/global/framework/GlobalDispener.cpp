@@ -36,7 +36,7 @@ void GlobalDispener::disconnect( Edc::Socket& oSocket ) {
     if ( pUser ) {
         // 用户存在, 更新用户的SocketID为0
         GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
-        LOG_ERR( "%s | Set user socket id to zero", pUser->debug_info().c_str() );
+        LOG_DBG( "%s | Set user socket id to zero", pUser->debug_info().c_str() );
     }
     m_oEPollMgr.delete_event( oSocket  );
     

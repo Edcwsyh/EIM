@@ -64,6 +64,8 @@ message CSAddFriendNodify {
     baseproto.UserInfo userInfo = 1;
     //验证信息
     string verifyInfo = 2;
+    // 好友请求的Idx
+    uint32 msgIdx = 3;
 }
 
 // CS_RESPOND_ADD_REQ 回应好友添加请求
@@ -72,6 +74,8 @@ message CSResponAddReq {
     uint32 userID = 1;
     // 应答结果 ( true : 接受，false : 拒绝 )
     uint32 result = 2;
+    // 好友请求的Idx
+    uint32 msgIdx = 3;
 }
 
 // CS_RESPOND_ADD_REQ 回应好友添加结果
@@ -102,4 +106,34 @@ message CSUpdateFriendListNotify {
     }
     uint32 operateTyep = 1; //通知操作类型
     repeated baseproto.UserInfo userList = 2; //用户列表
+}
+
+// CS_QUERY_FRIEND_LIST_REQ 查询用户的好友列表
+message CSQueryFriendListReq {
+    repeated uint64 useridList = 1;
+}
+
+// CS_QUERY_FRIEND_LIST_RES 查询用户的好友列表结果
+message CSQueryFriendListRes {
+    //错误码
+    int32 error = 1;
+    //好友列表
+    repeated baseproto.UserInfo userList = 2;
+}
+
+// CS_MODIFY_USER_INFO_REQ 修改用户信息
+message CSModifyUserInfoReq {
+    enum ModifyType {
+        __MODIFY_TYPE_FIELD = 0;
+        MODIFY_USER_NAME = 1;
+        MODIFY_USER_PASSWORD = 2;
+    }
+    uint32 modifyType = 1;
+    baseproto.UserInfo UserInfo = 2;
+    string oldPassword = 3; //旧的密码(修改密码时有效)
+}
+
+// CS_MODIFY_USER_INFO_RES 修改用户信息
+message CSModifyUserInfoRes {
+    int32 error = 1;
 }

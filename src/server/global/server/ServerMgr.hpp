@@ -18,6 +18,12 @@
 #include "ss_database.pb.h"
 #include <memory>
 
+namespace ss{
+
+class SSForWardRes;
+
+}
+
 namespace EIM {
 
 class ServerMgr : public Edc::Singleton<ServerMgr> {
@@ -59,9 +65,15 @@ public:
     //测试服务器连接
     void test_server_connect( Edc::BaseServer& oServer );
     // 处理转发请求
-    void hanlde_forward_req( baseproto::UserMessage& oMsg );
+    void hanlde_forward_req( uint64_t ullSocketID, uint64_t uSeqID, baseproto::UserMessage& oMsg );
+    int proc_forward_req( uint64_t ullSocketID, uint64_t uSeqID, baseproto::UserMessage& oMsg );
+    // 处理转发结果
+    void handle_forward_res( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSForWardRes& oRes );
     // 处理群聊消息转发
     void handle_group_forward( baseproto::UserMessage& oMsg );
+    // 处理同步用户消息
+    void handle_sync_user_data( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSSycnUserDataReq& oReq );
+    int proc_sync_user_data( const ss::SSSycnUserDataReq& oReq, ss::SSSycnUserDataRes& oRes );
 //Static Member Function
 public:
     

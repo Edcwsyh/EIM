@@ -103,44 +103,18 @@ void DBMgr::handle_query_single_user( uint64_t ullSocketID, uint64_t uSeqID, con
 }
 int DBMgr::proc_query_single_user( const ss::SSQuerySingleUserReq& oReq, ss::SSQuerySingleUserRes& oRes )
 {
-    auto pUser = DBConvert::instance().get_user_by_id( oReq.userid() );
-    if ( !pUser ) {
-        LOG_ERR( "User not found, user id : %lu", oReq.userid() );
-        return -1;
-    }
     auto pPBUser = oRes.mutable_user();
     if ( !pPBUser ) {
         LOG_ERR( "Protobuf exeption" );
         return -1;
     }
-    pUser->to_protobuf( *pPBUser );
+    DBConvert::instance().get_user_by_id( oReq.userid(), *pPBUser );
     return 0;
 }
 
 void DBMgr::handle_forward_req( baseproto::UserMessage& oMsg ) {
     LOG_INFO( "Handle offline message : %s", oMsg.ShortDebugString().c_str() );
-    DBConvert::PBUserList oPBUserList;
-    auto *pPBUser = oPBUserList.Add();
-    if ( !pPBUser ) {
-        LOG_ERR( "Protobuf exception" );
-        return;
-    }
-    pPBUser->set_userid( oMsg.target() );
-    auto pMsgBinData = pPBUser->mutable_msgbindata();
-    if ( !pMsgBinData ) {
-        LOG_ERR( "Protobuf exeption" );
-        return;
-    }
-    auto pMsg = pMsgBinData->add_messagelist();
-    if ( !pMsg ) {
-        LOG_ERR( "Protobuf exception" );
-        return ;
-    }
-    *pMsg = oMsg;
-    // 调用连接器保存数据
-    DBConvert::instance().save_user( oPBUserList );
+    DBConvert::instance().add_msg_to_user( oMsg );
 }
-
-
 
 }

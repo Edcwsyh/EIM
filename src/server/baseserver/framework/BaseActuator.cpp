@@ -95,6 +95,7 @@ void BaseActuator::handle_message(const baseproto::DataHead& oPBHead, const Base
                             oPBHead.seqid(), ullSocketID, oPBHead.ShortDebugString().c_str(), oCSReq.ShortDebugString().c_str() );
                         break;
                     }
+                    LOG_INFO ( "Get seqid : %lu, data : { seqid %lu, socketid : %lu }", oPBHead.seqid(), oOldInfo.m_ullClientSeqID, oOldInfo.m_ullSocketID );
                     handle_server_result( oOldInfo.m_ullClientSeqID, oPBHead.megid(), oCSReq, oOldInfo.m_ullSocketID );
                     break;
                 }

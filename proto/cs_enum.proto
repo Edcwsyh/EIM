@@ -29,7 +29,7 @@ enum CSMessageID {
     CS_REGISTER_REQ         = 10000; // 注册请求
     CS_LOGIN_REQ            = 10001; //登录请求
     CS_LOGOUT_REQ           = 10002; //登出结果
-    CS_QUERY_FRIEND_REQ     = 10003; //获取好友列表请求
+    CS_MODIFY_USER_INFO_REQ = 10003; //修改个人信息请求
     CS_ADD_FRIREND_REQ      = 10004; //添加好友请求
     CS_RESPOND_ADD_REQ      = 10005; //添加好友回复
     CS_DELETE_FRIEND_REQ    = 10006; //删除好友请求
@@ -43,12 +43,13 @@ enum CSMessageID {
     CS_QUERY_USER_NAME_REQ  = 10014; //通过用户名查找用户
     CS_USER_INIT_REQ        = 10015; //用户初始化请求
     CS_DEL_FRIEND_REQ       = 10016; //删除好友请求
+    CS_QUERY_FRIEND_LIST_REQ  = 10017; //查询好友列表
 
     //服务器回包
     CS_REGISTER_RES         = 20000; //注册结果
     CS_LOGIN_RES            = 20001; //登录结果
     CS_LOGOUT_RES           = 20002; //登出结果
-    CS_QUERY_FRIEND_RES     = 20003; //获取好友列表结果
+    CS_MODIFY_USER_INFO_RES = 20003; //修改个人信息回包
     CS_ADD_FRIREND_RES      = 20004; //添加好友请求结果
     CS_RESPOND_ADD_RES      = 20005; //添加好友回复结果
     CS_DELETE_FRIEND_RES    = 20006; //删除好友请求结果
@@ -62,6 +63,7 @@ enum CSMessageID {
     CS_QUERY_USER_NAME_RES  = 20014; //通过用户名查找用户结果
     CS_USER_INIT_RES        = 20015; //用户初始化请求结果
     CS_DEL_FRIEND_RES       = 20016; //删除好友请求结果
+    CS_QUERY_FRIEND_LIST_RES  = 20017; //查询好友列表
     
     //服务器通知
     CS_UPDATE_FRIEND_NODIFY = 30000; //更新好友信息通知

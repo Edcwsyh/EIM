@@ -21,22 +21,24 @@
 
 namespace Service {
 
-void handle_private_chat( User& oUser, baseproto::UserMessage& oMsg ) {
+void handle_private_chat( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
     if ( oUser.get_userid() != oMsg.target() ) {
         LOG_ERR( "%s | The user is inconsistent with the message target, target : %lu", 
             oUser.debug_info().c_str(), oMsg.target() );
         return;
     }
-    if ( oUser.is_friend( oMsg.source() ) ) {
+    if ( !oUser.is_friend( oMsg.source() ) ) {
         LOG_ERR( "%s | The two users are not friends, sender : %lu, receiver : %lu", 
             oUser.debug_info().c_str(), oMsg.source(), oMsg.target() );
         return;
     }
     //TODO 此处可优化oMsg的赋值流程, 减少一次拷贝
-    ChatMgr::instance().handle_notify_chat_message( oUser, oMsg );
+    if ( bSend ) {
+        ChatMgr::instance().handle_notify_chat_message( oUser, oMsg );
+    }
 }
 
-void handle_add_friend( User& oUser, baseproto::UserMessage& oMsg ) {
+void handle_add_friend( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
     baseproto::UserInfo oPBUser;
     if ( oMsg.extradata().empty() ) {
         LOG_WAR( "%s | Extra data is null!, message : { %s }", 
@@ -44,22 +46,32 @@ void handle_add_friend( User& oUser, baseproto::UserMessage& oMsg ) {
     } else {
         oPBUser.ParseFromString( oMsg.extradata() );
     }
-    FriendMgr::instance().notify_friend_add( oUser, oPBUser, oMsg.content() );
+    if ( bSend ) {
+        FriendMgr::instance().notify_friend_add( oUser, oPBUser, oMsg.content() );
+    }
 }
 
 //处理通知好友删除
-void handle_del_friend( User& oUser, baseproto::UserMessage& oMsg ) {
-    FriendMgr::instance().notify_friend_del( oUser, oMsg.source() );
+void handle_del_friend( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
+    if ( bSend ) {
+        FriendMgr::instance().notify_friend_del( oUser, oMsg.source() );
+    }
 }
 
-
-void handle_add_friend_reply( User& oUser, baseproto::UserMessage& oMsg ) {
+//添加好友结果
+void handle_add_friend_reply( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
     if ( oMsg.extradata().empty() ) {
-        FriendMgr::instance().notify_add_friend_res( oUser, nullptr, false );
+        if ( bSend ) {
+            FriendMgr::instance().notify_add_friend_res( oUser, nullptr, false );
+        }
     } else {
         baseproto::UserInfo oPBUser;
         oPBUser.ParseFromString( oMsg.extradata() );
-        FriendMgr::instance().notify_add_friend_res( oUser, &oPBUser, true );
+        oUser.add_friend( oPBUser.userid() );
+        LOG_INFO( "%s | Add friend : %s", oPBUser.ShortDebugString().c_str() );
+        if ( bSend ) {
+            FriendMgr::instance().notify_add_friend_res( oUser, &oPBUser, true );
+        }
     }
 }
 

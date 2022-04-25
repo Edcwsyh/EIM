@@ -17,6 +17,7 @@ namespace Service {
 
 void DatabaseConnect::connect_to_database() {
     Edc::Socket oDatabaseSocket( m_uPortData, m_uIpData );
+    oDatabaseSocket.set_tcp_keep_alive(); // 开启tcp keep alive
     LOG_INFO( "start Connect to database, connect info : { %s }", 
         oDatabaseSocket.debug_info().c_str() );
     uint64_t ullSocketID = Edc::Singleton<Edc::BaseMsgMgr>::instance().get_socket_id( oDatabaseSocket );

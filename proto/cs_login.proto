@@ -29,7 +29,7 @@ message CSLoginRes {
     //错误码
     int32 error = 1;
     // 初始化验证值
-    uint64 verifyKey = 2;
+    uint32 verifyKey = 2;
     // 用户所在的服务器IP地址
     int32 address = 3;
     // 用户所在的服务器端口
@@ -57,7 +57,7 @@ message CSRepeatLoginNotify {
 // CS_USER_INIT_REQ 用户初始化请求
 message CSUserInitReq {
     uint64 userid = 1; //用户ID
-    uint64 verifyKey = 2; //验证Key( 由Gloal进程下发给客户端 )
+    uint32 verifyKey = 2; //验证Key( 由Gloal进程下发给客户端 )
 }
 
 // CS_USER_INIT_RES 用户初始化结果

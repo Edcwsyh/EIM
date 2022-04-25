@@ -12,6 +12,8 @@
 #include "base/Singleton.hpp"
 #include "DBConfMgr.hpp"
 #include "DataBaseError.h"
+#include "base_user.pb.h"
+#include "base_user_message.pb.h"
 #include "ss_database.pb.h"
 #include <mysql++/connection.h>
 #include <mysql++/mysql++.h>
@@ -59,7 +61,7 @@ private:
 private:
     mysqlpp::Connection m_connector;
     DBConfMgr m_dbConfMgr;
-    std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
+    mutable std::array<std::shared_mutex, ENM_TABLE_MAX> m_oMutexList; //共享锁列表
     //用户哈希表
     UserMap m_oUserMap;
 
@@ -85,8 +87,8 @@ public:
 
     //获取所有用户数据
     int get_all_user( PBUserList& oPBUserList ) noexcept;
-    // 通过ID查询用户
-    const DBUser* get_user_by_id( uint64_t ullUserID ) const noexcept;
+    // 通过ID查询用户, 并将用户对象转为protobuf放到oPBUser
+    void get_user_by_id( uint64_t ullUserID, baseproto::UserInfo& oPBUser ) noexcept;
     //保存用户数据
     // 该函数仅保存到缓存表当中，缓存表再定时写入数据库
     int save_user( const PBUserList& oPBUserList) ;
@@ -98,6 +100,8 @@ public:
     //入库函数
     void save_user_to_database(); //保存用户
     void save_system_to_database(); //保存系统信息
+    // 添加消息到数据库
+    void add_msg_to_user( baseproto::UserMessage& oMessage );
 
     
 //Static Member Function

@@ -40,15 +40,15 @@ void ChatMgr::handle_send_chat_info_req( User& oUser, uint64_t uSeqID, cs::CSSen
 
 // 聊天请求发送实体
 int ChatMgr::proc_send_chat_info( User& oUser, cs::CSSendChatInfoReq& oReq, cs::CSSendChatInfoRes& oRes ) {
-    if ( verify_send_chat_info( oUser, oReq.messagebody() ) ) {
+    if ( !verify_send_chat_info( oUser, oReq.messagebody() ) ) {
         return -1;
     }
     switch ( oReq.messagebody().messagetype() ) {
         case baseproto::UserMessage::USER_MSG_PRIVATE_CHAT: //私聊消息
-            return proc_send_group_chat_req( oUser, oReq, oRes );
+            return proc_send_private_chat_req( oUser, oReq, oRes );
             break;
         case baseproto::UserMessage::USER_MSG_GROUP_CHAT: //群聊消息
-            return proc_send_private_chat_req( oUser, oReq, oRes );
+            return proc_send_group_chat_req( oUser, oReq, oRes );
             break;
         default :
             LOG_ERR( "Unknown channel : %u", oReq.messagebody().messagetype() );
@@ -64,7 +64,7 @@ int ChatMgr::proc_send_private_chat_req( User& oUser, cs::CSSendChatInfoReq& oRe
     if ( pUser ) {
         // 若用户在本进程
         // 验证是否为好友关系
-        if ( UserMgr::instance().is_friend( oUser.get_userid(), oReq.messagebody().target() ) ) {
+        if ( !UserMgr::instance().is_friend( oUser.get_userid(), oReq.messagebody().target() ) ) {
             LOG_ERR( "The two users are not friends, user1 : %lu, user2 : %lu", 
                 oUser.get_userid(), oReq.messagebody().target() );
             return -1;

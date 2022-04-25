@@ -21,6 +21,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 namespace GlobalUserError {
 
@@ -76,6 +77,8 @@ public:
 
     void build_account_and_socket(); //构建账号表和Socket表
     void build_base( const GlobalDBMgr::PBUserList& oPBUserList ); //构建基础表
+
+    std::vector<const GlobalUser*> find_form_username( const char* username ) const noexcept;
 //Static Member Function
 public:
     

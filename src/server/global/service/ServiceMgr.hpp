@@ -37,6 +37,8 @@ public:
     ServiceMgr() = default;
     ~ServiceMgr() = default;
 
+    void init();
+
     void handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, const ss::SSQueryUserNameReq& oReq );
     int proc_query_user_name( const ss::SSQueryUserNameReq& oReq, ss::SSQueryUserNameRes& oRes );
 //Static Member Function

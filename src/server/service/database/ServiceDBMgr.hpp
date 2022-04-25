@@ -10,6 +10,7 @@
 
 #include "database/BaseDBMgr.hpp"
 #include "base/Singleton.hpp"
+#include "ss_database.pb.h"
 
 namespace Service {
 
@@ -35,7 +36,11 @@ public:
     ~ServiceDBMgr() = default;
     ServiceDBMgr& operator=( const ServiceDBMgr& ) = default;
 
+    void init();
+
     void save_user( const User& oUser );
+
+    void handle_save_user_res( const ss::SSUpdateUserRes& oRes );
 //Static Member Function
 public:
     

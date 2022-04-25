@@ -22,6 +22,7 @@ void MessageMgr::init() {
     register_func( PBMessage::USER_MSG_DEL_FRIEND, handle_del_friend );
     register_func( PBMessage::USER_MSG_ADD_FRIEND_REQ, handle_add_friend );
     register_func( PBMessage::USER_MSG_PRIVATE_CHAT, handle_private_chat );
+    register_func( PBMessage::USER_MSG_ADD_FRIEND_RES, handle_add_friend_reply );
 }
 
 void MessageMgr::register_func( uint32_t uMessageType, Func&& oFunc ) {
@@ -29,9 +30,10 @@ void MessageMgr::register_func( uint32_t uMessageType, Func&& oFunc ) {
     if ( !oInsertRes.second ) {
         LOG_ERR( "A registered message handler has collided, message type : %u", uMessageType );
     }
+    LOG_INFO( "register message handle func success, message id : %u", uMessageType );
 }
 
-void MessageMgr::handle_message( baseproto::UserMessage& oMsg ) {
+void MessageMgr::handle_message( const baseproto::UserMessage& oMsg, bool bSend ) {
     switch ( oMsg.messagetype() ) {
         case baseproto::UserMessage::USER_MSG_GROUP_CHAT:
         case baseproto::UserMessage::USER_MSG_JOIN_GROUP:
@@ -46,16 +48,16 @@ void MessageMgr::handle_message( baseproto::UserMessage& oMsg ) {
         LOG_ERR( "User not found, user id : %lu", oMsg.target() );
         return;
     }
-    handle_user_message( *pUser, oMsg );
+    handle_user_message( *pUser, oMsg, bSend );
 }
 
-void MessageMgr::handle_user_message( User& oUser, baseproto::UserMessage& oMsg ) {
+void MessageMgr::handle_user_message( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
     auto oTarget = m_oFuncMap.find( oMsg.messagetype() );
     if ( oTarget == m_oFuncMap.end() ) {
         LOG_ERR( "No message handler found, message type : %u", oMsg.messagetype() );
         return;
     }
-    oTarget->second( oUser, oMsg );
+    oTarget->second( oUser, oMsg, bSend );
 }
 
 }

@@ -140,4 +140,17 @@ void GlobalUserMgr::erase_user( const std::string& account ) noexcept {
     }
 }
 
+std::vector<const GlobalUser*> GlobalUserMgr::find_form_username( const char* username ) const noexcept
+{
+    std::vector<const GlobalUser*> oUserVec;
+    for ( auto& [_, pUser]: m_oUserAccountMap ) {
+        const std::string& oUsername = pUser->get_username();
+        if ( oUsername.find(username) != oUsername.npos ) {
+            // 该用户包含搜索的字符串
+            oUserVec.push_back( pUser );
+        }
+    }
+    return oUserVec;
+}
+
 }

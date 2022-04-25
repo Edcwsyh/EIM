@@ -65,8 +65,11 @@ function proto_generate() {
             #echo "no need generate ${file}"
         fi
     done
-    last_generate_time=`date '+%s'`; #当前时间戳
-    echo $last_generate_time > $PROTO_LAST_GENERATE_TIME
+    if [ ! $generate_file_num -eq 0 ]
+    then
+        last_generate_time=`date '+%s'`; #当前时间戳
+        echo $last_generate_time > $PROTO_LAST_GENERATE_TIME
+    fi
     echo -e "\e[1;32mSuccess\e[0m : The generation is complete. Generate file num : $generate_file_num";
 }
 

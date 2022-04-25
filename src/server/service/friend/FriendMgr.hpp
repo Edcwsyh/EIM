@@ -11,6 +11,8 @@
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_friend.pb.h"
+#include "ss_server.pb.h"
+#include "ServiceeErrorCode.h"
 #include <cstdint>
 
 namespace ss {
@@ -25,6 +27,12 @@ class User;
 class FriendMgr : public Edc::Singleton<FriendMgr> {
 //Type
 public:
+    enum ErrorCode {
+        // 好友请求已经存在
+        ERROR_FRIEND_REQUEST_ALREALY_EXIST = ServiceError::ENM_SERVICE_FRIEND_BEGIN, 
+        ERR_ALREALY_FRIEND,  //已经是好友了
+        ERR_PASSWORD,  //密码错误
+    };
     
 //Constant
 public:
@@ -79,6 +87,11 @@ public:
     int proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs::CSDelFriendRes& oRes );
     // 通知好友删除
     int notify_friend_del( User& oUser, uint64_t ullUserID );
+    // 处理用户修改个人信息
+    void handle_modify_userinfo( User& oUser, uint64_t uSeqID, const cs::CSModifyUserInfoReq& oReq );
+    int proc_modify_userinfo( User& oUser, uint64_t uSeqID,  const cs::CSModifyUserInfoReq& oReq, cs::CSModifyUserInfoRes& oRes );
+    // 处理同步用户数据至Global的结果
+    void hanle_sync_user_data_result( User& oUser, uint64_t uSeqID, const ss::SSSycnUserDataRes& oRes );
 
 //Static Member Function
 public:

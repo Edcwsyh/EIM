@@ -32,6 +32,9 @@ void LoginActuator::handle_server_result( uint32_t uSeqID, uint32_t uMessageID, 
         case ss::SS_QUERY_SINGLE_USER_RES :
             LoginMgr::instance().handle_query_user( ullSocketID, uSeqID, (ss::SSQuerySingleUserRes&)oCSReq );
             break;
+        case ss::SS_LOGOUT_RES:
+            LoginMgr::instance().hanlde_sync_user_to_global_res( ( const ss::SSLogoutRes& )oCSReq );
+            break;
         default : 
             LOG_ERR( "[%s] : Message ids are not supported, message id : %u", m_strName.c_str(), uMessageID );
             break;

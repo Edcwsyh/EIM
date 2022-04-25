@@ -9,6 +9,7 @@
 #define __GLOBALUSER_EDC__
 
 #include "BaseUser.hpp"
+#include "base_user.pb.h"
 #include "string"
 #include <utility>
 
@@ -31,6 +32,7 @@ protected:
     uint64_t m_ullServerID; //所在的服务器ID
     std::string m_account; //账号
     std::string m_password; //密码
+    std::string m_username; //昵称
     
 //Static Member Variables
 protected:
@@ -47,8 +49,11 @@ public:
     bool is_online() const noexcept { return m_ullServerID; }
 
     virtual std::string debug_info() const noexcept override;
+    void to_base_protocol(baseproto::UserInfo& oCSUser) const noexcept;
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept override;
     virtual void from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept override;
+    // 通过protocol修改用户对象(此接口不允许修改id和account )
+    void from_protocol_modify( const baseproto::UserInfo& oCSUser ) noexcept;
 
     //setter
 private:
@@ -60,11 +65,13 @@ public:
     void set_account( const std::string& account ) noexcept { m_account = account; };
     void set_password( std::string&& password ) noexcept { m_password = std::forward<std::string>( password ); };
     void set_password( const std::string& password ) noexcept { m_password = password; };
+    void set_username ( const std::string& username ) noexcept { m_username = username; };
     //getter
     uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
     uint64_t get_server_id() const noexcept { return m_ullServerID; };
     const std::string& get_account() const noexcept { return m_account; };
     const std::string& get_password() const noexcept { return m_password; };
+    const std::string& get_username() const noexcept { return m_username; };
 //Static Member Function
 public:
 

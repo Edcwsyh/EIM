@@ -45,6 +45,7 @@ void DBActuator::handle_server_request( uint32_t uSeqID, uint32_t uMessageID, co
             DBMgr::instance().handle_save_user_req( ullSocketID, uSeqID, 
                 dynamic_cast<const ss::SSUpdateUserReq&>( oCSReq ) );
             break;
+        //保存离线消息请求
         case ss::SS_FORWARD_REQ:
             DBMgr::instance().handle_forward_req( (baseproto::UserMessage&)oCSReq );
             break;

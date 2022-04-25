@@ -39,9 +39,26 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
     for ( uint64_t ullFriendID : m_oFriendList ) {
         pBinData->add_friendlist( ullFriendID );
     }
-    for ( uint64_t ullVerifyID : m_oVerifyMap ) {
-        pBinData->add_verifylist( ullVerifyID );
+}
+
+void User::to_protocol_and_msg( baseproto::UserInfo& oCSUser ) const {
+    to_protocol_user( oCSUser );
+    auto pBinData = oCSUser.release_bindata();
+    auto pMessageList = pBinData->mutable_persistentmsg();
+    if ( !pMessageList ) {
+        throw EdcLogException( -1, "Protocol exception!" );
     }
+    uint32_t uIdx = 0; //重新计算消息索引
+    for( auto& [_, oMessage]: m_oMessageMap ) {
+        auto pMsg = pBinData->add_persistentmsg();
+        if ( !pMsg  ) {
+            LOG_ERR( "Protobuf exception" );
+            continue;
+        }
+        *pMsg = oMessage;
+        pMsg->set_msgidx( uIdx++ );
+    }
+    oCSUser.set_allocated_bindata( pBinData );
 }
 
 //只转换基本的信息
@@ -49,6 +66,7 @@ void User::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_userid( m_ullUserID );
     oPBUser.set_account( m_sAccount );
     oPBUser.set_gender( m_bGender );
+    oPBUser.set_username( m_sName );
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
@@ -61,14 +79,12 @@ void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
     for ( uint64_t ullFriendID : oCSUser.bindata().friendlist() ) {
         if ( !add_friend( ullFriendID ) ) {
             LOG_ERR( "%s | Failed to convert user structure. Friend ids conflict, confilict id : %lu", 
-                oCSUser.ShortDebugString().c_str(), ullFriendID );
+            oCSUser.ShortDebugString().c_str(), ullFriendID );
         }
     }
-    for ( uint64_t ullVerifyID : oCSUser.bindata().verifylist() ) {
-        if ( !add_friend_verify_info( ullVerifyID ) ) {
-            LOG_ERR( "%s | Failed to add authentication information, user id : %lu", 
-                oCSUser.ShortDebugString().c_str(), ullVerifyID );
-        }
+    // 保存持久消息
+    for ( auto& oMessage : oCSUser.bindata().persistentmsg() ) {
+        m_oMessageMap.insert( std::make_pair( oMessage.msgidx(), oMessage ) );
     }
 }
 
@@ -83,5 +99,20 @@ std::string User::debug_info() const noexcept {
     return buffer;
 }
 
+bool User::verify_friend_request( uint32_t msgIdx, uint64_t ullUserID ) {
+    auto oTarget = m_oMessageMap.find( msgIdx );
+    if ( oTarget == m_oMessageMap.end() ) {
+        LOG_DBG( "%s Not verify info, msg idx : %u, userid : %u", 
+            debug_info().c_str(), msgIdx, ullUserID );
+        return false;
+    }
+    if ( oTarget->second.source() != ullUserID ) {
+        LOG_ERR( "%s | User ids do not match, userid : %lu and %lu", 
+            debug_info().c_str(), oTarget->second.source(), ullUserID );
+        return false;
+    }
+    m_oMessageMap.erase( msgIdx );
+    return true;
+}
 
 }

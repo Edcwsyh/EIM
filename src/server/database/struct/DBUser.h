@@ -8,9 +8,12 @@
 #ifndef __DBUSER_EDC__
 #define __DBUSER_EDC__
 
+#include "base_user_message.pb.h"
 #include "ssqls_header_support.h"
 #include "base_user.pb.h"
+#include "log/LogMgr.hpp"
 #include <functional>
+#include <utility>
 
 namespace DB {
 
@@ -38,6 +41,7 @@ protected:
 //Member Variables
 protected:
     bool m_bUpdate;
+    baseproto::MsgBinData m_oTmpMessageList; //临时消息队列
     
 //Static Member Variables
 protected:
@@ -53,11 +57,21 @@ public:
     DBUser& operator=( DBUser&& ) = default;
 
     void from_protobuf( const baseproto::UserInfo& oPBUser );
-    void to_protobuf( baseproto::UserInfo& oPBUser ) const ;
+    void to_protobuf( baseproto::UserInfo& oPBUser );
+    void to_base_protobuf( baseproto::UserInfo& oPBUser ) const;
     std::string debug_info() const;
 
     bool get_update_flag() const noexcept { return m_bUpdate; };
     void set_update_flag( bool bUpdate ) noexcept { m_bUpdate = bUpdate; };
+
+    void add_msg( baseproto::UserMessage& oMsg );
+    const baseproto::MsgBinData& get_msg_data() const noexcept { return m_oTmpMessageList; }
+    void clear_msg_data() noexcept { m_oTmpMessageList.Clear(); }
+    // 刷新临时数据到用户的二进制数据当中
+    void refresh_tmp_data();
+private:
+    // 判断消息是否为持久消息
+    bool is_persistent_msg( const baseproto::UserMessage& msg );
 //Static Member Function
 public:
     
@@ -65,7 +79,18 @@ public:
 
 std::string debug_info( User& oUser );
 
+inline void DBUser::add_msg( baseproto::UserMessage& oMsg ) {
+    auto pMsg = m_oTmpMessageList.add_messagelist();
+    if ( !pMsg ) {
+        LOG_ERR( "Protobuf exception" );
+        return;
+    }
+    *pMsg = std::move( oMsg );
+    LOG_INFO( "%s | add offline msg to user : %s", account.c_str(), pMsg->ShortDebugString().c_str() );
 }
+
+}
+
 
 namespace std {
 

@@ -9,6 +9,8 @@
 #define __USER_EDC__
 
 #include "base_user.pb.h"
+#include "base_user_message.pb.h"
+#include "log/LogMgr.hpp"
 #include "user/BaseUser.hpp"
 #include <cstdint>
 #include <cstdlib>
@@ -16,6 +18,8 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace Service {
 
@@ -37,7 +41,7 @@ protected:
     uint64_t    m_ullSocketID;
     mutable uint64_t    m_ullVerify; //验证值
     std::unordered_set<uint64_t> m_oFriendList; //好友列表
-    std::unordered_set<uint64_t> m_oVerifyMap; //验证队列
+    std::unordered_map<uint32_t, baseproto::UserMessage> m_oMessageMap; //持久化消息表
     
 //Static Member Variables
 protected:
@@ -63,6 +67,8 @@ public:
     uint64_t get_socketid() const noexcept { return m_ullSocketID; };
     uint64_t get_verify() const noexcept { return m_ullVerify; }
 
+    std::unordered_map<uint32_t, baseproto::UserMessage>& get_message_list() { return m_oMessageMap; }
+
     // set
     void set_account( std::string_view account ) noexcept { m_sAccount = account; };
     void set_name( std::string_view name ) noexcept { m_sName = name; };
@@ -74,6 +80,8 @@ public:
 
     //转化为协议对象
     virtual void to_protocol_user( baseproto::UserInfo& oCSUser ) const override;
+    //转化为协议对象( 包含消息 )
+    void to_protocol_and_msg( baseproto::UserInfo& oCSUser ) const;
     //只转换基本的信息
     void to_base_protobuf( baseproto::UserInfo& oPBUser ) const;
     // 从协议对象转换
@@ -87,9 +95,9 @@ public:
     //检测好友
     bool is_friend( uint64_t ullUserID ) const noexcept;
     //验证好友添加
-    bool verify_add_friend( uint64_t ullUserID );
+    bool verify_friend_request( uint32_t msgIdx,  uint64_t ullUserID );
     //添加好友请求验证
-    bool add_friend_verify_info( uint64_t ullUserID );
+    bool add_friend_verify_info( baseproto::UserMessage& oMsg );
     // 生成一个随机验证值并返回
     uint64_t generate_verify() const  noexcept;
     // 验证登录
@@ -112,16 +120,8 @@ inline void User::delete_friend( uint64_t ullUserID ) {
     m_oFriendList.erase( ullUserID );
 }
 
-inline bool User::verify_add_friend( uint64_t ullUserID ) {
-    bool bResult = m_oVerifyMap.count( ullUserID );
-    if ( bResult ) {
-        m_oVerifyMap.erase( ullUserID );
-    }
-    return bResult;
-}
-
-inline bool User::add_friend_verify_info( uint64_t ullUserID ) {
-    return m_oVerifyMap.insert( ullUserID ).second;
+inline bool User::add_friend_verify_info ( baseproto::UserMessage& oMsg ) {
+    return m_oMessageMap.insert( std::make_pair( m_oMessageMap.size(), oMsg ) ).second;
 }
 
 inline uint64_t User::generate_verify() const noexcept {

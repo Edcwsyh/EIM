@@ -12,6 +12,7 @@
 #include "base/Singleton.hpp"
 #include "base_user.pb.h"
 #include "cs_enum.pb.h"
+#include "cs_friend.pb.h"
 #include "exception/EdcBaseException.hpp"
 #include "exception/LogException.hpp"
 #include "framework/GlobalServer.hpp"
@@ -40,6 +41,7 @@ void LoginMgr::init() {
     // 注册协议
     oActuator.register_message( cs::CS_REGISTER_REQ, std::make_unique<cs::CSRegisterReq>() );
     oActuator.register_message( cs::CS_LOGIN_REQ, std::make_unique<cs::CSLoginReq>() );
+    oActuator.register_message( cs::CS_QUERY_FRIEND_LIST_REQ, std::make_unique<cs::CSQueryFriendListReq>() );
     oActuator.register_message( ss::SS_LOGIN_RES, std::make_unique<ss::SSLoginRes>() );
     oActuator.register_message( ss::SS_LOGOUT_REQ, std::make_unique<ss::SSLogoutReq>() );
     oActuator.register_message( ss::SS_LOGOUT_RES, std::make_unique<ss::SSLogoutRes>() );
@@ -122,6 +124,11 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
     }
     //判断用户是否在线，若在线，则踢下线
     if ( pUser->is_online() ) {
+        // 存在与Global的连接时直接断开旧连接
+        if ( pUser->get_socket_id() ) {
+            GlobalDispener::instance().disconnect_socketid( pUser->get_socket_id() );
+        }
+        GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
         int iRet = user_logout( uSeqID, *pUser, ullSocketID );
         if ( iRet ) {
             LOG_ERR( "%s | User offline failure, error code : %d", pUser->debug_info().c_str(), iRet );
@@ -130,7 +137,7 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
     } else {
         //若用户未在线，直接请求登录
         GlobalUserMgr::instance().update_socket_id( *pUser, ullSocketID );
-        user_login_to_service( *pUser, uSeqID );
+        user_login_to_service( *pUser, uSeqID, ullSocketID >> 32 );
     }
     return 0;
 }
@@ -142,11 +149,14 @@ int LoginMgr::proc_logout( GlobalUser& oUser, const ss::SSLogoutReq& oCSReq, ss:
     return 0;
 }
 
-int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID ) const noexcept{
+int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID, uint32_t uLoginIp ) const noexcept
+{
     ss::SSLoginReq ssReq;
     ssReq.set_userid( oUser.get_userid() );
+    ssReq.set_ipaddress( uLoginIp );
     GlobalServer& oService = GlobalServerMgr::instance().get_server(); //为用户分配一个服务器
     oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
+    LOG_INFO( "User start login to server : { %s }", oUser.debug_info().c_str() );
     // 发送登录请求到Service
     GlobalMsgMgr::instance().send_request( oUser.get_socket_id(), oService.get_socket_id(), ss::SS_LOGIN_REQ, uSeqID, ssReq );
     return 0;
@@ -180,9 +190,6 @@ void LoginMgr::handle_login_res( uint64_t uSeqID, ss::SSLoginRes& stReq ) const 
     );
     oRes.set_error( iRet );
     GlobalMsgMgr::instance().send_message( pUser->get_socket_id(), cs::CS_LOGIN_RES, uSeqID, oRes );
-    //断开用户连接
-    GlobalDispener::instance().disconnect_socketid( pUser->get_socket_id() );
-    GlobalUserMgr::instance().update_socket_id( *pUser, 0 );
 }
 
 int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stReq, 
@@ -197,6 +204,7 @@ int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stR
     stRes.set_port( pServer->get_service_port() );
     stRes.set_address( pServer->get_bin_ip() );
     stRes.set_verifykey( stReq.verifykey() );
+    stRes.set_userid( oUser.get_userid() );
     return 0;
 }
 
@@ -226,7 +234,7 @@ void LoginMgr::handle_logout_res( uint64_t uSeqID, uint64_t ullSocketID, const s
     } else {
         exception_hanle(
             iRet, 
-            user_login_to_service( *pUser, uSeqID )
+            user_login_to_service( *pUser, uSeqID, ullSocketID >> 32 )
         );
     }
     if ( iRet ) {
@@ -234,6 +242,42 @@ void LoginMgr::handle_logout_res( uint64_t uSeqID, uint64_t ullSocketID, const s
         oRes.set_error( iRet );
         GlobalMsgMgr::instance().send_message( oReq.socketid(), cs::CS_LOGIN_RES, uSeqID, oRes );
     }
+}
+
+//处理查询好友列表请求
+void LoginMgr::hanle_query_friend_req( uint64_t ullSocketID, uint64_t uSeqID, const cs::CSQueryFriendListReq& oReq ) 
+{
+    cs::CSQueryFriendListRes oRes;
+    int iRet = 0;
+    GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_socketid( ullSocketID );
+    if ( !pUser ) {
+        iRet = -1;
+    } else {
+        exception_hanle(
+            iRet, 
+            proc_query_friend_req( *pUser, oReq, oRes )
+        );
+    }
+    oRes.set_error( iRet );
+    GlobalMsgMgr::instance().send_message( ullSocketID, cs::CS_QUERY_FRIEND_LIST_RES, uSeqID, oRes );
+}
+
+int LoginMgr::proc_query_friend_req( GlobalUser& oUser, const cs::CSQueryFriendListReq& oReq, cs::CSQueryFriendListRes& oRes )
+{
+    for ( auto ullUserID : oReq.useridlist() ) {
+        GlobalUser* pFriend = GlobalUserMgr::instance().get_user_by_id( ullUserID );
+        if ( !pFriend ) {
+            LOG_ERR( "%s | User not found, user id : %lu", oUser.debug_info().c_str(), ullUserID );
+            continue;
+        }
+        auto pPBFriend = oRes.add_userlist();
+        if ( !pPBFriend ) {
+            LOG_ERR( "Protobuf exception" );
+            continue;
+        }
+        pFriend->to_base_protocol( *pPBFriend );
+    }
+    return 0;
 }
 
 }
