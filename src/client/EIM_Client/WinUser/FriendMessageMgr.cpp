@@ -6,6 +6,7 @@
 #include "Mgr/WindowsMgr.h"
 #include <QMessageBox>
 #include "Mgr/MessageMgr.h"
+#include "WinLogin/LoginMessageHandler.h"
 
 FriendMessageMgr::FriendMessageMgr()
 {
@@ -62,6 +63,16 @@ void FriendMessageMgr::handle_query_friend_list(const cs::CSQueryFriendListRes &
     // 关闭登录与注册窗口
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
     WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+    // 处理临时消息
+    {
+        auto pMsg = LocalUser::Instance().get_tmp_msg();
+        if ( pMsg ) {
+            LoginMessageHandler::Instance().proc_tmp_msg(*pMsg);
+            LocalUser::Instance().clear_tmp_msg(); //处理完后清除离线消息
+        } else {
+            qDebug( "No tmp msg");
+        }
+    }
     //关闭Global的连接
     Edc::Singleton<MessageMgr>::Instance().disconnect_global();
 }

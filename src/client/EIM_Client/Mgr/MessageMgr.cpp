@@ -74,6 +74,8 @@ void MessageMgr::register_all_message()
     register_message(cs::CS_UPDATE_FRIEND_LIST_NOTIFY, std::make_unique<cs::CSUpdateFriendListNotify>()); //好友列表变动通知
     register_message(cs::CS_REPEAT_LOGIN_NOTIFY, std::make_unique<cs::CSRepeatLoginNotify>()); //重复登录通知
     register_message(cs::CS_MODIFY_USER_INFO_RES, std::make_unique<cs::CSModifyUserInfoRes>()); //修改用户信息结果
+    register_message(cs::CS_CHAT_INFO_NODIFY, std::make_unique<cs::CSChatInfoNodify>()); //聊天消息通知
+    register_message(cs::CS_SEND_CHAT_INFO_RES, std::make_unique<cs::CSSendChatInfoRes>()); //聊天消息发送结果
 }
 
 void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
@@ -128,6 +130,12 @@ void MessageMgr::handle_message(baseproto::DataPkg &oPkg)
             break;
         case cs::CS_MODIFY_USER_INFO_RES:
             FriendMessageMgr::Instance().handle_modify_user_result( (cs::CSModifyUserInfoRes&)(*pMessage) );
+            break;
+        case cs::CS_SEND_CHAT_INFO_RES:
+            ChatMessageMgr::Instance().handle_chat_result( (cs::CSSendChatInfoRes&)(*pMessage) );
+            break;
+        case cs::CS_CHAT_INFO_NODIFY:
+            ChatMessageMgr::Instance().handle_chat_notify( (cs::CSChatInfoNodify&)(*pMessage) );
             break;
         default :
             qDebug("Unsupported message, message :%u", oPkg.head().megid() );

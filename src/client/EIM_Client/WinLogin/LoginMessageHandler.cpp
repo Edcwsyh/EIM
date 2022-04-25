@@ -98,11 +98,17 @@ void LoginMessageHandler::handle_user_init_result(const cs::CSUserInitRes &oRes)
         // 关闭登录与注册窗口
         WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
         WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
+        // 处理离线消息
+        proc_tmp_msg( oRes.userinfo().msgbindata() );
         //关闭Global的连接
         Edc::Singleton<MessageMgr>::Instance().disconnect_global();
     } else {
         // 好友列表不为空时请求Global获取好友数据
         Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_QUERY_FRIEND_LIST_REQ, oReq);
+        // 处理离线消息
+        auto pTmpMsg = std::make_unique<baseproto::MsgBinData>();
+        *pTmpMsg = oRes.userinfo().msgbindata();
+        LocalUser::Instance().set_tmp_msg( std::move( pTmpMsg ) );
     }
 }
 
@@ -123,20 +129,6 @@ void LoginMessageHandler::handle_logout_result(const cs::CSLogoutRes &oRes)
     WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
 }
 
-void LoginMessageHandler::handle_query_friend_list_result(const cs::CSQueryFriendListRes &oRes)
-{
-    qDebug("需要添加处理好友列表的代码");
-    auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
-    oWinChat.init_windows(); //初始化聊天窗口
-    //隐藏登录并打开聊天窗口
-    WindowsMgr::Instance().hide_window(WindowsMgr::ENM_WIN_LOGIN);
-    oWinChat.show();
-    // 关闭登录与注册窗口
-    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_LOGIN);
-    WindowsMgr::Instance().close_window(WindowsMgr::ENM_WIN_REGISTER);
-    Edc::Singleton<MessageMgr>::Instance().disconnect_global();
-}
-
 void LoginMessageHandler::handle_repeat_login(const cs::CSRepeatLoginNotify &oRes)
 {
     //弹出提示异地登录
@@ -151,4 +143,29 @@ void LoginMessageHandler::handle_repeat_login(const cs::CSRepeatLoginNotify &oRe
     WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_CHAT));
     WindowsMgr::Instance().close_window((WindowsMgr::ENM_WIN_FRIEND_REQUEST));
     WindowsMgr::Instance().show_window(WindowsMgr::ENM_WIN_LOGIN);
+}
+
+void LoginMessageHandler::proc_tmp_msg(const baseproto::MsgBinData& oMsgData)
+{
+    for ( auto& oMsg : oMsgData.messagelist() ) {
+        switch ( oMsg.messagetype() ) {
+            case baseproto::UserMessage::USER_MSG_PRIVATE_CHAT :
+                proc_private_chat_msg( oMsg );
+                break;
+            default:
+                qDebug( "This type of message is not currently supported, message id : %u", oMsg.messagetype() );
+                break;
+        }
+    }
+}
+
+void LoginMessageHandler::proc_private_chat_msg(const baseproto::UserMessage &oMsg)
+{
+    auto pFriend = LocalUser::Instance().get_friend_by_id( oMsg.source() );
+    if ( !pFriend ) {
+        qDebug( "No Friend, user id : %lu", oMsg.source() );
+        return;
+    }
+    ChatInfo oChatInfo( oMsg.sendtime(), oMsg.content(), pFriend->get_name() );
+    pFriend->add_chat_history( oChatInfo );
 }

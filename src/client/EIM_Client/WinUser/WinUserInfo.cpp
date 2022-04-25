@@ -115,7 +115,6 @@ void WinUserInfo::BtnConfirmModify_clicked()
         return;
     }
     pWinChat->update_username();
-    close();
 }
 
 void WinUserInfo::BtnAddFriend_clicked()

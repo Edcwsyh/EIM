@@ -3,6 +3,7 @@
 #include "User/LocalUser.h"
 #include "Mgr/StringTools.h"
 #include "cs_login.pb.h"
+#include "cs_chat.pb.h"
 #include "cs_enum.pb.h"
 #include "Mgr/MessageMgr.h"
 #include "Mgr/WindowsMgr.h"
@@ -12,13 +13,18 @@
 #include "WinUser/WinUserInfo.h"
 #include "WinChat/WinFriendRequestList.h"
 #include "UI/UpdatePassword.h"
+#include <ctime>
+#include <QDateTime>
 
 WinChat::WinChat(QWidget *parent) :
     QWidget(parent),
+    m_ullChatUserID(0),
     ui(new Ui::WinChat)
 {
     ui->setupUi(this);
     ui->TxtCHatTips->setText("");
+    ui->TxtChatHistory->setReadOnly(true);
+    ui->BtnSend->setEnabled(false);
 }
 
 WinChat::~WinChat()
@@ -66,6 +72,54 @@ void WinChat::update_username()
     ui->TxtNameDisplay->setText( LocalUser::Instance().get_name().c_str() );
 }
 
+void WinChat::add_chat_history(const baseproto::UserMessage &oMsg)
+{
+    switch( oMsg.messagetype() ) {
+        case baseproto::UserMessage::USER_MSG_PRIVATE_CHAT : //私聊
+            add_private_chat_history(oMsg);
+            break;
+        case baseproto::UserMessage::USER_MSG_GROUP_CHAT : //群聊
+            qDebug("Group chat is not supported");
+            break;
+        default:
+            qDebug("The added chat message type is not supported, message type : %u", oMsg.messagetype());
+            break;
+    }
+}
+
+void WinChat::refersh_chat_history()
+{
+    // 切换聊天记录
+    auto pUser = LocalUser::Instance().get_friend_by_id( m_ullChatUserID );
+    if ( !pUser ) {
+        qDebug( "Get friend fail, user id : %lu", m_ullChatUserID );
+        return;
+    }
+    std::string oAllChat;
+    for ( auto& oChatInfo : pUser->get_chat_history() ) {
+        oAllChat += oChatInfo.to_string();
+    }
+    ui->TxtChatHistory->clear();
+    ui->TxtChatHistory->setText( oAllChat.c_str() );
+}
+
+void WinChat::add_private_chat_history(const baseproto::UserMessage &oMsg)
+{
+    const std::string *pSenderName = nullptr;
+    BaseUser* pUser = LocalUser::Instance().get_friend_by_id( m_ullChatUserID );
+    if ( !pUser ) {
+        qDebug("get friend fail :%lu", m_ullChatUserID);
+        return;
+    }
+    if ( oMsg.source() == LocalUser::Instance().get_user_id() ) {
+        pSenderName = &LocalUser::Instance().get_name();
+    } else {
+        pSenderName = &pUser->get_name();
+    }
+    ChatInfo oChatInfo( oMsg.sendtime(), oMsg.content(), *pSenderName );
+    pUser->add_chat_history( oChatInfo );
+}
+
 void WinChat::on_BtnLogout_clicked()
 {
     cs::CSLogoutReq oReq;
@@ -106,6 +160,9 @@ void WinChat::on_listFriend_itemClicked(QListWidgetItem *item)
     char buffer[BUFSIZ];
     snprintf(buffer,BUFSIZ, "正在与好友[%s]进行聊天", pUserItem->get_username().toStdString().c_str() );
     ui->TxtCHatTips->setText( buffer );
+    m_ullChatUserID = pUserItem->get_userid();
+    refersh_chat_history(); //刷新聊天历史
+    ui->BtnSend->setEnabled(true); //开启按钮
 }
 
 
@@ -130,5 +187,26 @@ void WinChat::on_BtnUpdatePwd_clicked()
         return;
     }
     pWinPwd->show();
+}
+
+
+void WinChat::on_BtnSend_clicked()
+{
+    cs::CSSendChatInfoReq oReq;
+    auto pMsg = oReq.mutable_messagebody();
+    if ( !pMsg ) {
+        qDebug("protobuf exception, mutable msg fail");
+        return;
+    }
+    pMsg->set_source(LocalUser::Instance().get_user_id());
+    pMsg->set_sendtime( time(nullptr) );
+    pMsg->set_messagetype( baseproto::UserMessage::USER_MSG_PRIVATE_CHAT );
+    pMsg->set_target(m_ullChatUserID);
+    pMsg->set_content( ui->InMessage->toPlainText().toStdString() );
+    ui->InMessage->clear();
+    // 添加到本地聊天记录
+    add_chat_history(*pMsg);
+    refersh_chat_history();
+    Edc::Singleton<MessageMgr>::Instance().send_request_to_service( cs::CS_SEND_CHAT_INFO_REQ, oReq );
 }
 

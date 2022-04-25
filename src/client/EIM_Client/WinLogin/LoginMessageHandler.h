@@ -18,10 +18,13 @@ public:
     void handle_user_init_result(const cs::CSUserInitRes& oRes);
     // 处理退出登录结果
     void handle_logout_result(const cs::CSLogoutRes& oRes);
-    // 处理查询好友列表协议
-    void handle_query_friend_list_result(const cs::CSQueryFriendListRes& oRes);
     // 处理重复登录
     void handle_repeat_login(const cs::CSRepeatLoginNotify& oRes);
+
+    void proc_tmp_msg( const baseproto::MsgBinData& oMsgData); //处理临时消息
+private:
+    void proc_private_chat_msg( const baseproto::UserMessage& oMsg ); //处理私聊消息
+
 };
 
 #endif // LOGINMESSAGEHANDLER_H

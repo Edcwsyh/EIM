@@ -16,6 +16,7 @@ SOURCES += \
     UI/UpdatePassword.cpp \
     UI/UserItem.cpp \
     User/BaseUser.cpp \
+    User/ChatInfo.cpp \
     User/FriendRequestListMgr.cpp \
     User/LocalUser.cpp \
     WinChat/ChatMessageMgr.cpp \
@@ -62,6 +63,7 @@ HEADERS += \
     UI/UpdatePassword.h \
     UI/UserItem.h \
     User/BaseUser.h \
+    User/ChatInfo.h \
     User/FriendRequest.h \
     User/FriendRequestListMgr.h \
     User/LocalUser.h \

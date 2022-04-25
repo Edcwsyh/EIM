@@ -5,6 +5,7 @@
 #include <string>
 #include "base_user_message.pb.h"
 #include "base_user.pb.h"
+#include "ChatInfo.h"
 
 class BaseUser
 {
@@ -12,7 +13,7 @@ protected:
     uint64_t m_ullUserID;
     std::string m_account;
     std::string m_name;
-    std::vector<baseproto::UserMessage> m_oChatHistory;
+    std::vector<ChatInfo> m_oChatHistory;
 
 public:
     BaseUser() = default;
@@ -28,8 +29,8 @@ public:
     void set_account( const std::string& account ) noexcept { m_account = account; }
     void set_name(const std::string& name) noexcept { m_name = name;}
 
-    void add_chat_history( const baseproto::UserMessage& oChatInfo ) { m_oChatHistory.push_back(oChatInfo); }
-    const std::vector<baseproto::UserMessage>& get_chat_history() const noexcept { return m_oChatHistory; }
+    void add_chat_history( const ChatInfo& oChatInfo ) { m_oChatHistory.push_back(oChatInfo); }
+    const std::vector<ChatInfo>& get_chat_history() const noexcept { return m_oChatHistory; }
 
     virtual void from_protobuf(const baseproto::UserInfo& oPBUser);
     virtual void to_protobuf(baseproto::UserInfo& oPBUser);
