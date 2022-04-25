@@ -38,6 +38,7 @@ void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) {
     pMsgBinData->ParseFromString( buffer );
     msgBinData = mysqlpp::sql_blob(); //清空临时数据
     LOG_INFO( "%s | User bin data : %s", account.c_str(), pBinData->ShortDebugString().c_str() );
+    LOG_INFO( "%s | User tmp bin data : %s", account.c_str(), pMsgBinData->ShortDebugString().c_str() );
 }
 
 void DBUser::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
@@ -103,11 +104,13 @@ void DBUser::refresh_tmp_data() {
         }
     }
 
-    LOG_INFO( "%s | Old tmp data : %s", account.c_str(), oBinData.ShortDebugString().c_str() );
+    LOG_INFO( "%s | Old bin data : %s, old tmp data : %s", 
+        account.c_str(), oBinData.ShortDebugString().c_str(), oTmpData.ShortDebugString().c_str() );
     m_oTmpMessageList.Clear();
     msgBinData = std::move( oTmpData.SerializeAsString() );
     binData = std::move( oBinData.SerializeAsString() );
-    LOG_INFO( "%s | New tmp data : %s", account.c_str(), oBinData.ShortDebugString().c_str() );
+    LOG_INFO( "%s | New bin data : %s, old tmp data : %s", 
+        account.c_str(), oBinData.ShortDebugString().c_str(), oTmpData.ShortDebugString().c_str() );
     // 重新序列化到binData之中
 }
 

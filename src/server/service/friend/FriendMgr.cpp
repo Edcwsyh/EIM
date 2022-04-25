@@ -45,6 +45,7 @@ void FriendMgr::handle_add_friend( User& oUser, uint32_t uSeqID, const cs::CSAdd
         iRetCode, 
         proc_add_friend( oUser, oReq, oRes )
     );
+    oRes.set_error( iRetCode );
     oMsgMgr.send_message( oUser.get_socketid(), cs::CS_ADD_FRIREND_RES, uSeqID, oRes );
 }
 
@@ -54,6 +55,7 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
     if ( oUser.is_friend( oReq.userid() ) ) {
         LOG_ERR( "%s | Failed to add a friend because the user is already a friend, userid : %lu", 
             oUser.debug_info().c_str(), oReq.userid() );
+        return ERR_ALREALY_FRIEND;
     }
     // 先转化基本信息
     baseproto::UserInfo oPBUser;

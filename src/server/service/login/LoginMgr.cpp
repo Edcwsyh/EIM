@@ -84,25 +84,24 @@ void LoginMgr::handle_query_user( uint64_t ullSocketID, uint64_t uSeqID, ss::SSQ
         auto pUser = std::make_unique<User>();
         pUser->from_protocol_user( oReq.user() );
         pUser->set_socketid( ullSocketID ); //绑定用户的SocketID
-        auto pPBUser = oRes.mutable_userinfo();
+        auto pPBUser = oReq.release_user();
         if ( !pPBUser ) {
             LOG_ERR( "Protobuf exception" );
             oRes.set_error( -1 );
             oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
             return;
         }
-        pUser->to_protocol_and_msg( *pPBUser );
         pPBUser->clear_passowrd(); //删除密码信息
-        // 将持久消息保存到用户身上
+        oRes.set_allocated_userinfo( pPBUser ); //设置到Res中
+        // 处理临时消息
+        for ( auto& oMessage : oRes.userinfo().msgbindata().messagelist() ) {
+            MessageMgr::instance().handle_user_message( *pUser,  oMessage, false ); //处理但不发送消息
+        }
         //新增用户到UserMgr
         UserMgr::instance().insert_user( std::move( pUser ) );
     }
     // 发送消息告知客户端登录成功
     oMsgMgr.send_message( ullSocketID, cs::CS_USER_INIT_RES, uSeqID, oRes );
-    // 处理临时消息
-    for ( auto& oMessage : oReq.user().msgbindata().messagelist() ) {
-        MessageMgr::instance().handle_message( oMessage );
-    }
 }
 
 // 处理客户端退出登录请求

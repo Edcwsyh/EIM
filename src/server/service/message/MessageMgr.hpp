@@ -23,7 +23,7 @@ class User;
 class MessageMgr : public Edc::Singleton<MessageMgr> {
 //Type
 public:
-    typedef std::function<void( User& oUser, const baseproto::UserMessage& oMsg )> Func;
+    typedef std::function<void( User& oUser, const baseproto::UserMessage& oMsg, bool bSend )> Func;
     
 //Constant
 public:
@@ -43,8 +43,8 @@ public:
     void init() ;
 
     void register_func( uint32_t uMessageType, Func&& oFunc );
-    void handle_message( const baseproto::UserMessage& oMsg );
-    void handle_user_message( User& oUser, const baseproto::UserMessage& oMsg );
+    void handle_message( const baseproto::UserMessage& oMsg, bool bSend = true );
+    void handle_user_message( User& oUser, const baseproto::UserMessage& oMsg, bool bSend = true );
 private :
 //Static Member Function
 public:

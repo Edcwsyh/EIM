@@ -33,7 +33,7 @@ void MessageMgr::register_func( uint32_t uMessageType, Func&& oFunc ) {
     LOG_INFO( "register message handle func success, message id : %u", uMessageType );
 }
 
-void MessageMgr::handle_message( const baseproto::UserMessage& oMsg ) {
+void MessageMgr::handle_message( const baseproto::UserMessage& oMsg, bool bSend ) {
     switch ( oMsg.messagetype() ) {
         case baseproto::UserMessage::USER_MSG_GROUP_CHAT:
         case baseproto::UserMessage::USER_MSG_JOIN_GROUP:
@@ -48,16 +48,16 @@ void MessageMgr::handle_message( const baseproto::UserMessage& oMsg ) {
         LOG_ERR( "User not found, user id : %lu", oMsg.target() );
         return;
     }
-    handle_user_message( *pUser, oMsg );
+    handle_user_message( *pUser, oMsg, bSend );
 }
 
-void MessageMgr::handle_user_message( User& oUser, const baseproto::UserMessage& oMsg ) {
+void MessageMgr::handle_user_message( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
     auto oTarget = m_oFuncMap.find( oMsg.messagetype() );
     if ( oTarget == m_oFuncMap.end() ) {
         LOG_ERR( "No message handler found, message type : %u", oMsg.messagetype() );
         return;
     }
-    oTarget->second( oUser, oMsg );
+    oTarget->second( oUser, oMsg, bSend );
 }
 
 }
