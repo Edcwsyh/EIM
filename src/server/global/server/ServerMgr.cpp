@@ -148,10 +148,12 @@ void ServerMgr::hanlde_forward_req( uint64_t ullSocketID, uint64_t uSeqID, basep
 
 int ServerMgr::proc_forward_req( uint64_t ullSocketID, uint64_t uSeqID,  baseproto::UserMessage& oMsg ) {
     switch ( oMsg.messagetype() ) {
-        // 群聊的消息
+        // 群聊消息预留扩展
         case ForwardMsg::USER_MSG_GROUP_CHAT:
         case ForwardMsg::USER_MSG_JOIN_GROUP:
             handle_group_forward( oMsg );
+            return 0;
+        default: break;
     }
     GlobalUser* pUser = GlobalUserMgr::instance().get_user_by_id( oMsg.target() );
     if ( !pUser ) {

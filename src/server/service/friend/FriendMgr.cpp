@@ -24,6 +24,7 @@
 #include "ExceptionTools.h"
 #include "FriendActuator.hpp"
 #include "ss_server.pb.h"
+#include "MessageMgr.hpp"
 
 namespace Service {
 
@@ -61,6 +62,7 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
     baseproto::UserInfo oPBUser;
     oUser.to_base_protobuf( oPBUser );
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
+    // 构造一个好友请求消息
     baseproto::UserMessage oMsg;
     oMsg.set_target( oReq.userid() );
     oMsg.set_source( oUser.get_userid() );
@@ -68,13 +70,10 @@ int FriendMgr::proc_add_friend( User& oUser, const cs::CSAddFriendReq& oReq, cs:
     oMsg.set_content( oReq.verifyinfo() );
     oMsg.set_extradata( oPBUser.SerializeAsString() ); //将用户数据存放到消息包的额外数据中
     if ( pUser ) {
-        //用户在同一进程的情况
-        //添加用户验证信息
-        //给用户新增好友申请
-        notify_friend_add( *pUser, oPBUser, oReq.verifyinfo() );
-        pUser->add_friend_verify_info( oMsg );
+        //用户在同一进程的情况, 直接调用消息模块进行处理
+        MessageMgr::instance().handle_user_message( *pUser, oMsg );
     } else {
-        // 转发到Global
+        // 用户不在线或离线, 转给Global处理
         oMsgMgr.send_request( oUser.get_socketid(), GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMsg );
     }
     return 0;
@@ -201,17 +200,16 @@ int FriendMgr::proc_del_friend( User& oUser, const cs::CSDelFriendReq& oReq, cs:
     }
     User* pUser = UserMgr::instance().get_user_by_id( oReq.userid() );
     oUser.delete_friend( oReq.userid() );
+    // 构造一个用户删除消息
+    baseproto::UserMessage oMessage;
+    oMessage.set_target( oReq.userid() );
+    oMessage.set_source( oUser.get_userid() );
+    oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
     if ( pUser ) {
-        // 用户在同一进程的情况
-        pUser->delete_friend( oUser.get_userid() );
-        // 通知用户好友被删除
-        return notify_friend_del( *pUser, oUser.get_userid() );
+        // 用户在同一进程的情况, 调用消息模块进行处理
+        MessageMgr::instance().handle_user_message( *pUser, oMessage );
     } else {
-        // 用户不在线或不在本进程
-        baseproto::UserMessage oMessage;
-        oMessage.set_target( oReq.userid() );
-        oMessage.set_source( oUser.get_userid() );
-        oMessage.set_messagetype( baseproto::UserMessage::USER_MSG_DEL_FRIEND );
+        // 用户不在线或不在本进程, 转发到Global
         oMsgMgr.send_request( oUser.get_socketid(),  GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oMessage );
     }
     return 0;

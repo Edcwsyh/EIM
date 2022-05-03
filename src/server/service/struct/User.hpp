@@ -97,7 +97,7 @@ public:
     //验证好友添加
     bool verify_friend_request( uint32_t msgIdx,  uint64_t ullUserID );
     //添加好友请求验证
-    bool add_friend_verify_info( baseproto::UserMessage& oMsg );
+    bool add_friend_verify_info( const baseproto::UserMessage& oMsg );
     // 生成一个随机验证值并返回
     uint64_t generate_verify() const  noexcept;
     // 验证登录
@@ -120,7 +120,7 @@ inline void User::delete_friend( uint64_t ullUserID ) {
     m_oFriendList.erase( ullUserID );
 }
 
-inline bool User::add_friend_verify_info ( baseproto::UserMessage& oMsg ) {
+inline bool User::add_friend_verify_info ( const baseproto::UserMessage& oMsg ) {
     return m_oMessageMap.insert( std::make_pair( m_oMessageMap.size(), oMsg ) ).second;
 }
 

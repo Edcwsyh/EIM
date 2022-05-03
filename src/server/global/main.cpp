@@ -27,6 +27,6 @@ int main( int argc, char** argv ) {
         std::cout << e.what() << std::endl;
         return EXIT_FAILURE;
     }
-    EIM::GlobalDispener::instance().run();
+    EIM::GlobalDispener::instance().run(); //运行分发器
     return EXIT_SUCCESS;
 }

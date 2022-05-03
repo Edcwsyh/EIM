@@ -39,6 +39,7 @@ void handle_private_chat( User& oUser, const baseproto::UserMessage& oMsg, bool 
 }
 
 void handle_add_friend( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
+    oUser.add_friend_verify_info( oMsg );
     baseproto::UserInfo oPBUser;
     if ( oMsg.extradata().empty() ) {
         LOG_WAR( "%s | Extra data is null!, message : { %s }", 
@@ -53,6 +54,7 @@ void handle_add_friend( User& oUser, const baseproto::UserMessage& oMsg, bool bS
 
 //处理通知好友删除
 void handle_del_friend( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
+    oUser.delete_friend( oMsg.source() );
     if ( bSend ) {
         FriendMgr::instance().notify_friend_del( oUser, oMsg.source() );
     }

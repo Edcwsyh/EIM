@@ -17,6 +17,7 @@ typedef baseproto::UserMessage PBMessage;
 
 namespace Service {
 
+//初始化
 void MessageMgr::init() {
     Func func;
     register_func( PBMessage::USER_MSG_DEL_FRIEND, handle_del_friend );
@@ -25,6 +26,7 @@ void MessageMgr::init() {
     register_func( PBMessage::USER_MSG_ADD_FRIEND_RES, handle_add_friend_reply );
 }
 
+//注册消息处理函数
 void MessageMgr::register_func( uint32_t uMessageType, Func&& oFunc ) {
     auto oInsertRes = m_oFuncMap.emplace( uMessageType, std::move( oFunc ) );
     if ( !oInsertRes.second ) {
@@ -52,11 +54,13 @@ void MessageMgr::handle_message( const baseproto::UserMessage& oMsg, bool bSend 
 }
 
 void MessageMgr::handle_user_message( User& oUser, const baseproto::UserMessage& oMsg, bool bSend ) {
+    // 根据消息类型找到对应的处理函数
     auto oTarget = m_oFuncMap.find( oMsg.messagetype() );
     if ( oTarget == m_oFuncMap.end() ) {
         LOG_ERR( "No message handler found, message type : %u", oMsg.messagetype() );
         return;
     }
+    // 调用函数处理消息
     oTarget->second( oUser, oMsg, bSend );
 }
 

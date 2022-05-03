@@ -16,6 +16,7 @@
 #include "log/LogMgr.hpp"
 #include "ChatActuator.hpp"
 #include "GlobalConnect.hpp"
+#include "MessageMgr.hpp"
 #include "ss_enum.pb.h"
 #include <algorithm>
 #include <memory>
@@ -63,16 +64,10 @@ int ChatMgr::proc_send_private_chat_req( User& oUser, cs::CSSendChatInfoReq& oRe
     User* pUser = UserMgr::instance().get_user_by_id( oReq.messagebody().target() );
     if ( pUser ) {
         // 若用户在本进程
-        // 验证是否为好友关系
-        if ( !UserMgr::instance().is_friend( oUser.get_userid(), oReq.messagebody().target() ) ) {
-            LOG_ERR( "The two users are not friends, user1 : %lu, user2 : %lu", 
-                oUser.get_userid(), oReq.messagebody().target() );
-            return -1;
-        }
-        //下发聊天消息通知
-        handle_notify_chat_message( *pUser, oReq.release_messagebody() );
+        //调用消息处理模块进行处理
+        MessageMgr::instance().handle_user_message( *pUser, oReq.messagebody() );
     } else {
-        // 用户未在线或不在本进程, 转发到Global
+        // 用户未在线或不在本进程, 将消息转发至Global
         oMsgMgr.send_request( oUser.get_socketid(),  GlobalConnect::instance().get_socket_id(), ss::SS_FORWARD_REQ, 0, oReq.messagebody() );
     }
     return 0;

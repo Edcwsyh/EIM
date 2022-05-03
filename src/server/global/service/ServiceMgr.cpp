@@ -37,6 +37,7 @@ void ServiceMgr::handle_query_user_name( uint64_t ullSocketID, uint64_t uSeqID, 
 
 
 int ServiceMgr::proc_query_user_name( const ss::SSQueryUserNameReq& oReq, ss::SSQueryUserNameRes& oRes ) {
+    //找出符合条件的用户
     auto oUserVec = GlobalUserMgr::instance().find_form_username( oReq.username().c_str() );
     for ( auto pUser : oUserVec ) {
         auto pPBUser = oRes.add_userlist();
