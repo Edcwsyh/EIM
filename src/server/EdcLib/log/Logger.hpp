@@ -37,7 +37,7 @@ public:
 public :
     static constexpr size_t SIZE_BUF = 64;
     static constexpr size_t SIZE_FMT_BUF = 1024;
-    static constexpr const char* TIME_FMT = "[%Y-%m_%d %H:%M:%S] : ";
+    static constexpr const char* TIME_FMT = "[%Y-%m-%d %H:%M:%S] : ";
 
 //Member Variables
 private:

@@ -44,6 +44,7 @@ enum CSMessageID {
     CS_USER_INIT_REQ        = 10015; //用户初始化请求
     CS_DEL_FRIEND_REQ       = 10016; //删除好友请求
     CS_QUERY_FRIEND_LIST_REQ  = 10017; //查询好友列表
+    CS_GET_ENTRY_INFO_REQ   = 10018; //查询加密信息
 
     //服务器回包
     CS_REGISTER_RES         = 20000; //注册结果
@@ -64,6 +65,7 @@ enum CSMessageID {
     CS_USER_INIT_RES        = 20015; //用户初始化请求结果
     CS_DEL_FRIEND_RES       = 20016; //删除好友请求结果
     CS_QUERY_FRIEND_LIST_RES  = 20017; //查询好友列表
+    CS_GET_ENTRY_INFO_RES   = 20018; //查询加密信息
     
     //服务器通知
     CS_UPDATE_FRIEND_NODIFY = 30000; //更新好友信息通知

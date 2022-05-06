@@ -28,6 +28,8 @@ enum SSMessageID {
     SS_REGIST_SERVER_REQ    = 40002; //注册服务器
     SS_QUERY_USER_NAME_REQ  = 40003; //查询用户
     SS_FORWARD_REQ          = 40004; // 转发协议
+    SS_GET_ENCRYPT_INFO_REQ = 40005; //查询加密信息请求
+
     // 数据库相关
     SS_QUERY_ALL_USER_REQ   = 40100; // 查询所有用户请求
     SS_UPDATE_USER_REQ      = 40101; // 保存用户数据到数据库请求
@@ -41,6 +43,7 @@ enum SSMessageID {
     SS_REGIST_SERVER_RES    = 50002; //注册服务器回包
     SS_QUERY_USER_NAME_RES  = 50003; // 查询用户结果
     SS_FORWARD_RES          = 50004; // 转发协议结果
+    SS_GET_ENCRYPT_INFO_RES = 50005; //查询加密信息请求
     // 数据库相关
     SS_QUERY_ALL_USER_RES   = 50100; // 查询所有用户请求结果
     SS_UPDATE_USER_RES      = 50101; // 保存用户数据到数据库请结果

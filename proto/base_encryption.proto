@@ -1,0 +1,22 @@
+syntax="proto3";
+
+package baseproto;
+
+message EncryptionInfo {
+    enum EncrytionType {
+        ENCRYPT_NULL = 0;
+        ENCRYPT_MD5 = 1;
+    }
+    uint32 encryptType = 1; //加密类型
+    bytes secretKey = 2; //密钥
+}
+
+// 查询加密信息请求
+message BaseGetEncryptionInfoReq {
+    
+}
+
+// 查询加密信息结果
+message BaseGetEncryptionInfoRes {
+    repeated EncryptionInfo encryptionInfo = 1;
+}
