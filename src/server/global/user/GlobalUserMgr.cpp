@@ -16,6 +16,9 @@
 namespace EIM {
 
 void GlobalUserMgr::init() {
+    m_oUserSocketMap.clear();
+    m_oUserAccountMap.clear();
+    m_oUserMap.clear();
     GlobalDBMgr::instance().query_all_user();
 }
 
@@ -24,7 +27,7 @@ void GlobalUserMgr::build_base( const GlobalDBMgr::PBUserList& oPBUserList ) {
         auto pUser = std::make_unique<GlobalUser>();
         pUser->from_protocol_user( oUser );
         auto oInsertRes = m_oUserMap.emplace( pUser->get_userid(), std::move( pUser ) );
-        if ( oInsertRes.second ) {
+        if ( !oInsertRes.second ) {
             LOG_ERR( "A conflict occurred while building a hash table, user id : %lu, insert : %s, exits : %s", 
                 oUser.userid(), oUser.ShortDebugString().c_str(), 
                 oInsertRes.first->second->debug_info().c_str() 
@@ -43,14 +46,16 @@ void GlobalUserMgr::build_account_and_socket() {
         auto oAccountRes = 
             m_oUserAccountMap.insert( std::make_pair( pGlobalUser->get_account(), pGlobalUser ) );
         if ( !oAccountRes.second ) {
-            LOG_ERR( "A conflict occurred while inserting the account hash table, account : %s", 
+            LOG_ERR( "A conflict occurred while inserting the account hash table, account : %llu", 
                 pGlobalUser->get_account().c_str() );
         }
-        auto oSocketRes = 
-            m_oUserSocketMap.insert( std::make_pair( pGlobalUser->get_socket_id(), pGlobalUser ) );
-        if ( !oSocketRes.second ) {
-            LOG_ERR( "A conflict occurred while inserting the socket hash table, socket id : %s", 
-                pGlobalUser->get_socket_id() );
+        if ( pGlobalUser->get_socket_id() ) {
+            auto oSocketRes = 
+                m_oUserSocketMap.insert( std::make_pair( pGlobalUser->get_socket_id(), pGlobalUser ) );
+            if ( !oSocketRes.second ) {
+                LOG_ERR( "A conflict occurred while inserting the socket hash table, socket id : %llu", 
+                    pGlobalUser->get_socket_id() );
+            }
         }
     }
 }
