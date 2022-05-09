@@ -53,6 +53,9 @@ void WinChat::add_friends( const BaseUser& oUser )
 {
     auto pUserItem = new UserItem;
     pUserItem->set_data(oUser.get_user_id(), oUser.get_account().c_str(), oUser.get_name().c_str());
+    pUserItem->set_birthday( oUser.get_birthday() );
+    pUserItem->set_gender( oUser.get_gender() );
+    qDebug("friend birthday : %lu", pUserItem->get_birthday() );
     QListWidgetItem* pBaseItem = new QListWidgetItem;
     pBaseItem->setSizeHint( pUserItem->sizeHint() );
     ui->listFriend->addItem(pBaseItem);
@@ -173,6 +176,7 @@ void WinChat::on_listFriend_itemDoubleClicked(QListWidgetItem *item)
         qDebug("There is no corresponding widget for this column");
         return;
     }
+    BaseUser* oFriend = LocalUser::Instance().get_friend_by_id( pUserItem->get_userid() );
     auto pWinUserInfo = new WinUserInfo;
     pWinUserInfo->set_friendInfo( *pUserItem );
     pWinUserInfo->show();

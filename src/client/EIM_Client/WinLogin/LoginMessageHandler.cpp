@@ -152,6 +152,18 @@ void LoginMessageHandler::proc_tmp_msg(const baseproto::MsgBinData& oMsgData)
             case baseproto::UserMessage::USER_MSG_PRIVATE_CHAT :
                 proc_private_chat_msg( oMsg );
                 break;
+            case baseproto::UserMessage::USER_MSG_ADD_FRIEND_RES :
+            {
+                baseproto::UserInfo oUser;
+                oUser.ParseFromString( oMsg.extradata() );
+                BaseUser oFriend;
+                oFriend.from_protobuf( oUser );
+                LocalUser::Instance().add_firend( std::move(oFriend) );
+                break;
+            }
+            case baseproto::UserMessage::USER_MSG_DEL_FRIEND :
+                LocalUser::Instance().del_friend( oMsg.source() );
+                break;
             default:
                 qDebug( "This type of message is not currently supported, message id : %u", oMsg.messagetype() );
                 break;

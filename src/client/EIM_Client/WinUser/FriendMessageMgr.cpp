@@ -50,9 +50,7 @@ void FriendMessageMgr::handle_query_friend_list(const cs::CSQueryFriendListRes &
     }
     for ( auto &oUser : oRes.userlist()) {
         BaseUser oFriend;
-        oFriend.set_user_id( oUser.userid() );
-        oFriend.set_account( oUser.account() );
-        oFriend.set_name( oUser.username() );
+        oFriend.from_protobuf( oUser );
         LocalUser::Instance().add_firend( std::move(oFriend) );
     }
     auto& oWinChat = dynamic_cast<WinChat&>( WindowsMgr::Instance().open_window(WindowsMgr::ENM_WIN_CHAT, std::make_unique<WinChat>() ) );
@@ -81,9 +79,7 @@ void FriendMessageMgr::handle_friend_reply(const cs::CSAddFriendResultNotify &oR
 {
     if ( oRes.result() ) {
         BaseUser oFriend;
-        oFriend.set_user_id( oRes.userinfo().userid() );
-        oFriend.set_account( oRes.userinfo().account() );
-        oFriend.set_name( oRes.userinfo().username() );
+        oFriend.from_protobuf( oRes.userinfo() );
         LocalUser::Instance().add_firend( std::move(oFriend) );
         char buffer[BUFSIZ];
         snprintf( buffer, BUFSIZ, "成功添加好友 :%s", oRes.userinfo().username().c_str() );

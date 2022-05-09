@@ -7,6 +7,7 @@
 #include "Mgr/MessageMgr.h"
 #include "Mgr/RulesMgr.h"
 #include <QMessageBox>
+#include <QMouseEvent>
 
 WinRegister::WinRegister(QWidget *parent) :
     QWidget(parent),
@@ -15,6 +16,7 @@ WinRegister::WinRegister(QWidget *parent) :
     ui->setupUi(this);
     ui->InPwd->setEchoMode(QLineEdit::Password);
     ui->InConfirmPwd->setEchoMode(QLineEdit::Password);
+    ui->InBirthday->setCalendarPopup(true);
 }
 
 WinRegister::~WinRegister()
@@ -45,6 +47,12 @@ void WinRegister::on_BtnRegister_clicked()
     std::string sPwd = ui->InPwd->text().toStdString();
     std::string sConfirmPwd = ui->InConfirmPwd->text().toStdString();
     std::string sName = ui->InName->text().toStdString();
+    uint8_t uGender = baseproto::UserInfo::USER_GENDER_UNKNOW;
+    if ( "男" == ui->InGender->currentText() ) {
+        uGender = baseproto::UserInfo::USER_GENDER_BOY;
+    } else if ( "女" == ui->InGender->currentText() ) {
+        uGender = baseproto::UserInfo::USER_GENDER_GIRL;
+    }
     if ( !RulesMgr::Instance().check_username( sUsername.c_str() ) ) {
         qDebug("register : The user name is invalid :%s ", sUsername.c_str() );
         QMessageBox::information(this, tr("注册失败"),tr("用户名只能包含字母、数字或下划线，长度在4到16，首字母必须大写"), QMessageBox::Ok, QMessageBox::Ok);
@@ -69,9 +77,11 @@ void WinRegister::on_BtnRegister_clicked()
     if ( !pPBUser ) {
         qDebug("Protobuf exception");
     }
-    pPBUser->set_account(std::move(sUsername));
-    pPBUser->set_passowrd(std::move(sPwd));
-    pPBUser->set_username(std::move(sName));
+    pPBUser->set_account(std::move(sUsername)); //设置账号名
+    pPBUser->set_passowrd(std::move(sPwd)); //设置密码
+    pPBUser->set_username(std::move(sName)); //设置密码
+    pPBUser->set_birthday( (uint64_t)ui->InBirthday->dateTime().toMSecsSinceEpoch() ); //生日时间戳
+    pPBUser->set_gender( uGender );
     qDebug("register info : %s", oReq.ShortDebugString().c_str() );
     Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_REGISTER_REQ, oReq);
 }

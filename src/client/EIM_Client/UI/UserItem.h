@@ -32,12 +32,19 @@ public:
 
     void set_idx(uint32_t uIdx) { m_uIdx = uIdx; }
     uint32_t get_idx( ) const noexcept { return m_uIdx; }
+    void set_birthday( uint64_t birthday ) {m_birthday = birthday;}
+    uint64_t get_birthday( ) const noexcept { return m_birthday; }
+
+    void set_gender( uint8_t  gender ) { m_gender = gender; }
+    uint8_t get_gender() const noexcept { return m_gender; }
 
 private:
     Ui::UserItem *ui;
     uint64_t m_ullUserID;
     uint32_t m_uIdx;
+    uint8_t m_gender;
     std::string m_verifyInfo;
+    uint64_t m_birthday;
 };
 
 #endif // USERITEM_H

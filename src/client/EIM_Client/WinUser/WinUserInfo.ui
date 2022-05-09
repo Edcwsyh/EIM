@@ -13,57 +13,7 @@
   <property name="windowTitle">
    <string>用户信息</string>
   </property>
-  <widget class="QWidget" name="">
-   <property name="geometry">
-    <rect>
-     <x>90</x>
-     <y>94</y>
-     <width>159</width>
-     <height>85</height>
-    </rect>
-   </property>
-   <layout class="QHBoxLayout" name="horizontalLayout">
-    <item>
-     <layout class="QVBoxLayout" name="verticalLayout">
-      <item>
-       <widget class="QLabel" name="TxtAccount">
-        <property name="text">
-         <string>账号:</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="TxtUsername">
-        <property name="text">
-         <string>用户名:</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="TxtPwd">
-        <property name="text">
-         <string>密码:</string>
-        </property>
-       </widget>
-      </item>
-     </layout>
-    </item>
-    <item>
-     <layout class="QVBoxLayout" name="verticalLayout_2">
-      <item>
-       <widget class="QLineEdit" name="TxtAccountDisplay"/>
-      </item>
-      <item>
-       <widget class="QLineEdit" name="TxtUsernameDisplay"/>
-      </item>
-      <item>
-       <widget class="QLineEdit" name="TxtPwdDisplay"/>
-      </item>
-     </layout>
-    </item>
-   </layout>
-  </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>130</x>
@@ -79,6 +29,82 @@
        <string/>
       </property>
      </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QWidget" name="">
+   <property name="geometry">
+    <rect>
+     <x>100</x>
+     <y>80</y>
+     <width>159</width>
+     <height>116</height>
+    </rect>
+   </property>
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout_2">
+      <item>
+       <widget class="QLabel" name="TxtAccount">
+        <property name="text">
+         <string>账号:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtUsername">
+        <property name="text">
+         <string>用户名:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtGender">
+        <property name="text">
+         <string>性别:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtBirthday">
+        <property name="text">
+         <string>生日:</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <widget class="QLineEdit" name="TxtAccountDisplay"/>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="TxtUsernameDisplay"/>
+      </item>
+      <item>
+       <widget class="QComboBox" name="TxtGenderDisplay">
+        <item>
+         <property name="text">
+          <string>未知</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>男</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>女</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="TxtBirthdayDisplay"/>
+      </item>
+     </layout>
     </item>
    </layout>
   </widget>

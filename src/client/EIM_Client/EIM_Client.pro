@@ -94,6 +94,7 @@ FORMS += \
 INCLUDEPATH += ../../proto
 
 DEFINES += PROTOBUF_USE_DLLS
+DESTDIR = $$PWD/../bin
 
 LIBS += $$PWD/Depend/protobuf/lib/libprotobuf.a
 

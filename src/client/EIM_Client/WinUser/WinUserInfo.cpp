@@ -17,12 +17,17 @@ WinUserInfo::WinUserInfo(QWidget *parent) :
     ui(new Ui::WinUserInfo)
 {
     ui->setupUi(this);
-    ui->TxtPwdDisplay->hide();
-    ui->TxtPwd->hide();
-    ui->TxtPwdDisplay->hide();
-    ui->TxtPwdDisplay->setEchoMode(QLineEdit::Password);
     ui->TxtUsernameDisplay->setReadOnly(true);
     ui->TxtAccountDisplay->setReadOnly(true);
+    ui->TxtBirthdayDisplay->setReadOnly(true);
+    ui->TxtGenderDisplay->setEditable(false);
+
+    ui->TxtGenderDisplay->hide();
+    ui->TxtBirthdayDisplay->hide();
+    ui->TxtGender->hide();
+    ui->TxtBirthday->hide();
+
+    ui->TxtBirthdayDisplay->setCalendarPopup(true);
 }
 
 WinUserInfo::~WinUserInfo()
@@ -51,6 +56,10 @@ void WinUserInfo::set_userinfo(const BaseUser& oUserInfo )
     m_ullUserID = oUserInfo.get_user_id();
     ui->TxtUsernameDisplay->setText( oUserInfo.get_name().c_str() );
     ui->TxtAccountDisplay->setText( oUserInfo.get_account().c_str() );
+    QDateTime oDateTime;
+    oDateTime.setSecsSinceEpoch( oUserInfo.get_birthday() );
+    ui->TxtBirthdayDisplay->setDateTime( oDateTime );
+    ui->TxtGenderDisplay->setCurrentIndex( oUserInfo.get_gender() );
     ui->BtnAddFriend->setText("删除好友");
     QObject::connect( ui->BtnAddFriend, SIGNAL(clicked()), this, SLOT(BtnDelFriend_clicked()) );
 }
@@ -60,10 +69,16 @@ void WinUserInfo::set_userinfo(const LocalUser& oUserInfo )
     m_ullUserID = oUserInfo.get_user_id();
     ui->TxtUsernameDisplay->setText( oUserInfo.get_name().c_str() );
     ui->TxtAccountDisplay->setText( oUserInfo.get_account().c_str() );
-    //ui->TxtPwd->show();
-    //ui->TxtPwdDisplay->show();
+    QDateTime oDateTime;
+    oDateTime.setSecsSinceEpoch( oUserInfo.get_birthday() );
+    ui->TxtBirthdayDisplay->setDateTime( oDateTime );
+    ui->TxtGenderDisplay->setCurrentIndex( oUserInfo.get_gender() );
     ui->BtnAddFriend->setText("编辑个人信息");
     ui->BtnAddFriend->disconnect();
+    ui->TxtGenderDisplay->show();
+    ui->TxtGender->show();
+    ui->TxtBirthday->show();
+    ui->TxtBirthdayDisplay->show();
     QObject::connect( ui->BtnAddFriend, SIGNAL(clicked()), this, SLOT(BtnModifyUserInfo_clicked()) );
 }
 
@@ -72,7 +87,15 @@ void WinUserInfo::set_friendInfo(const UserItem & oFriend)
     m_ullUserID = oFriend.get_userid();
     ui->TxtUsernameDisplay->setText( oFriend.get_username() );
     ui->TxtAccountDisplay->setText( oFriend.get_account() );
+    QDateTime oDateTime;
+    oDateTime.setSecsSinceEpoch( oFriend.get_birthday() );
+    ui->TxtBirthdayDisplay->setDateTime( oDateTime );
+    ui->TxtGenderDisplay->setCurrentIndex( oFriend.get_gender() );
     ui->BtnAddFriend->setText("删除好友");
+    ui->TxtGenderDisplay->show();
+    ui->TxtGender->show();
+    ui->TxtBirthday->show();
+    ui->TxtBirthdayDisplay->show();
     QObject::connect( ui->BtnAddFriend, SIGNAL(clicked()), this, SLOT(BtnDelFriend_clicked()) );
 }
 
@@ -92,6 +115,8 @@ void WinUserInfo::send_del_friend_request()
 void WinUserInfo::BtnModifyUserInfo_clicked()
 {
     ui->TxtUsernameDisplay->setReadOnly(false);
+    ui->TxtBirthdayDisplay->setReadOnly(false);
+    ui->TxtGenderDisplay->setEditable(true);
     ui->BtnAddFriend->setText("确认修改");
     QObject::connect( ui->BtnAddFriend, SIGNAL(clicked()), this, SLOT(BtnConfirmModify_clicked()) );
 }
@@ -99,13 +124,21 @@ void WinUserInfo::BtnModifyUserInfo_clicked()
 void WinUserInfo::BtnConfirmModify_clicked()
 {
     cs::CSModifyUserInfoReq oReq;
-    oReq.set_modifytype(cs::CSModifyUserInfoReq::MODIFY_USER_NAME);
+    oReq.set_modifytype(cs::CSModifyUserInfoReq::MODIFY_USER_NAME | cs::CSModifyUserInfoReq::MODIFY_USER_BIRTHDAY | cs::CSModifyUserInfoReq::MODIFY_USER_GENDER );
     auto pUser = oReq.mutable_userinfo();
     if ( !pUser ) {
         qDebug("Protobuf exception");
         return;
     }
     LocalUser::Instance().set_name( ui->TxtUsernameDisplay->text().toStdString() );
+    LocalUser::Instance().set_birthday( ui->TxtBirthdayDisplay->dateTime().toSecsSinceEpoch() );
+    uint8_t uGender = baseproto::UserInfo::USER_GENDER_UNKNOW;
+    if ( "男" == ui->TxtGenderDisplay->currentText() ) {
+        uGender = baseproto::UserInfo::USER_GENDER_BOY;
+    } else if ( "女" == ui->TxtGenderDisplay->currentText() ) {
+        uGender = baseproto::UserInfo::USER_GENDER_GIRL;
+    }
+    LocalUser::Instance().set_gender( uGender );
     LocalUser::Instance().to_protobuf( *pUser );
     Edc::Singleton<MessageMgr>::Instance().send_request_to_service( cs::CS_MODIFY_USER_INFO_REQ,oReq );
     // 同步刷新聊天窗口
@@ -114,6 +147,7 @@ void WinUserInfo::BtnConfirmModify_clicked()
         qDebug("get chat windows fail");
         return;
     }
+    BtnModifyUserInfo_clicked();
     pWinChat->update_username();
 }
 

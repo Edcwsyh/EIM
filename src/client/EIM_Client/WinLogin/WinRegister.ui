@@ -16,52 +16,8 @@
   <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
-     <x>80</x>
-     <y>160</y>
-     <width>231</width>
-     <height>29</height>
-    </rect>
-   </property>
-   <layout class="QHBoxLayout" name="horizontalPwd">
-    <item>
-     <widget class="QLabel" name="TxtPwd">
-      <property name="text">
-       <string>密码:       </string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QLineEdit" name="InPwd"/>
-    </item>
-   </layout>
-  </widget>
-  <widget class="QWidget" name="layoutWidget_2">
-   <property name="geometry">
-    <rect>
-     <x>80</x>
-     <y>190</y>
-     <width>231</width>
-     <height>29</height>
-    </rect>
-   </property>
-   <layout class="QHBoxLayout" name="horizontalConfirmPwd">
-    <item>
-     <widget class="QLabel" name="TxtConfirmPwd">
-      <property name="text">
-       <string>确认密码:</string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QLineEdit" name="InConfirmPwd"/>
-    </item>
-   </layout>
-  </widget>
-  <widget class="QWidget" name="layoutWidget">
-   <property name="geometry">
-    <rect>
-     <x>90</x>
-     <y>240</y>
+     <x>110</x>
+     <y>270</y>
      <width>168</width>
      <height>31</height>
     </rect>
@@ -83,47 +39,94 @@
     </item>
    </layout>
   </widget>
-  <widget class="QWidget" name="layoutWidget">
+  <widget class="QWidget" name="">
    <property name="geometry">
     <rect>
      <x>80</x>
-     <y>100</y>
-     <width>231</width>
-     <height>29</height>
+     <y>70</y>
+     <width>241</width>
+     <height>174</height>
     </rect>
    </property>
-   <layout class="QHBoxLayout" name="horizontalUsername">
+   <layout class="QHBoxLayout" name="horizontalLayout">
     <item>
-     <widget class="QLabel" name="TxtUsername">
-      <property name="text">
-       <string>用户名:   </string>
-      </property>
-     </widget>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <widget class="QLabel" name="TxtUsername">
+        <property name="text">
+         <string>用户名:   </string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtName">
+        <property name="text">
+         <string>昵称:       </string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtPwd">
+        <property name="text">
+         <string>密码:       </string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtConfirmPwd">
+        <property name="text">
+         <string>确认密码:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtBirthday">
+        <property name="text">
+         <string>生日:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="TxtGender">
+        <property name="text">
+         <string>性别:</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </item>
     <item>
-     <widget class="QLineEdit" name="InUsername"/>
-    </item>
-   </layout>
-  </widget>
-  <widget class="QWidget" name="layoutWidget_3">
-   <property name="geometry">
-    <rect>
-     <x>80</x>
-     <y>130</y>
-     <width>231</width>
-     <height>29</height>
-    </rect>
-   </property>
-   <layout class="QHBoxLayout" name="horizontalName">
-    <item>
-     <widget class="QLabel" name="TxtName">
-      <property name="text">
-       <string>昵称:       </string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QLineEdit" name="InName"/>
+     <layout class="QVBoxLayout" name="verticalLayout_2">
+      <item>
+       <widget class="QLineEdit" name="InUsername"/>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="InName"/>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="InPwd"/>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="InConfirmPwd"/>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="InBirthday"/>
+      </item>
+      <item>
+       <widget class="QComboBox" name="InGender">
+        <item>
+         <property name="text">
+          <string>男</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>女</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+     </layout>
     </item>
    </layout>
   </widget>
