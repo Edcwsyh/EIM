@@ -127,6 +127,8 @@ message CSModifyUserInfoReq {
         __MODIFY_TYPE_FIELD = 0;
         MODIFY_USER_NAME = 1;
         MODIFY_USER_PASSWORD = 2;
+        MODIFY_USER_BIRTHDAY = 4;
+        MODIFY_USER_GENDER = 8;
     }
     uint32 modifyType = 1;
     baseproto.UserInfo UserInfo = 2;

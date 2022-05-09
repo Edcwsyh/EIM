@@ -260,7 +260,12 @@ int FriendMgr::proc_modify_userinfo( User& oUser,uint64_t uSeqID, const cs::CSMo
     if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_NAME ) {
         oUser.set_name( oReq.userinfo().username() );
     }
-
+    if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_GENDER ) {
+        oUser.set_gender( oReq.userinfo().gender() );
+    }
+    if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_BIRTHDAY ) {
+        oUser.set_birthday( oReq.userinfo().birthday() );
+    }
     // 同步数据到Global
     ss::SSSycnUserDataReq oSSReq;
     auto pUser = oSSReq.mutable_userinfo();

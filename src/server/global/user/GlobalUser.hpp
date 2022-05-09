@@ -33,6 +33,8 @@ protected:
     std::string m_account; //账号
     std::string m_password; //密码
     std::string m_username; //昵称
+    uint64_t m_birthday;
+    uint8_t m_gender;
     
 //Static Member Variables
 protected:
@@ -66,12 +68,16 @@ public:
     void set_password( std::string&& password ) noexcept { m_password = std::forward<std::string>( password ); };
     void set_password( const std::string& password ) noexcept { m_password = password; };
     void set_username ( const std::string& username ) noexcept { m_username = username; };
+    void set_birthday( uint64_t birthday ) noexcept { m_birthday = birthday; };
+    void set_gender( uint8_t gender ) noexcept { m_gender = gender; };
     //getter
     uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
     uint64_t get_server_id() const noexcept { return m_ullServerID; };
     const std::string& get_account() const noexcept { return m_account; };
     const std::string& get_password() const noexcept { return m_password; };
     const std::string& get_username() const noexcept { return m_username; };
+    uint64_t get_birthday() const noexcept { return m_birthday; };
+    uint8_t get_gender() const noexcept { return m_gender; }
 //Static Member Function
 public:
 

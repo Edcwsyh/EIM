@@ -21,6 +21,8 @@ void GlobalUser::to_base_protocol(baseproto::UserInfo& oCSUser) const noexcept {
     oCSUser.set_userid( m_ullUserID );
     oCSUser.set_account( m_account );
     oCSUser.set_username( m_username );
+    oCSUser.set_gender( m_gender );
+    oCSUser.set_birthday( m_birthday );
 }
 
 void GlobalUser::to_protocol_user( baseproto::UserInfo& oCSUser ) const noexcept {
@@ -33,11 +35,15 @@ void GlobalUser::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexce
     m_account = oCSUser.account();
     m_password = oCSUser.passowrd();
     m_username = oCSUser.username();
+    m_gender = oCSUser.gender();
+    m_birthday = oCSUser.birthday();
 }
 
 void GlobalUser::from_protocol_modify( const baseproto::UserInfo& oCSUser ) noexcept {
     m_password = oCSUser.passowrd();
     m_username = oCSUser.username();
+    m_gender = oCSUser.birthday();
+    m_birthday = oCSUser.birthday();
 }
 
 }

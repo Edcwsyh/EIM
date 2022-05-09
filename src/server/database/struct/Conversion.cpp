@@ -23,8 +23,6 @@ namespace DB {
 void DBUser::to_protobuf( baseproto::UserInfo& oPBUser ) {
     to_base_protobuf( oPBUser );
     oPBUser.set_username( name );
-    oPBUser.set_gender( (uint8_t)gender );
-    oPBUser.set_birthday( birthday );
     refresh_tmp_data(); //刷新临时数据
     auto pBinData = oPBUser.mutable_bindata();
     auto pMsgBinData = oPBUser.mutable_msgbindata();
@@ -46,6 +44,8 @@ void DBUser::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_account( account );
     oPBUser.set_passowrd( password );
     oPBUser.set_username( name );
+    oPBUser.set_gender( (uint8_t)gender );
+    oPBUser.set_birthday( birthday );
 }
 
 void DBUser::from_protobuf( const baseproto::UserInfo& oPBUser ) {
@@ -99,7 +99,7 @@ void DBUser::refresh_tmp_data() {
             continue;
         }
         *pMsg = std::move( oMsg );
-        if ( is_persistent_msg( oMsg ) ) {
+        if ( is_persistent_msg( *pMsg ) ) {
             pMsg->set_msgidx( oBinData.persistentmsg_size() - 1 );
         }
     }
