@@ -17,8 +17,6 @@ void decrypt_user_v1( DBUser& oUser ) {
     oUser.account = std::move( Edc::EncryptMgr::instance().base64_decrypt( oUser.account ) );
     //解码昵称
     oUser.name = std::move( Edc::EncryptMgr::instance().base64_decrypt( oUser.name ) );
-    //解码密码
-    oUser.password = std::move( Edc::EncryptMgr::instance().base64_decrypt( oUser.password ) );
 }
 
 void DBUser::decrypt_data() {

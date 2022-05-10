@@ -13,9 +13,9 @@ int main() {
     std::string src;
     std::cout << "Input source : ";
     std::cin >> src;
-    std::string result = Edc::EncryptMgr::instance().base64_encrypt( src );
-    std::string source = Edc::EncryptMgr::instance().base64_decrypt( result );
+    std::string result = Edc::EncryptMgr::instance().md5_encrypt( src );
+    //std::string source = Edc::EncryptMgr::instance().base64_decrypt( result );
     std::cout << "Result : " << result << std::endl;
-    std::cout << "Source : " << source << std::endl;
+    //std::cout << "Source : " << source << std::endl;
     return EXIT_SUCCESS;
 }

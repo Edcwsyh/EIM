@@ -17,6 +17,7 @@
 #include "DBActuator.hpp"
 #include "SystemMgr.hpp"
 #include "ExceptionTools.h"
+#include "tools/cryptopp/EncryptMgr.hpp"
 
 namespace DB {
 
@@ -83,6 +84,7 @@ int DBMgr::proc_add_user( ss::SSAddUserReq& oSSReq, ss::SSAddUserRes& oSSRes ) {
         return -1;
     }
     pPBUser->set_userid( SystemMgr::instance().get_unique_user_id() );
+    pPBUser->set_passowrd( Edc::EncryptMgr::instance().md5_encrypt( pPBUser->passowrd() ) ); //加密密码
     oSSRes.set_allocated_userinfo( pPBUser );
     oSSRes.set_socketid( oSSReq.socketid() );
     return DBConvert::instance().insert_user( *pPBUser );

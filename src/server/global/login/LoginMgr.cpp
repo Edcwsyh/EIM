@@ -33,6 +33,7 @@
 #include <utility>
 #include "ExceptionTools.h"
 #include "framework/GlobalDispener.hpp"
+#include "tools/cryptopp/EncryptMgr.hpp"
 
 namespace EIM {
 
@@ -117,9 +118,10 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
         return ERR_NO_USER;
     }
     //校验密码
-    if ( pUser->get_password() != oCSReq.password() ) {
+    std::string oInPwd = Edc::EncryptMgr::instance().md5_encrypt( oCSReq.password() );
+    if ( pUser->get_password() != oInPwd ) {
         LOG_ERR( "User password error, user password : %s, input password : %s", 
-                pUser->get_password().c_str(), oCSReq.password().c_str() );
+                pUser->get_password().c_str(), oInPwd.c_str() );
         return ERR_PASSWORD_ERROR;
     }
     //判断用户是否在线，若在线，则踢下线

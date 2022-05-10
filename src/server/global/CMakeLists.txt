@@ -42,6 +42,7 @@ target_link_libraries( Global.server
     libbaseserver
     libproto
     libedc
+    cryptopp
     pthread
     protobuf
     stdc++

@@ -48,7 +48,7 @@ public:
     EncryptMgr& operator=( EncryptMgr&& ) = delete;
 
     // md5加密
-    std::string encrypt_MD5( const std::string& str );
+    std::string md5_encrypt( const std::string& str );
     // base64编码
     std::string base64_encrypt( const std::string& src );
     // base64解码

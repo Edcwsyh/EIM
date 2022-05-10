@@ -17,8 +17,6 @@ void encrypt_user_v1( DBUser& oUser ) {
     oUser.account = std::move( Edc::EncryptMgr::instance().base64_encrypt( oUser.account ) );
     // 编码昵称
     oUser.name = std::move( Edc::EncryptMgr::instance().base64_encrypt( oUser.name ) );
-    // 编码密码
-    oUser.password = std::move( Edc::EncryptMgr::instance().base64_encrypt( oUser.password ) );
 }
 
 void DBUser::encrypt_data() {

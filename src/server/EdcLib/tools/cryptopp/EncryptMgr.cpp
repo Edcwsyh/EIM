@@ -12,9 +12,8 @@
 namespace Edc {
 
 // MD5编码
-std::string EncryptMgr::encrypt_MD5( const std::string& str ) {
+std::string EncryptMgr::md5_encrypt( const std::string& str ) {
     using namespace CryptoPP;
-
     Weak::MD5 md5;
     std::string buffer, result;
     buffer.resize( md5.DigestSize() );

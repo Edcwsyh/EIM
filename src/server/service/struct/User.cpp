@@ -30,7 +30,6 @@ void User::to_protocol_user( baseproto::UserInfo& oCSUser ) const {
     to_base_protobuf( oCSUser );
     oCSUser.set_username( m_sName );
     oCSUser.set_passowrd( m_sPassword );
-    oCSUser.set_birthday( m_ullBirthday );
     oCSUser.set_state( m_ullSocketID ? UserInfo::USER_STATE_ONLINE : UserInfo::USER_STATE_OFFINE );
     auto* pBinData = oCSUser.mutable_bindata();
     if ( !pBinData ) {
@@ -67,6 +66,7 @@ void User::to_base_protobuf( baseproto::UserInfo& oPBUser ) const {
     oPBUser.set_account( m_sAccount );
     oPBUser.set_gender( m_bGender );
     oPBUser.set_username( m_sName );
+    oPBUser.set_birthday( m_ullBirthday );
 }
 
 void User::from_protocol_user( const baseproto::UserInfo& oCSUser ) noexcept {
