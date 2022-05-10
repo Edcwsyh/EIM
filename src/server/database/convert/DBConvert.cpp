@@ -74,9 +74,10 @@ void DBConvert::init_user_table() {
     LOG_INFO( "Start build user map : start query all user..." );
     query << SQL_QUERY_ALL_USER;
     LOG_INFO( "Query all user fini; start build user map" );
-    std::vector<User> oUserVec;
+    std::vector<DBUser> oUserVec;
     query.storein( oUserVec );
     for ( auto &oDBUser : oUserVec ) {
+        oDBUser.decrypt_data(); //解码用户数据
         auto oInsertRes = m_oUserMap.emplace( oDBUser.ID, std::move( oDBUser ) );
         if ( !oInsertRes.second ) {
             LOG_ERR( "Error building user table,  please check database!, user id : %lu", oDBUser.ID );
@@ -221,6 +222,7 @@ void DBConvert::save_user_to_database() {
                 oDBUser.refresh_tmp_data(); //刷新临时数据
 
                 oUserVec.push_back( oDBUser );
+                oUserVec.back().encrypt_data(); //编码用户数据
                 oDBUser.set_update_flag( false ); //重置更新标志
             }
         }

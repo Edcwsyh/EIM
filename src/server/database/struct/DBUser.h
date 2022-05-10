@@ -18,8 +18,8 @@
 namespace DB {
 
 // User Table
-sql_create_8(
-    User, 1, 8, 
+sql_create_9(
+    User, 1, 9, 
     mysqlpp::sql_bigint_unsigned,   ID,         //ID
     mysqlpp::sql_varchar,           account,    //账号
     mysqlpp::sql_varchar,           name,       //用户名
@@ -27,7 +27,8 @@ sql_create_8(
     mysqlpp::sql_tinyint_unsigned,  gender,     //性别
     mysqlpp::sql_bigint_unsigned,   birthday,   //生日
     mysqlpp::sql_blob,              binData,      //用户的二进制数据
-    mysqlpp::sql_blob,              msgBinData     //用户的二进制消息数据
+    mysqlpp::sql_blob,              msgBinData,      //用户的二进制消息数据
+    mysqlpp::sql_int,               version      //用户版本
 );
 
 class DBUser : public User {
@@ -37,6 +38,9 @@ public:
 //Constant
 public:
 protected:
+    // 用户当前版本
+    // v1 : 用户数据基本编码功能，主要使用Base64
+    static constexpr uint32_t CURRENT_VERSION = 1;
     
 //Member Variables
 protected:
@@ -48,7 +52,7 @@ protected:
     
 //Member Function
 public:
-    DBUser() : User(0, "", "", "", 0, 0,mysqlpp::sql_blob(), mysqlpp::sql_blob() ), m_bUpdate(false) {  }
+    DBUser() : User(0, "", "", "", 0, 0,mysqlpp::sql_blob(), mysqlpp::sql_blob(), CURRENT_VERSION ), m_bUpdate(false) {  }
     explicit DBUser( const DBUser& ) = default;
     explicit DBUser( const User& user ) : User( user ), m_bUpdate( true ) {  }
     explicit DBUser( DBUser&& ) = default;
@@ -69,6 +73,10 @@ public:
     void clear_msg_data() noexcept { m_oTmpMessageList.Clear(); }
     // 刷新临时数据到用户的二进制数据当中
     void refresh_tmp_data();
+    // 编码用户数据
+    void encrypt_data();
+    // 解码用户数据
+    void decrypt_data();
 private:
     // 判断消息是否为持久消息
     bool is_persistent_msg( const baseproto::UserMessage& msg );
