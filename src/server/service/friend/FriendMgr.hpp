@@ -30,8 +30,8 @@ public:
     enum ErrorCode {
         // 好友请求已经存在
         ERROR_FRIEND_REQUEST_ALREALY_EXIST = ServiceError::ENM_SERVICE_FRIEND_BEGIN, 
-        ERR_ALREALY_FRIEND,  //已经是好友了
-        ERR_PASSWORD,  //密码错误
+        ERR_ALREALY_FRIEND,  //已经是好友了 220001
+        ERR_PASSWORD,  //密码错误 220002
     };
     
 //Constant

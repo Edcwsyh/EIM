@@ -25,6 +25,7 @@
 #include "FriendActuator.hpp"
 #include "ss_server.pb.h"
 #include "MessageMgr.hpp"
+#include "tools/cryptopp/EncryptMgr.hpp"
 
 namespace Service {
 
@@ -250,12 +251,13 @@ int FriendMgr::proc_modify_userinfo( User& oUser,uint64_t uSeqID, const cs::CSMo
     // TODO 进行信息修改
     // 要先验证密码
     if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_PASSWORD ) {
-        if ( oReq.oldpassword() != oUser.get_password() ) {
+        std::string oOldPwd = Edc::EncryptMgr::instance().md5_encrypt( oReq.oldpassword() );
+        if ( oOldPwd != oUser.get_password() ) {
             LOG_ERR( "User password error, user input : %s, correct : %s", 
-                oReq.oldpassword().c_str(), oUser.get_password().c_str() );
+                oOldPwd.c_str(), oUser.get_password().c_str() );
             return ERR_PASSWORD;
         }
-        oUser.set_password( oReq.userinfo().passowrd() );
+        oUser.set_password( Edc::EncryptMgr::instance().md5_encrypt( oReq.userinfo().passowrd() ) );
     }
     if ( oReq.modifytype() & cs::CSModifyUserInfoReq::MODIFY_USER_NAME ) {
         oUser.set_name( oReq.userinfo().username() );

@@ -55,6 +55,7 @@ target_link_libraries( Service.server
     libbaseserver
     libproto
     libedc
+    cryptopp
     pthread
     protobuf
     stdc++
