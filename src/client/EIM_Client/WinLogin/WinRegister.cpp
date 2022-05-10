@@ -8,6 +8,7 @@
 #include "Mgr/RulesMgr.h"
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QCryptographicHash>
 
 WinRegister::WinRegister(QWidget *parent) :
     QWidget(parent),
@@ -44,8 +45,7 @@ void WinRegister::on_BtnRegister_clicked()
 {
     // 第一步, 验证注册消息不能为空
     std::string sUsername = ui->InUsername->text().toStdString();
-    std::string sPwd = ui->InPwd->text().toStdString();
-    std::string sConfirmPwd = ui->InConfirmPwd->text().toStdString();
+    std::string sPwd = QCryptographicHash::hash(ui->InPwd->text().toLocal8Bit(),QCryptographicHash::Md5).toHex().toStdString(); //用户密码须加密为MD5
     std::string sName = ui->InName->text().toStdString();
     uint8_t uGender = baseproto::UserInfo::USER_GENDER_UNKNOW;
     if ( "男" == ui->InGender->currentText() ) {
@@ -62,13 +62,13 @@ void WinRegister::on_BtnRegister_clicked()
         qDebug( "name is empty!" );
         QMessageBox::information(this, tr("注册失败"),tr("昵称不能为空!"), QMessageBox::Ok, QMessageBox::Ok);
     }
-    if ( !RulesMgr::Instance().check_password( sPwd.c_str() ) ) {
+    if ( !RulesMgr::Instance().check_password( ui->InPwd->text().toStdString().c_str() ) ) {
         qDebug("register : The password is invalid :%s ", sPwd.c_str() );
         QMessageBox::information(this, tr("注册失败"),tr("密码只能包含字母、数字或下划线，且长度在6至20之间"), QMessageBox::Ok, QMessageBox::Ok);
         return;
     }
-    if (sPwd != sConfirmPwd) {
-        qDebug("The passwords are inconsistent, pwd : %s, confirm pwd : %s", sPwd.c_str(),sConfirmPwd.c_str());
+    if (ui->InPwd->text() != ui->InConfirmPwd->text()) {
+        qDebug("The passwords are inconsistent, pwd : %s, confirm pwd : %s", ui->InPwd->text().toStdString().c_str(),ui->InConfirmPwd->text().toStdString().c_str());
         QMessageBox::information(this, tr("注册失败"),tr("确认密码同密码不一致!"), QMessageBox::Ok, QMessageBox::Ok);
         return;
     }
@@ -80,7 +80,7 @@ void WinRegister::on_BtnRegister_clicked()
     pPBUser->set_account(std::move(sUsername)); //设置账号名
     pPBUser->set_passowrd(std::move(sPwd)); //设置密码
     pPBUser->set_username(std::move(sName)); //设置密码
-    pPBUser->set_birthday( (uint64_t)ui->InBirthday->dateTime().toMSecsSinceEpoch() ); //生日时间戳
+    pPBUser->set_birthday( (uint64_t)ui->InBirthday->dateTime().toSecsSinceEpoch() ); //生日时间戳
     pPBUser->set_gender( uGender );
     qDebug("register info : %s", oReq.ShortDebugString().c_str() );
     Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_REGISTER_REQ, oReq);

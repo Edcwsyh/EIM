@@ -5,6 +5,7 @@
 #include "Mgr/RulesMgr.h"
 #include "Mgr/MessageMgr.h"
 #include <QMessageBox>
+#include <QCryptographicHash>
 
 UpdatePassword::UpdatePassword(QWidget *parent) :
     QWidget(parent),
@@ -28,15 +29,15 @@ void UpdatePassword::closeEvent(QCloseEvent *)
 
 void UpdatePassword::on_BtnModify_clicked()
 {
-    std::string sOldPwd = ui->InOldPwd->text().toStdString();
-    std::string sNewPwd = ui->InNewPwd->text().toStdString();
+    std::string sOldPwd = QCryptographicHash::hash(ui->InOldPwd->text().toLocal8Bit(),QCryptographicHash::Md5).toHex().toStdString(); //用户密码须加密为MD5
+    std::string sNewPwd = QCryptographicHash::hash(ui->InNewPwd->text().toLocal8Bit(),QCryptographicHash::Md5).toHex().toStdString(); //用户密码须加密为MD5
     std::string sConfirmPwd = ui->InConfirmPwd->text().toStdString();
-    if ( !RulesMgr::Instance().check_password( sNewPwd.c_str() ) ) {
+    if ( !RulesMgr::Instance().check_password( ui->InNewPwd->text().toStdString().c_str() ) ) {
         qDebug("register : The password is invalid :%s ", sNewPwd.c_str() );
         QMessageBox::information(this, QMessageBox::tr("注册失败"),QMessageBox::tr("密码只能包含字母、数字或下划线，且长度在6至20之间"), QMessageBox::Ok, QMessageBox::Ok);
         return;
     }
-    if (sNewPwd != sConfirmPwd) {
+    if (ui->InNewPwd->text() != ui->InConfirmPwd->text() ) {
         qDebug("The passwords are inconsistent, pwd : %s, confirm pwd : %s", sNewPwd.c_str(),sConfirmPwd.c_str());
         QMessageBox::information(this, tr("注册失败"),tr("确认密码同密码不一致!"), QMessageBox::Ok, QMessageBox::Ok);
         return;

@@ -8,6 +8,7 @@
 #include "Mgr/StringTools.h"
 #include "Mgr/MessageMgr.h"
 #include <QMessageBox>
+#include <QCryptographicHash>
 
 WinLogin::WinLogin(QWidget *parent)
     : QMainWindow(parent)
@@ -32,14 +33,16 @@ void WinLogin::on_BtnRegister_clicked()
 
 void WinLogin::on_BtnLogin_clicked()
 {
-    cs::CSLoginReq oReq;
-    oReq.set_account( StringTools::Instance().to_string( ui->InUsername->text() ) );
-    oReq.set_password( StringTools::Instance().to_string(ui->InPwd->text() ) );
-    if ( oReq.account().empty() || oReq.password().empty() ) {
+    if ( ui->InUsername->text().isEmpty() || ui->InPwd->text().isEmpty() ) {
         qDebug( "Username or password is empty!");
         QMessageBox::information(this, tr("登录失败"),tr("用户名和密码不能为空!"), QMessageBox::Ok, QMessageBox::Ok);
         return;
     }
+
+    cs::CSLoginReq oReq;
+    oReq.set_account( ui->InUsername->text().toStdString() );
+    std::string sPwd = QCryptographicHash::hash(ui->InPwd->text().toLocal8Bit(),QCryptographicHash::Md5).toHex().toStdString(); //用户密码须加密为MD5
+    oReq.set_password( sPwd );
     qDebug( "login : username : %s, password : %s",oReq.account().c_str(),oReq.password().c_str() );
     //TODO 发送请求
     Edc::Singleton<MessageMgr>::Instance().send_request_to_global(cs::CS_LOGIN_REQ, oReq );
