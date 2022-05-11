@@ -49,12 +49,13 @@ void InitTools::config_init() const {
 void InitTools::log_module_init() const  {
     const std::string& oProcessName = ConfigMgr::instance().get_value( "process_name" ); //进程名
     const std::string& oProgramName = ConfigMgr::instance().get_value( "program_name" ); //程序名
+    const std::string& oPortStr = ConfigMgr::instance().get_value( "port" );
     std::array<std::string, Logger::__ENM_LOG_LEVEL_NUM> oFiles = {
         "", //none日志没有文件
-        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
-        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
-        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
-        "/tmp/" + oProgramName + "_" + oProcessName + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + '_' + oPortStr + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + '_' + oPortStr + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + '_' + oPortStr + "_info.log", 
+        "/tmp/" + oProgramName + "_" + oProcessName + '_' + oPortStr + "_info.log", 
     };
     std::shared_ptr<Logger> pInfo = make_shared_logger( Logger::ENM_LOG_LEVEL_INFO, true );
     //std::shared_ptr<Logger> pWarning = make_shared_logger( Logger::ENM_LOG_LEVEL_WARNING, true );

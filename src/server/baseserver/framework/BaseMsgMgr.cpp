@@ -49,7 +49,7 @@ void BaseMsgMgr::send_message( uint64_t ullSocketID, uint32_t uMessageID, uint64
     std::string oBinData;
     oData.SerializeToString( &oBinData );
     oDataPkg.set_data( std::move( oBinData ) );
-    LOG_DBG( "Send message : { %s } to { %s }", oDataPkg.ShortDebugString().c_str(), oSocket.debug_info().c_str() );
+    LOG_DBG( "Send message : { head : %s, data : %s } to { %s }",pDataHead->ShortDebugString().c_str(), oData.ShortDebugString().c_str(), oSocket.debug_info().c_str() );
     //发送数据
     oSocket << oDataPkg;
 }
@@ -73,8 +73,6 @@ void BaseMsgMgr::send_request( uint64_t ullCurSocketID, uint64_t ullTargetSocket
         uint32_t uMessageID, uint64_t uSeqID, const ::google::protobuf::Message& oData ) noexcept
 {
     uint64_t ullServerSeqID = get_seqID();
-    LOG_INFO( "get seq id : %lu, save info : { seq id : %lu, socket id : %lu }", 
-        ullServerSeqID, uSeqID, ullCurSocketID );
     auto oRes = m_oSeqIDMap.insert( std::make_pair( ullServerSeqID, SeqMap( uSeqID, ullCurSocketID ) ) );
     if ( !oRes.second ) {
         LOG_ERR( "Seqid conflict, server seqid : %lu, client seqid : %lu", ullServerSeqID, uSeqID );

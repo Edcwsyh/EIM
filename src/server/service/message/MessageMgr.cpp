@@ -11,7 +11,10 @@
 #include "base_user_message.pb.h"
 #include "UserMgr.hpp"
 #include "MessageHandler.hpp"
+#include "ServerActuator.hpp"
+#include "ss_enum.pb.h"
 #include <functional>
+#include <memory>
 
 typedef baseproto::UserMessage PBMessage;
 
@@ -19,11 +22,11 @@ namespace Service {
 
 //初始化
 void MessageMgr::init() {
-    Func func;
     register_func( PBMessage::USER_MSG_DEL_FRIEND, handle_del_friend );
     register_func( PBMessage::USER_MSG_ADD_FRIEND_REQ, handle_add_friend );
     register_func( PBMessage::USER_MSG_PRIVATE_CHAT, handle_private_chat );
     register_func( PBMessage::USER_MSG_ADD_FRIEND_RES, handle_add_friend_reply );
+    ServerActuator::instance().register_message( ss::SS_FORWARD_REQ, std::make_unique<baseproto::UserMessage>() );
 }
 
 //注册消息处理函数
