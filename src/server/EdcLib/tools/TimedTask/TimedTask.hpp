@@ -63,6 +63,7 @@ public:
     TimeSingleTask& operator=( TimeSingleTask&& ) = default;
 
     inline void reset_countdown() noexcept { m_uCountdown = m_uTime; };
+    // 调试信息
     std::string debug_info() const noexcept;
 
     friend class TimedTask;
@@ -85,7 +86,7 @@ protected:
     std::thread* m_pThread;
     uint32_t m_uListenIntervalTime; //监听间隔( 秒 )
     std::unordered_map<uint64_t, std::unique_ptr<TimeSingleTask> > m_oTaskList;
-    bool m_bReady; //就绪标志, 用来控制任务现在运行
+    bool m_bReady; //就绪标志
     std::shared_mutex m_TaskMutex; // taskList锁
     
 //Static Member Variables

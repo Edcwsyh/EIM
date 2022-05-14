@@ -34,6 +34,7 @@ public:
     ~GlobalServer() = default;
     GlobalServer& operator=( GlobalServer& ) = default;
     GlobalServer& operator=( GlobalServer&& ) = default;
+
 //Static Member Function
 public:
     

@@ -98,7 +98,7 @@ int ServerMgr::register_database_server( std::unique_ptr<GlobalServer>&& pServer
     //测试服务器的是否能够正常连接
     test_server_connect( *pServer );
     //注册到global的服务器管理模块, 此步要放到最后
-    GlobalServerMgr::instance().register_server( std::move( pServer ) );
+    GlobalServerMgr::instance().register_database( std::move( pServer ) );
     return 0;
 }
 

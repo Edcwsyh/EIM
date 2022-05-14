@@ -147,6 +147,12 @@ int LoginMgr::proc_login( const cs::CSLoginReq& oCSReq, cs::CSLoginRes& oCSRes, 
 
 //处理登出请求实体 预留该函数，方便后续扩展
 int LoginMgr::proc_logout( GlobalUser& oUser, const ss::SSLogoutReq& oCSReq, ss::SSLogoutRes& oCSRes, uint64_t uSeqID ) {
+    auto pServer = GlobalServerMgr::instance().get_server_by_id( oUser.get_server_id() );
+    if ( !pServer ) {
+        LOG_ERR( "Server not found, server id : %lu", oUser.get_server_id() );
+        return -1;
+    }
+    GlobalServerMgr::instance().event_user_logout( *pServer );
     oUser.set_server_id( 0 );
     return 0;
 }
@@ -156,7 +162,7 @@ int LoginMgr::user_login_to_service( GlobalUser& oUser, uint64_t uSeqID, uint32_
     ss::SSLoginReq ssReq;
     ssReq.set_userid( oUser.get_userid() );
     ssReq.set_ipaddress( uLoginIp );
-    GlobalServer& oService = GlobalServerMgr::instance().get_server(); //为用户分配一个服务器
+    GlobalServer& oService = GlobalServerMgr::instance().get_server(); //得到一个服务器对象的原始迭代器
     oUser.set_server_id( oService.get_server_id() ); //记录用户所在的服务器ID
     LOG_INFO( "User start login to server : { %s }", oUser.debug_info().c_str() );
     // 发送登录请求到Service
@@ -207,6 +213,7 @@ int LoginMgr::proc_login_res( const GlobalUser& oUser, const ss::SSLoginRes& stR
     stRes.set_address( pServer->get_bin_ip() );
     stRes.set_verifykey( stReq.verifykey() );
     stRes.set_userid( oUser.get_userid() );
+    GlobalServerMgr::instance().event_user_login( *pServer ); //触发用户登录事件
     return 0;
 }
 

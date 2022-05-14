@@ -16,8 +16,8 @@ namespace Edc {
 inline std::string BaseServer::debug_info() const {
     auto& buffer = Singleton<ArrayBufferTools<char>>::instance();
     snprintf( buffer.get_buffer_base(), buffer.get_buffer_size(), 
-        "address info : { %s }, server type : %u", 
-        socketid_debug_info( m_ullSocketID ).c_str(), m_uServerType 
+        "address info : { %s }, server type : %u, weight : %lu, index : %u", 
+        socketid_debug_info( m_ullSocketID ).c_str(), m_uServerType , m_ullWeight, m_uIndex
     );
     return buffer.get_buffer_base();
 }

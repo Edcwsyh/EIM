@@ -11,75 +11,42 @@
 #include "ConfigMgr.hpp"
 #include "log/LogMgr.hpp"
 #include <algorithm>
+#include <bits/unique_lock.h>
 #include <cstdio>
+#include <memory>
 #include <sstream>
+#include <string>
 
 namespace Edc {
 
 void BaseServerMgr::init() {
     m_password = ConfigMgr::instance().get_value( "server.password" );
-    m_pIter = m_oServerList.begin();
     init_after();
 }
 
-BaseServer& BaseServerMgr::get_base_server() {
-    //TODO 当前策略 : 循环遍历链表返回服务器
-    //     存在问题 :
-    //     新加入的服务器无法与旧服务器实现负载均衡，待优化，现在能跑就行....
-    // 先过滤掉Database server
-
-    if ( m_oServerList.size() < 2 ) {
-        throw EdcLogException( 
-            FrameworkError::ERROR_SERVER_LIST_EMPTY, 
-            "The server startup is incomplete!" 
-        );
+BaseServer* BaseServerMgr::get_server_by_id( uint64_t ullServerID ) {
+    auto oTarget = m_oMaskMap.find( ullServerID );
+    if ( m_oMaskMap.end() == oTarget ) {
+        return nullptr;
     }
-
-    if ( m_oServerList.end() == m_pIter ) {
-        throw EdcLogException (
-            -1, "System exception: Iterator is empty"
-        );
-    }
-
-    while ( (*m_pIter)->get_server_type() != BaseServer::ENM_SERVER_SERVICE ) {
-        ++m_pIter;
-        if ( m_oServerList.end() == m_pIter ) {
-            m_pIter = m_oServerList.begin();
-        }
-    }
-    BaseServer* pBaseServer = m_pIter->get();
-    ++m_pIter;
-    // 保证下一次调用时迭代器一定有效
-    if ( m_oServerList.end() == m_pIter ) {
-        m_pIter = m_oServerList.begin();
-    }
-    return *pBaseServer;
+    return oTarget->second.get();
 }
 
 void BaseServerMgr::remove_server( const uint64_t ullServerID ) noexcept {
-    //若列表为空, 则什么也不做
-    if ( m_oServerList.empty() ) {
-        LOG_WAR( "Failed to delete the server. The list is empty, delete server : %lu", 
-            ullServerID );
+    auto oTarget = m_oMaskMap.find( ullServerID );
+    if ( oTarget == m_oMaskMap.end() ) {
+        // 未找到服务器
+        LOG_ERR( "Server not found, server id : %lu", ullServerID );
         return;
     }
+    // 先关闭套接字连接
+    close_server_socket( oTarget->second->get_socket_id() );
+    // 先移除列表中的元素
+    LOG_INFO ( "Erase server list, server id : { %s }", oTarget->second->debug_info().c_str() );
+    m_oServerList.erase( m_oServerList.begin() + oTarget->second->get_index() );
     // 若移除的元素数为0则表示该ID未被注册
-    if ( !m_oMaskMap.erase( ullServerID ) ) {
-        LOG_WAR( "The server is not registered, server id : %lu", ullServerID );
-        return;
-    }
-    // 遍历服务器实体列表并删除
-    for ( auto iter = m_oServerList.begin(); iter != m_oServerList.end(); ++iter ) {
-        if ( (*iter)->get_server_id() == ullServerID ) {
-            m_oServerList.erase( iter );
-            // 同步关闭MsgMgr中实际连接的套接字
-            close_server_socket( (*iter)->get_socket_id() );
-            LOG_INFO( "Remove server : %lu", ullServerID );
-            return ;
-        }
-    }
-    // 理论上不可能执行到这, 打错误日志
-    LOG_ERR( "BaseServer exception !, delete server : %lu, MaskSet size : %lu, list : size : %lu", ullServerID, m_oMaskMap.size(), m_oServerList.size() );
+    LOG_INFO ( "Erase server map, server id : { %s }", oTarget->second->debug_info().c_str() );
+    m_oMaskMap.erase( oTarget );
 }
 
 std::string BaseServerMgr::debug_info() const noexcept {
@@ -102,16 +69,60 @@ void BaseServerMgr::register_server( std::unique_ptr<BaseServer> pServer ) {
     if ( nullptr == pServer ) {
         throw EdcLogException( -1, "Pointer is null!" );
     }
-    auto oRes = m_oMaskMap.insert( std::make_pair( pServer->get_server_id(), pServer.get() ) );
+    BaseServer* pBaseServer = pServer.get();
+    pServer->set_index( m_oServerList.size() );
+    m_oServerList.push_back( pBaseServer );
+    auto oRes = m_oMaskMap.insert( std::make_pair( pBaseServer->get_server_id(), std::move( pServer ) ) );
     if ( !oRes.second ) {
         throw EdcLogException( 
             FrameworkError::ERROR_SERVER_ALREADY_REGISTER, 
             "The server is registered, server id : %lu, old server type :%u", 
-            pServer->get_server_id(), pServer->get_server_type()
+            pBaseServer->get_server_id(), pBaseServer->get_server_type()
         );
     }
-    m_oServerList.push_back( std::move( pServer ) );
-    m_pIter = m_oServerList.begin();
+}
+
+void BaseServerMgr::event_server_wight_change( BaseServer& oServer ) {
+    int64_t illListSize = m_oServerList.size(); //获取当前列表大小
+    // 先判断Server对象的index是否异常
+    if ( oServer.get_index() < 0 || oServer.get_index() >= illListSize ) {
+        LOG_ERR( "Server index exception!, server info { %s }, server list size : %u", 
+            oServer.debug_info().c_str(), m_oServerList.size() );
+        return;
+    }
+    // 获取Server对象在ServerList的实体指针
+    BaseServer** pEntry = &m_oServerList[ oServer.get_index() ];
+    // 先判断前驱
+    if ( oServer.get_index() > 0 ) {
+        BaseServer** pPrev = &m_oServerList[ oServer.get_index() - 1 ];
+        if ( (*pPrev)->get_weight() > oServer.get_weight() ) {
+            LOG_INFO( "ServerList change , swap : { %s } and { %s }", 
+                oServer.debug_info().c_str(), (*pPrev)->debug_info().c_str() );
+            // 交换两个Server对象的Index
+            uint32_t uTmpIndex = oServer.get_index();
+            oServer.set_index( (*pPrev)->get_index() );
+            (*pPrev)->set_index( uTmpIndex );
+            // 交互列表中的地址
+            std::swap( *pEntry, *pPrev );
+            return;
+        }
+    }
+    // 判断后继
+    if ( oServer.get_index() < illListSize - 1 ) {
+        BaseServer** pNext = &m_oServerList[ oServer.get_index() + 1 ];
+        if ( (*pNext)->get_weight() < oServer.get_weight() ) {
+            LOG_INFO( "ServerList change , swap : { %s } and { %s }", 
+                oServer.debug_info().c_str(), (*pNext)->debug_info().c_str() );
+            // 交换两个Server对象的Index
+            uint32_t uTmpIndex = oServer.get_index();
+            oServer.set_index( (*pNext)->get_index() );
+            (*pNext)->set_index( uTmpIndex );
+            // 交互列表中的地址
+            std::swap( *pEntry, *pNext );
+            return;
+        }
+    }
+    LOG_INFO( "ServerList no change, server : { %s }", oServer.debug_info().c_str() );
 }
 
 }

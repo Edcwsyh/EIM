@@ -16,6 +16,7 @@
 #include <sys/types.h>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
 namespace FrameworkError {
 
@@ -33,7 +34,7 @@ namespace Edc {
 class BaseServerMgr {
 //Type
 public:
-    typedef std::list<std::unique_ptr<BaseServer>> ServerList;
+    typedef std::vector<BaseServer*> ServerList;
 
     
 //Constant
@@ -43,8 +44,7 @@ protected:
 //Member Variables
 protected:
     ServerList m_oServerList; //服务器集合
-    std::unordered_map<uint64_t, BaseServer*> m_oMaskMap; //服务器ID集合
-    mutable ServerList::iterator m_pIter; //服务器集合迭代器
+    std::unordered_map<uint64_t, std::unique_ptr<BaseServer>> m_oMaskMap; //服务器ID集合
     std::string m_password; //服务器密码
     
 //Static Member Variables
@@ -66,14 +66,10 @@ public:
     const std::string& get_server_password() const noexcept { return m_password; }
 
     // 获取一个空闲的服务器
-    virtual BaseServer& get_server() { return get_base_server(); };
-    BaseServer& get_base_server();
+    virtual BaseServer& get_server() { return **m_oServerList.begin(); };
 
     //通过ID查找服务器
-    virtual BaseServer* get_server_by_id( uint64_t ullServerID ) const { 
-        return get_base_server_by_id( ullServerID ); 
-    }
-    BaseServer* get_base_server_by_id( uint64_t ullServerID ) const;
+    virtual BaseServer* get_server_by_id( uint64_t ullServerID );
 
     // 注册一个服务器
     void register_server( std::unique_ptr<BaseServer> pServer );
@@ -83,19 +79,15 @@ public:
     virtual void close_server_socket( uint64_t uSocketID ) = 0;
     // 获取debug信息
     virtual std::string debug_info() const noexcept;
+
+    // 服务器权重改变事件
+    void event_server_wight_change( BaseServer& oServer );
     
 //Static Member Function
 public:
     
 };
 
-inline BaseServer* BaseServerMgr::get_base_server_by_id( uint64_t ullServerID ) const {
-    auto oTarget = m_oMaskMap.find( ullServerID );
-    if ( m_oMaskMap.end() == oTarget ) {
-        return nullptr;
-    }
-    return oTarget->second;
-}
 
 }
 

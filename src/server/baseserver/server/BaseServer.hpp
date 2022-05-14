@@ -33,6 +33,8 @@ protected:
     uint64_t m_ullSocketID; //套接字ID
     uint32_t m_uServerType; //服务器类型
     uint32_t m_uServicePort; //服务器的服务端口
+    uint64_t m_ullWeight; //当前服务器的权重
+    uint32_t m_uIndex; //服务器在列表中的索引值
     
 //Static Member Variables
 protected:
@@ -53,12 +55,19 @@ public:
     void set_socket_id( uint64_t ullSocketID ) noexcept { m_ullSocketID = ullSocketID; };
     void set_server_type( uint32_t uServerType ) noexcept { m_uServerType = uServerType; };
     void set_service_port( uint32_t uServicePort ) noexcept { m_uServicePort = uServicePort; };
+    void set_index( uint32_t uIndex ) noexcept { m_uIndex = uIndex; };
     //getter
     uint64_t get_server_id() const noexcept { return m_ullSocketID; };
     uint64_t get_socket_id() const noexcept { return m_ullSocketID; };
     uint32_t get_server_type() const noexcept { return m_uServerType; };
     uint32_t get_service_port() const noexcept { return m_uServicePort; };
     uint32_t get_bin_ip() const noexcept { return m_ullSocketID >> 32; }; //获取二进制IP地址
+    uint32_t get_index() const noexcept { return m_uIndex; };
+
+    void weight_increase( int64_t illValue ) noexcept { m_ullWeight += illValue; } //增加服务器权重
+
+    uint64_t get_weight() const noexcept { return m_ullWeight; } //获取服务器权重
+
 
 //Static Member Function
 public:
